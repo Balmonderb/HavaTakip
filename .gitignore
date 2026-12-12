@@ -1,0 +1,32 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# VS Code (paylasilan ayarlar haric)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Node / JS
+node_modules/
+npm-debug.log*
+dist/
+build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Gizli bilgiler (API anahtarlari vb.)
+.env
+.env.*
+!.env.example
+*.key
+
+# Log / gecici
+*.log
+*.tmp
