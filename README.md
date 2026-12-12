@@ -8,11 +8,6 @@ için geliştirilir.
 ## Kurulum
 
 Gereken: Node.js ve telefonda [Expo Go](https://expo.dev/go).
-ZAAAAAAA
-
-
-
-
 
 ```bash
 npm install
