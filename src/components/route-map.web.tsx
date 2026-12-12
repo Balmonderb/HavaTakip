@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 
 import type { RouteMapProps } from '@/components/route-map.types';
 import { SeverityColors } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { visibleMarkers } from '@/lib/markers';
 import { describe } from '@/lib/weather';
 
@@ -12,6 +13,7 @@ import { describe } from '@/lib/weather';
 export function RouteMap({ points, selected, onSelect }: RouteMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (!container.current) return;
@@ -52,7 +54,7 @@ export function RouteMap({ points, selected, onSelect }: RouteMapProps) {
       const temperature = point.weather ? ` ${Math.round(point.weather.temperature)}°` : '';
       const border = `${i === selected ? 4 : 2}px solid ${SeverityColors[point.severity]}`;
       L.marker([point.latitude, point.longitude], {
-        title: text,
+        title: t.weather[text],
         zIndexOffset: i === selected ? 1000 : 0,
         icon: L.divIcon({
           className: '',
@@ -66,7 +68,7 @@ export function RouteMap({ points, selected, onSelect }: RouteMapProps) {
     return () => {
       layer.remove();
     };
-  }, [points, selected, onSelect]);
+  }, [points, selected, onSelect, t]);
 
   return <div ref={container} style={{ flex: 1, zIndex: 0 }} />;
 }

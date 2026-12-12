@@ -5,7 +5,10 @@ import { changeDay, timeSlots, toDate } from '../src/lib/departure.ts';
 import { buildTimeline, pointAt, sampleTimeline, splitAroundSamples } from '../src/lib/geo.ts';
 import { findMapsUrl, parseDirectionsUrl, readSharedRoute } from '../src/lib/maps-link.ts';
 import { visibleMarkers } from '../src/lib/markers.ts';
+import { STRINGS } from '../src/lib/strings.ts';
+import type { TripPoint } from '../src/lib/trip.ts';
 import { fetchWeather, severityOf, weatherAt, type Weather } from '../src/lib/weather.ts';
+import { EMPTY_WIDGET, widgetTimeline } from '../src/lib/widget-data.ts';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -73,7 +76,7 @@ test('kisa linki yonlendirmeden ya da sayfa iceriginden acar', async () => {
   reply('https://maps.app.goo.gl/x', `<a href="${DIR}">`);
   assert.equal((await readSharedRoute('https://maps.app.goo.gl/x')).origin?.name, 'İstanbul');
   reply('https://www.google.com/maps/place/Ankara');
-  await assert.rejects(readSharedRoute('https://maps.app.goo.gl/x'), /yol tarifi içermiyor/);
+  await assert.rejects(readSharedRoute('https://maps.app.goo.gl/x'), { key: 'notDirections' });
 });
 
 const STEPS = [
@@ -135,6 +138,28 @@ test('haritada az isaretci gosterir ama en kotu havayi ve secimi atlamaz', () =>
   assert.ok(shown.length <= 7);
   for (const i of [0, 3, 7, 24]) assert.ok(shown.includes(i));
   assert.deepEqual(visibleMarkers(['good', 'good', 'good'], null), [0, 1, 2]);
+});
+
+test('widget gecilen noktalari dusurur ve varistan sonra bosalir', () => {
+  const now = new Date(2026, 11, 13, 8, 0);
+  const at = (hour: number) => new Date(2026, 11, 13, hour, 0);
+  const points = [9, 10, 11].map(
+    (hour, i): TripPoint => ({
+      latitude: 0, longitude: 0, distance: 0, path: [], eta: at(hour), weather: CLEAR,
+      severity: i === 1 ? 'danger' : 'good',
+    })
+  );
+  const before = widgetTimeline(points, 'A → B', STRINGS.en, now);
+  assert.deepEqual(before.map((entry) => entry.date), [now, at(10), at(11), at(12)]);
+  assert.equal(before[0].props.status, 'Danger at 1 point');
+  assert.equal(before[0].props.updated, 'Forecast: Sun 13 Dec 08:00');
+  assert.deepEqual(before[1].props.rows.map((row) => row.time), ['10:00', '11:00']);
+  assert.equal(before[2].props.severity, 'good');
+  assert.equal(before[3].props, EMPTY_WIDGET);
+
+  const during = widgetTimeline(points, 'A → B', STRINGS.tr, new Date(2026, 11, 13, 10, 20));
+  assert.equal(during[0].props.rows[0].time, '10:00');
+  assert.deepEqual(during.map((entry) => entry.date.getHours()), [10, 11, 12]);
 });
 
 test('kalkis zamani', () => {

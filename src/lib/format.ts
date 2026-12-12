@@ -1,17 +1,18 @@
-const DAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
-const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+import type { Strings } from './strings.ts';
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
 export const formatTime = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
-export const formatDay = (date: Date) =>
-  `${DAYS[date.getDay()]} ${date.getDate()} ${MONTHS[date.getMonth()]}`;
+export const formatDay = (date: Date, { locale }: Strings) =>
+  `${locale.days[date.getDay()]} ${date.getDate()} ${locale.months[date.getMonth()]}`;
 
 export const formatKm = (meters: number) => `${Math.round(meters / 1000)} km`;
 
-export function formatDuration(seconds: number): string {
+export const formatDecimal = (value: number, { locale }: Strings) =>
+  value.toFixed(1).replace('.', locale.decimal);
+
+export function formatDuration(seconds: number, { locale }: Strings): string {
   const minutes = Math.round(seconds / 60);
-  const hours = Math.floor(minutes / 60);
-  return hours > 0 ? `${hours} sa ${minutes % 60} dk` : `${minutes} dk`;
+  return locale.duration(Math.floor(minutes / 60), minutes % 60);
 }

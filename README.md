@@ -57,11 +57,29 @@ alternatif yol linkte geçiş noktası olarak yer almıyorsa farklı bir yol ç�
 
 Android development build'de harita için `GOOGLE_MAPS_ANDROID_API_KEY` gerekir.
 
+## Dil
+
+Türkçe ve İngilizce. İlk açılışta telefonun dili kullanılır; üstteki **TR / EN** düğmesiyle
+değişir ve seçim hatırlanır. Metinler `src/lib/strings.ts` dosyasındadır.
+
+## Widget
+
+Ana ekran widget'i son planlanan yolculuğu ve yol üzerindeki havayı gösterir. iOS'ta yolculuk
+ilerledikçe geçilen noktalar düşer; Android'de uygulamada yeni sonuç açılana kadar aynı kalır.
+Tahmin yalnızca uygulamada yolculuk yeniden hesaplanınca yenilenir.
+
+Widget Expo Go'da çalışmaz, development build gerekir.
+
+## Logo
+
+Kaynak `assets/logo/pin.svg`; `assets/images/` altındaki ikonlar bundan üretilmiştir.
+
 ## Klasörler
 
 - `src/app/`: ekranlar (Expo Router; her dosya bir ekran)
 - `src/lib/`: rota, hava, link çözme ve zaman hesabı (arayüzden bağımsız)
 - `src/components/`: ortak bileşenler
+- `src/widgets/`: ana ekran widget'i (iOS ve Android)
 - `src/hooks/`, `src/constants/`: hook'lar ve tema
 - `assets/`: ikon ve görseller
 - `tests/`: testler

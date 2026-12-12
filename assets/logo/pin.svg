@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8CC8FA"/>
+      <stop offset="1" stop-color="#3F97EC"/>
+    </linearGradient>
+  </defs>
+  <path fill="#fff" d="M512 944C430 826 212 658 212 420a300 300 0 1 1 600 0c0 238-218 406-300 524z"/>
+  <g stroke="#FFB61E" stroke-width="30" stroke-linecap="round">
+    <path d="M594 172v-2M706 218l2-2M752 330h2M482 218l-2-2" transform="translate(0 14)"/>
+  </g>
+  <circle cx="594" cy="344" r="104" fill="#FFB61E"/>
+  <path fill="url(#cloud)" stroke="#fff" stroke-width="26" paint-order="stroke"
+    d="M378 566a88 88 0 0 1-6-176 122 122 0 0 1 232-28 102 102 0 0 1 28 204z"/>
+  <path fill="none" stroke="#1769C2" stroke-width="34" stroke-linecap="round" stroke-dasharray="1 62"
+    d="M512 856C470 780 570 730 512 640"/>
+</svg>

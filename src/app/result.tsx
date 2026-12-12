@@ -7,13 +7,17 @@ import { Button } from '@/components/button';
 import { RouteMap } from '@/components/route-map';
 import { ThemedText } from '@/components/themed-text';
 import { SeverityColors, Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
-import { formatDay, formatDuration, formatKm, formatTime } from '@/lib/format';
+import { formatDay, formatDecimal, formatDuration, formatKm, formatTime } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
+import type { Strings } from '@/lib/strings';
 import { planTrip, type Trip, type TripPoint, type TripRequest } from '@/lib/trip';
 import { describe } from '@/lib/weather';
+import { widgetTimeline } from '@/lib/widget-data';
+import { updateTripWidget } from '@/widgets/update';
 
-type State = { trip: Trip } | { error: string } | null;
+type State = { trip: Trip } | { error: unknown } | null;
 
 function parseRequest(json: string | undefined): TripRequest | null {
   try {
@@ -24,27 +28,30 @@ function parseRequest(json: string | undefined): TripRequest | null {
   }
 }
 
-function summarize(points: TripPoint[]): string {
+const tripTitle = ({ origin, destination }: TripRequest) =>
+  `${origin.name.split(',')[0]} → ${destination.name.split(',')[0]}`;
+
+function summarize(points: TripPoint[], { result: t }: Strings): string {
   const count = (severity: TripPoint['severity']) =>
     points.filter((point) => point.severity === severity).length;
   const missing = count('unknown');
   const parts = [
-    count('danger') > 0 && `${count('danger')} noktada tehlikeli hava`,
-    count('caution') > 0 && `${count('caution')} noktada dikkat gerektiren hava`,
-    missing > 0 && `${missing} nokta için tahmin yok`,
+    count('danger') > 0 && t.danger(count('danger')),
+    count('caution') > 0 && t.caution(count('caution')),
+    missing > 0 && t.missing(missing),
   ].filter(Boolean);
-  return parts.length > 0 ? parts.join(', ') : 'Yol boyunca önemli bir hava olayı beklenmiyor';
+  return parts.length > 0 ? parts.join(', ') : t.allGood;
 }
 
-function details({ weather }: TripPoint): string {
-  if (!weather) return 'Bu saat tahmin aralığının dışında';
+function details({ weather }: TripPoint, t: Strings): string {
+  if (!weather) return t.result.outOfRange;
   const { precipitation, precipitationProbability, snowfall, gusts, visibility } = weather;
   return [
-    precipitation > 0 && `${precipitation.toFixed(1)} mm yağış`,
-    precipitationProbability !== null && `yağış olasılığı %${precipitationProbability}`,
-    snowfall > 0 && `${snowfall.toFixed(1)} cm kar`,
-    `hamle ${Math.round(gusts)} km/sa`,
-    visibility !== null && visibility < 5000 && `görüş ${(visibility / 1000).toFixed(1)} km`,
+    precipitation > 0 && t.result.precipitation(formatDecimal(precipitation, t)),
+    precipitationProbability !== null && t.result.probability(precipitationProbability),
+    snowfall > 0 && t.result.snowfall(formatDecimal(snowfall, t)),
+    t.result.gusts(Math.round(gusts)),
+    visibility !== null && visibility < 5000 && t.result.visibility(formatDecimal(visibility / 1000, t)),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -53,6 +60,7 @@ function details({ weather }: TripPoint): string {
 export default function Result() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const params = useLocalSearchParams<{ trip?: string }>();
   const request = useMemo(() => parseRequest(params.trip), [params.trip]);
   const [state, setState] = useState<State>(null);
@@ -70,17 +78,22 @@ export default function Result() {
     let active = true;
     planTrip(request).then(
       (trip) => active && setState({ trip }),
-      (error) => active && setState({ error: errorMessage(error) })
+      (error) => active && setState({ error })
     );
     return () => {
       active = false;
     };
   }, [request, attempt]);
 
+  const points = state && 'trip' in state ? state.trip.points : null;
+  useEffect(() => {
+    if (points && request) updateTripWidget(widgetTimeline(points, tripTitle(request), t));
+  }, [points, request, t]);
+
   if (!request) {
     return (
       <View style={styles.center}>
-        <ThemedText>Yolculuk bilgisi eksik. Geri dönüp yeniden deneyin.</ThemedText>
+        <ThemedText>{t.result.incomplete}</ThemedText>
       </View>
     );
   }
@@ -88,16 +101,16 @@ export default function Result() {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" />
-        <ThemedText type="small">Rota ve hava durumu alınıyor…</ThemedText>
+        <ThemedText type="small">{t.result.loading}</ThemedText>
       </View>
     );
   }
   if ('error' in state) {
     return (
       <View style={styles.center}>
-        <ThemedText accessibilityRole="alert">{state.error}</ThemedText>
+        <ThemedText accessibilityRole="alert">{errorMessage(state.error, t)}</ThemedText>
         <Button
-          title="Tekrar dene"
+          title={t.result.retry}
           onPress={() => {
             setState(null);
             setAttempt(attempt + 1);
@@ -128,21 +141,22 @@ export default function Result() {
         ListHeaderComponent={
           <View style={styles.header}>
             <ThemedText style={styles.title} numberOfLines={2}>
-              {request.origin.name.split(',')[0]} → {request.destination.name.split(',')[0]}
+              {tripTitle(request)}
             </ThemedText>
             <ThemedText type="small">
-              {formatDay(start)} {formatTime(start)} –{' '}
-              {formatDay(end) !== formatDay(start) && `${formatDay(end)} `}
+              {formatDay(start, t)} {formatTime(start)} –{' '}
+              {formatDay(end, t) !== formatDay(start, t) && `${formatDay(end, t)} `}
               {formatTime(end)} ·{' '}
-              {formatKm(trip.distance)} · {formatDuration(trip.duration)}
+              {formatKm(trip.distance)} · {formatDuration(trip.duration, t)}
             </ThemedText>
-            <ThemedText type="smallBold">{summarize(trip.points)}</ThemedText>
+            <ThemedText type="smallBold">{summarize(trip.points, t)}</ThemedText>
           </View>
         }
         ListFooterComponent={
           <ThemedText type="small" themeColor="textSecondary" style={styles.footer}>
-            Rota: {trip.source === 'google' ? 'Google Haritalar' : 'OSRM, © OpenStreetMap (trafik hariç)'}
-            {'\n'}Hava: Open-Meteo.com
+            {t.result.routeSource}: {trip.source === 'google' ? t.result.google : t.result.osrm}
+            {'\n'}
+            {t.result.weatherSource}: Open-Meteo.com
           </ThemedText>
         }
         renderItem={({ item, index }) => {
@@ -167,10 +181,10 @@ export default function Result() {
               <View style={styles.grow}>
                 <ThemedText type="smallBold">
                   {item.weather && `${Math.round(item.weather.temperature)}° `}
-                  {text}
+                  {t.weather[text]}
                 </ThemedText>
                 <ThemedText type="small" themeColor="textSecondary">
-                  {details(item)}
+                  {details(item, t)}
                 </ThemedText>
               </View>
             </Pressable>

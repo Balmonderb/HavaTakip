@@ -2,6 +2,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import { changeDay, timeSlots, toDate, type Departure } from '@/lib/departure';
 import { formatDay, formatTime } from '@/lib/format';
@@ -9,14 +10,16 @@ import { FORECAST_DAYS } from '@/lib/weather';
 
 type Props = { value: Departure; onChange: (value: Departure) => void };
 
-const dayLabel = (day: number) =>
-  day === 0 ? 'Bugün' : day === 1 ? 'Yarın' : formatDay(toDate({ day, minutes: 0 }));
-
 export function DeparturePicker({ value, onChange }: Props) {
+  const { t } = useLanguage();
   const slots = timeSlots(value.day);
+  const dayLabel = (day: number) => {
+    if (day === 0) return t.form.today;
+    return day === 1 ? t.form.tomorrow : formatDay(toDate({ day, minutes: 0 }), t);
+  };
   return (
     <View style={styles.container}>
-      <ThemedText type="smallBold">Kalkış tarihi</ThemedText>
+      <ThemedText type="smallBold">{t.form.date}</ThemedText>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {Array.from({ length: FORECAST_DAYS }, (_, day) => (
           <Chip
@@ -27,11 +30,11 @@ export function DeparturePicker({ value, onChange }: Props) {
           />
         ))}
       </ScrollView>
-      <ThemedText type="smallBold">Kalkış saati</ThemedText>
+      <ThemedText type="smallBold">{t.form.time}</ThemedText>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
         {value.day === 0 && (
           <Chip
-            label="Şimdi"
+            label={t.form.now}
             selected={value.minutes === null}
             onPress={() => onChange({ day: 0, minutes: null })}
           />

@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,23 +8,25 @@ import { DeparturePicker } from '@/components/departure-picker';
 import { PlaceInput, type PlaceField } from '@/components/place-input';
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import { toDate, type Departure } from '@/lib/departure';
 import type { LatLon } from '@/lib/geo';
 import { errorMessage, UserError } from '@/lib/http';
 import { readSharedRoute, type LinkStop } from '@/lib/maps-link';
 import { searchPlaces, type Place } from '@/lib/places';
+import type { Language } from '@/lib/strings';
 import type { TripRequest } from '@/lib/trip';
 
 const EMPTY: PlaceField = { text: '', place: null };
 
-async function locate(stop: LinkStop): Promise<Place> {
+async function locate(stop: LinkStop, language: Language): Promise<Place> {
   if (stop.location) {
     const { latitude, longitude } = stop.location;
     return { latitude, longitude, name: stop.name ?? `${latitude.toFixed(4)}, ${longitude.toFixed(4)}` };
   }
-  const [match] = await searchPlaces(stop.name ?? '');
-  if (!match) throw new UserError(`Linkteki "${stop.name}" bulunamadı. Yeri elle arayın.`);
+  const [match] = await searchPlaces(stop.name ?? '', language);
+  if (!match) throw new UserError('linkPlaceNotFound');
   return match;
 }
 
@@ -32,6 +34,7 @@ export default function TripForm() {
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { language, t } = useLanguage();
   const { shared, sharedAt } = useLocalSearchParams<{ shared?: string; sharedAt?: string }>();
 
   const [origin, setOrigin] = useState(EMPTY);
@@ -40,8 +43,8 @@ export default function TripForm() {
   const [departure, setDeparture] = useState<Departure>({ day: 0, minutes: null });
   const [link, setLink] = useState('');
   const [importing, setImporting] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ hasOrigin: boolean; driving: boolean } | null>(null);
+  const [error, setError] = useState<unknown>(null);
   // Arka arkaya iki link gelirse yalnizca sonuncusunun sonucu forma yazilir.
   const latestImport = useRef(0);
 
@@ -53,34 +56,29 @@ export default function TripForm() {
     try {
       const route = await readSharedRoute(text);
       const [from, to, ...stops] = await Promise.all([
-        route.origin ? locate(route.origin) : null,
-        locate(route.destination),
-        ...route.via.map(locate),
+        route.origin ? locate(route.origin, language) : null,
+        locate(route.destination, language),
+        ...route.via.map((stop) => locate(stop, language)),
       ]);
       if (id !== latestImport.current) return;
       setOrigin(from ? { text: from.name, place: from } : EMPTY);
       setDestination(to ? { text: to.name, place: to } : EMPTY);
       setVia(stops.flatMap((stop) => (stop ? [stop] : [])));
       setLink('');
-      setNotice(
-        [
-          from ? 'Rota alındı. Kalkış zamanını seçin.' : 'Varış alındı. Linkte başlangıç yok, yukarıdan seçin.',
-          !route.driving && 'Link araç rotası değil; araçla gidiş hesaplanacak.',
-        ]
-          .filter(Boolean)
-          .join(' ')
-      );
+      setNotice({ hasOrigin: from !== null, driving: route.driving });
     } catch (cause) {
-      if (id === latestImport.current) setError(errorMessage(cause));
+      if (id === latestImport.current) setError(cause);
     } finally {
       if (id === latestImport.current) setImporting(false);
     }
   }
 
+  // Dil degisince ayni paylasim yeniden islenmesin diye efektin bagimliligi degildir.
+  const onShared = useEffectEvent((text: string) => importLink(text));
   useEffect(() => {
-    // Paylasim disaridan gelen bir olaydir; ekran parametresi degisince bir kez islenir.
+    // Paylasim React disindan gelen bir olaydir.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (sharedAt) importLink(shared ?? '');
+    if (sharedAt) onShared(shared ?? '');
   }, [shared, sharedAt]);
 
   /** Secili bir uc degisince linkten gelen ara noktalar anlamini yitirir. */
@@ -94,7 +92,7 @@ export default function TripForm() {
 
   function submit() {
     if (!origin.place || !destination.place) {
-      setError('Başlangıç ve varış için arama sonuçlarından bir yer seçin.');
+      setError(new UserError('pickPlaces'));
       return;
     }
     const trip: TripRequest = {
@@ -113,43 +111,48 @@ export default function TripForm() {
       contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + Spacing.four }]}
       keyboardShouldPersistTaps="handled">
       <PlaceInput
-        label="Başlangıç"
-        placeholder="Nereden?"
+        label={t.form.origin}
+        placeholder={t.form.originPlaceholder}
         value={origin}
         onChange={edit(setOrigin, origin.place !== null)}
       />
       <PlaceInput
-        label="Varış"
-        placeholder="Nereye?"
+        label={t.form.destination}
+        placeholder={t.form.destinationPlaceholder}
         value={destination}
         onChange={edit(setDestination, destination.place !== null)}
       />
       {via.length > 0 && (
         <View style={styles.via}>
           <ThemedText type="small" style={styles.grow}>
-            Linkteki {via.length} ara noktadan geçilecek.
+            {t.form.via(via.length)}
           </ThemedText>
-          <Button secondary title="Kaldır" onPress={() => setVia([])} />
+          <Button secondary title={t.form.removeVia} onPress={() => setVia([])} />
         </View>
       )}
 
       <DeparturePicker value={departure} onChange={setDeparture} />
 
-      {notice && <ThemedText type="small">{notice}</ThemedText>}
-      {error && (
-        <ThemedText accessibilityRole="alert" type="small" themeColor="error">
-          {error}
+      {notice && (
+        <ThemedText type="small">
+          {notice.hasOrigin ? t.form.imported : t.form.importedNoOrigin}
+          {!notice.driving && ` ${t.form.notDriving}`}
         </ThemedText>
       )}
-      <Button title="Yol havasını göster" onPress={submit} />
+      {error !== null && (
+        <ThemedText accessibilityRole="alert" type="small" themeColor="error">
+          {errorMessage(error, t)}
+        </ThemedText>
+      )}
+      <Button title={t.form.submit} onPress={submit} />
 
       <View style={[styles.link, { borderColor: theme.backgroundSelected }]}>
-        <ThemedText type="smallBold">Google Haritalar’dan rota al</ThemedText>
+        <ThemedText type="smallBold">{t.form.linkTitle}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Rotayı Haritalar’da açıp HavaTakip ile paylaşın ya da linkini buraya yapıştırın.
+          {t.form.linkHelp}
         </ThemedText>
         <TextInput
-          accessibilityLabel="Google Haritalar linki"
+          accessibilityLabel={t.form.linkLabel}
           autoCapitalize="none"
           autoCorrect={false}
           onChangeText={setLink}
@@ -158,7 +161,7 @@ export default function TripForm() {
           style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
           value={link}
         />
-        <Button secondary busy={importing} title="Linkteki rotayı al" onPress={() => importLink(link)} />
+        <Button secondary busy={importing} title={t.form.linkSubmit} onPress={() => importLink(link)} />
       </View>
     </ScrollView>
   );

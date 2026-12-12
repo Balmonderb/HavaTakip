@@ -159,7 +159,7 @@ export function parseDirectionsUrl(href: string): SharedRoute | undefined {
 /** Paylasilan metinden rotayi cikarir; gerekirse kisa linki acar. */
 export async function readSharedRoute(text: string): Promise<SharedRoute> {
   const href = findMapsUrl(text);
-  if (!href) throw new UserError('Metinde bir Google Haritalar linki bulunamadı.');
+  if (!href) throw new UserError('noMapsLink');
 
   let route = parseDirectionsUrl(href);
   if (!route && SHORT_HOSTS.includes(new URL(href).hostname)) {
@@ -174,8 +174,6 @@ export async function readSharedRoute(text: string): Promise<SharedRoute> {
       }
     }
   }
-  if (!route) {
-    throw new UserError('Bu link bir yol tarifi içermiyor. Google Haritalar’da rotayı açıp paylaşın.');
-  }
+  if (!route) throw new UserError('notDirections');
   return route;
 }

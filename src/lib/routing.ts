@@ -84,9 +84,7 @@ async function osrmRoute(stops: LatLon[]): Promise<Route> {
   const route = body.routes?.[0];
   if (!route) {
     throw new UserError(
-      body.code === 'NoRoute' || body.code === 'NoSegment'
-        ? 'Bu iki nokta arasında araçla gidilebilecek bir yol bulunamadı.'
-        : 'Rota servisi şu anda yanıt vermiyor. Biraz sonra tekrar deneyin.'
+      body.code === 'NoRoute' || body.code === 'NoSegment' ? 'noRoad' : 'routeService'
     );
   }
   return {
@@ -114,6 +112,6 @@ export async function fetchRoute(stops: LatLon[], departure: Date): Promise<Rout
     }
   }
   route ??= await osrmRoute(stops);
-  if (!(route.duration > 0)) throw new UserError('Başlangıç ve varış noktası aynı görünüyor.');
+  if (!(route.duration > 0)) throw new UserError('samePlace');
   return route;
 }
