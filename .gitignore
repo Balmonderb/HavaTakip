@@ -30,3 +30,29 @@ venv/
 # Log / gecici
 *.log
 *.tmp
+
+# Expo / React Native
+.expo/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+*.tsbuildinfo
+
+# Expo'nun urettigi native klasorler (npx expo prebuild)
+/ios/
+/android/
+
+# Imzalama dosyalari ve uygulama paketleri
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+*.apk
+*.aab
+*.ipa
+
+# Diger Expo sablon kurallari
+.kotlin/
+*.orig.*
+*.pem
