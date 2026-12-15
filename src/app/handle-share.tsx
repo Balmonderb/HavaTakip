@@ -3,6 +3,8 @@ import { clearSharedPayloads, getSharedPayloads } from 'expo-sharing';
 import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { putShared } from '@/lib/shared-inbox';
+
 /** Paylasilan metni alip form ekranina aktarir; kendi arayuzu yoktur. */
 export default function HandleShare() {
   const router = useRouter();
@@ -17,8 +19,10 @@ export default function HandleShare() {
     } catch (error) {
       console.warn('Paylaşım okunamadı:', error);
     }
-    // sharedAt, ayni link ikinci kez paylasildiginda da yeniden islenmesini saglar.
-    router.dismissTo({ pathname: '/', params: { shared, sharedAt: String(Date.now()) } });
+    // Metin parametre olarak gecmez (bkz. shared-inbox); sharedAt, ayni link ikinci kez
+    // paylasildiginda da yeniden islenmesini saglar.
+    putShared(shared);
+    router.dismissTo({ pathname: '/', params: { sharedAt: String(Date.now()) } });
   }, [router]);
 
   return (

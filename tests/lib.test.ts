@@ -5,8 +5,11 @@ import { changeDay, timeSlots, toDate } from '../src/lib/departure.ts';
 import { buildTimeline, pointAt, sampleTimeline, splitAroundSamples } from '../src/lib/geo.ts';
 import { findMapsUrl, parseDirectionsUrl, readSharedRoute } from '../src/lib/maps-link.ts';
 import { visibleMarkers } from '../src/lib/markers.ts';
+import { putShared, takeShared } from '../src/lib/shared-inbox.ts';
 import { STRINGS } from '../src/lib/strings.ts';
-import type { TripPoint } from '../src/lib/trip.ts';
+import { setAppleRouter } from '../src/lib/routing.ts';
+import { routeArrivingBy, type TripPoint } from '../src/lib/trip.ts';
+import { shareMessage } from '../src/lib/trip-text.ts';
 import { fetchWeather, severityOf, weatherAt, type Weather } from '../src/lib/weather.ts';
 import { EMPTY_WIDGET, widgetTimeline } from '../src/lib/widget-data.ts';
 
@@ -32,6 +35,7 @@ test('yol linkinden ad ve koordinatlari okur', () => {
     destination: { name: 'Ankara, Türkiye', location: { latitude: 39.9334, longitude: 32.8597 } },
     via: [],
     driving: true,
+    avoid: [],
   });
 });
 
@@ -77,6 +81,51 @@ test('kisa linki yonlendirmeden ya da sayfa iceriginden acar', async () => {
   assert.equal((await readSharedRoute('https://maps.app.goo.gl/x')).origin?.name, 'İstanbul');
   reply('https://www.google.com/maps/place/Ankara');
   await assert.rejects(readSharedRoute('https://maps.app.goo.gl/x'), { key: 'notDirections' });
+});
+
+test('Apple Haritalar cok durakli link ve kacinma tercihleri', () => {
+  const apple = parseDirectionsUrl(
+    'https://maps.apple.com/directions?source=%C4%B0zmir&destination=Antalya' +
+      '&waypoint=Bodrum,%20Mu%C4%9Fla&waypoint=37.8746,32.4932&mode=driving&avoid=tolls,highways'
+  );
+  assert.deepEqual(apple, {
+    origin: { name: 'İzmir' },
+    destination: { name: 'Antalya' },
+    via: [{ name: 'Bodrum, Muğla' }, { location: { latitude: 37.8746, longitude: 32.4932 } }],
+    driving: true,
+    avoid: ['tolls', 'highways'],
+  });
+  assert.equal(parseDirectionsUrl('https://maps.apple.com/directions?destination=Antalya&mode=walking')?.driving, false);
+  assert.deepEqual(parseDirectionsUrl('https://maps.google.com/?saddr=A&daddr=B&dirflg=ht')?.avoid, ['tolls', 'highways']);
+  assert.equal(parseDirectionsUrl('https://maps.google.com/?saddr=A&daddr=B&dirflg=ht')?.driving, true);
+
+  // Google'in data= bicimindeki secenek blogu: 1b otoyol, 2b ucretli yol, 3b feribot.
+  const google = parseDirectionsUrl(
+    'https://www.google.com/maps/dir/Izmir/Antalya/data=!4m11!4m10!1m0!1m0!2m3!1b1!2b1!3b0!3e0'
+  );
+  assert.deepEqual(google?.avoid, ['highways', 'tolls']);
+  assert.equal(google?.driving, true);
+});
+
+test('cok durakli rota: ara duraklar ve varis kaybolmaz', async () => {
+  const names = (route: Awaited<ReturnType<typeof readSharedRoute>>) =>
+    [route.origin, ...route.via, route.destination].map((stop) => stop?.name);
+  const full = 'https://www.google.com/maps/dir/%C4%B0zmir/Bodrum,+Mu%C4%9Fla/Konya/Antalya/';
+  assert.deepEqual(names(parseDirectionsUrl(full)!), ['İzmir', 'Bodrum, Muğla', 'Konya', 'Antalya']);
+
+  // Sayfada once yalnizca uclari iceren link gelse de duraklisi secilir.
+  const short = 'https://www.google.com/maps/dir/?api=1&origin=Izmir&destination=Antalya';
+  const reply = `<meta content="${short}"><a href="${full}">`;
+  globalThis.fetch = async () =>
+    Object.defineProperty(new Response(reply), 'url', { value: 'https://maps.app.goo.gl/x' });
+  assert.deepEqual(names(await readSharedRoute('https://maps.app.goo.gl/x')), ['İzmir', 'Bodrum, Muğla', 'Konya', 'Antalya']);
+});
+
+test('paylasilan metin bir kez ve bozulmadan alinir', () => {
+  const link = 'https://www.google.com/maps/dir/%C4%B0zmir/Bodrum,+Mu%C4%9Fla/Antalya/';
+  putShared(link);
+  assert.equal(takeShared(), link);
+  assert.equal(takeShared(), null);
 });
 
 const STEPS = [
@@ -170,4 +219,62 @@ test('kalkis zamani', () => {
   assert.deepEqual(toDate({ day: 0, minutes: 60 }, now), now);
   assert.deepEqual(changeDay({ day: 0, minutes: null }, 2, now), { day: 2, minutes: 480 });
   assert.deepEqual(changeDay({ day: 2, minutes: 480 }, 0, now), { day: 0, minutes: null });
+  // Varista "simdi" yok: bugunun ilk saati, gun bittiyse yarin.
+  assert.deepEqual(changeDay({ day: 0, minutes: null }, 0, now, 'arrive'), { day: 0, minutes: 870 });
+  assert.deepEqual(changeDay({ day: 2, minutes: 1200 }, 0, now, 'arrive'), { day: 0, minutes: 1200 });
+  const late = new Date(2026, 11, 31, 23, 40);
+  assert.deepEqual(changeDay({ day: 0, minutes: null }, 0, late, 'arrive'), { day: 1, minutes: 480 });
+});
+
+test('varisa gore kalkis: sure cikarilir, trafikli serviste kalkis saatiyle yeniden sorulur', async () => {
+  const stops = [{ latitude: 0, longitude: 0 }, { latitude: 1, longitude: 1 }];
+  const now = new Date(2026, 11, 15, 8, 0).getTime();
+  const arrival = new Date(2026, 11, 15, 18, 0).getTime();
+  const asked: number[] = [];
+  setAppleRouter({
+    // Ilk soru (varis saatiyle) 5 sa, ikinci soru (bulunan kalkisla) 5 sa 30 dk 20 sn surer.
+    route: async (_, { departure }) => {
+      asked.push(departure);
+      const duration = asked.length === 1 ? 5 * 3600 : 5.5 * 3600 + 20;
+      return { distance: 1000, duration, steps: [{ points: [[0, 0], [1, 1]], distance: 1000, duration }] };
+    },
+  });
+  try {
+    const result = await routeArrivingBy(stops, arrival, [], now);
+    assert.deepEqual(asked, [arrival, new Date(2026, 11, 15, 13, 0).getTime()]);
+    // 18:00 - 5:30:20 = 12:29:40, dakikaya asagi: 12:29.
+    assert.equal(result.departure, new Date(2026, 11, 15, 12, 29).getTime());
+    assert.equal(result.late, false);
+
+    const tooLate = await routeArrivingBy(stops, new Date(2026, 11, 15, 10, 0).getTime(), [], now);
+    assert.equal(tooLate.departure, now);
+    assert.equal(tooLate.late, true);
+  } finally {
+    setAppleRouter(null);
+  }
+});
+
+test('paylasim metni ozeti verir, yalnizca sorunlu noktalarin ayrintisini yazar', () => {
+  const place = (name: string) => ({ name, latitude: 0, longitude: 0 });
+  const request = { origin: place('İstanbul, Türkiye'), destination: place('Ankara'), via: [], departure: 0 };
+  const point = (hour: number, distance: number, weather: Weather | null, severity: TripPoint['severity']): TripPoint => ({
+    latitude: 0, longitude: 0, path: [], eta: new Date(2026, 11, 13, hour, 0), distance, weather, severity,
+  });
+  const trip = {
+    distance: 450_000, duration: 5 * 3600, source: 'osrm' as const,
+    points: [
+      point(9, 0, CLEAR, 'good'),
+      point(11, 200_000, { ...CLEAR, code: 65, precipitation: 6.5, precipitationProbability: 90, gusts: 40.4 }, 'danger'),
+      point(14, 450_000, null, 'unknown'),
+    ],
+  };
+  const lines = shareMessage(request, trip, STRINGS.en).split('\n');
+  assert.equal(lines[0], 'İstanbul → Ankara');
+  assert.equal(lines[1], 'Sun 13 Dec 09:00 – 14:00 · 450 km · 5 h 0 min');
+  assert.equal(lines[2], 'Dangerous weather at 1 point, No forecast for 1 point');
+  assert.match(lines[4], /^🟢 09:00 · 0 km · .+ \d+° /);
+  assert.match(lines[5], /^🔴 11:00 · 200 km · /);
+  assert.equal(lines[6], '    6.5 mm precipitation · 90% chance · gusts 40 km/h');
+  assert.equal(lines[8], '    This time is beyond the forecast range');
+  assert.equal(lines.at(-1), 'Weather: Open-Meteo.com · HavaTakip');
 });

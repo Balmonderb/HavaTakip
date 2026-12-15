@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -9,15 +9,16 @@ import { ThemedText } from '@/components/themed-text';
 import { SeverityColors, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
-import { formatDay, formatDecimal, formatDuration, formatKm, formatTime } from '@/lib/format';
+import { formatKm, formatTime } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
-import type { Strings } from '@/lib/strings';
 import { planTrip, type Trip, type TripPoint, type TripRequest } from '@/lib/trip';
+import { arrivalNote, details, shareMessage, summarize, tripTimes, tripTitle } from '@/lib/trip-text';
 import { describe } from '@/lib/weather';
 import { widgetTimeline } from '@/lib/widget-data';
 import { updateTripWidget } from '@/widgets/update';
 
-type State = { trip: Trip } | { error: unknown } | null;
+/** `for`: hangi istegin sonucu oldugu; oneriyle yeni istek gelince eski sonuc gosterilmez. */
+type State = (({ trip: Trip } | { error: unknown }) & { for: string }) | null;
 
 function parseRequest(json: string | undefined): TripRequest | null {
   try {
@@ -26,35 +27,6 @@ function parseRequest(json: string | undefined): TripRequest | null {
   } catch {
     return null;
   }
-}
-
-const tripTitle = ({ origin, destination }: TripRequest) =>
-  `${origin.name.split(',')[0]} → ${destination.name.split(',')[0]}`;
-
-function summarize(points: TripPoint[], { result: t }: Strings): string {
-  const count = (severity: TripPoint['severity']) =>
-    points.filter((point) => point.severity === severity).length;
-  const missing = count('unknown');
-  const parts = [
-    count('danger') > 0 && t.danger(count('danger')),
-    count('caution') > 0 && t.caution(count('caution')),
-    missing > 0 && t.missing(missing),
-  ].filter(Boolean);
-  return parts.length > 0 ? parts.join(', ') : t.allGood;
-}
-
-function details({ weather }: TripPoint, t: Strings): string {
-  if (!weather) return t.result.outOfRange;
-  const { precipitation, precipitationProbability, snowfall, gusts, visibility } = weather;
-  return [
-    precipitation > 0 && t.result.precipitation(formatDecimal(precipitation, t)),
-    precipitationProbability !== null && t.result.probability(precipitationProbability),
-    snowfall > 0 && t.result.snowfall(formatDecimal(snowfall, t)),
-    t.result.gusts(Math.round(gusts)),
-    visibility !== null && visibility < 5000 && t.result.visibility(formatDecimal(visibility / 1000, t)),
-  ]
-    .filter(Boolean)
-    .join(' · ');
 }
 
 export default function Result() {
@@ -76,16 +48,19 @@ export default function Result() {
   useEffect(() => {
     if (!request) return;
     let active = true;
+    const key = params.trip ?? '';
     planTrip(request).then(
-      (trip) => active && setState({ trip }),
-      (error) => active && setState({ error })
+      (trip) => active && setState({ trip, for: key }),
+      (error) => active && setState({ error, for: key })
     );
     return () => {
       active = false;
     };
-  }, [request, attempt]);
+  }, [request, params.trip, attempt]);
 
-  const points = state && 'trip' in state ? state.trip.points : null;
+  const current = state?.for === params.trip ? state : null;
+  const points = current && 'trip' in current ? current.trip.points : null;
+
   useEffect(() => {
     if (points && request) updateTripWidget(widgetTimeline(points, tripTitle(request), t));
   }, [points, request, t]);
@@ -97,7 +72,7 @@ export default function Result() {
       </View>
     );
   }
-  if (!state) {
+  if (!current) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" />
@@ -105,10 +80,10 @@ export default function Result() {
       </View>
     );
   }
-  if ('error' in state) {
+  if ('error' in current) {
     return (
       <View style={styles.center}>
-        <ThemedText accessibilityRole="alert">{errorMessage(state.error, t)}</ThemedText>
+        <ThemedText accessibilityRole="alert">{errorMessage(current.error, t)}</ThemedText>
         <Button
           title={t.result.retry}
           onPress={() => {
@@ -120,9 +95,14 @@ export default function Result() {
     );
   }
 
-  const { trip } = state;
-  const start = trip.points[0].eta;
-  const end = trip.points[trip.points.length - 1].eta;
+  const { trip } = current;
+
+  const share = () => {
+    // Kullanici paylasimi iptal ederse de promise basariyla doner; hata yalnizca acilamazsa olur.
+    Share.share({ message: shareMessage(request, trip, t) }).catch((error) =>
+      console.warn('Paylaşılamadı:', error)
+    );
+  };
 
   return (
     <View style={styles.screen}>
@@ -143,18 +123,24 @@ export default function Result() {
             <ThemedText style={styles.title} numberOfLines={2}>
               {tripTitle(request)}
             </ThemedText>
-            <ThemedText type="small">
-              {formatDay(start, t)} {formatTime(start)} –{' '}
-              {formatDay(end, t) !== formatDay(start, t) && `${formatDay(end, t)} `}
-              {formatTime(end)} ·{' '}
-              {formatKm(trip.distance)} · {formatDuration(trip.duration, t)}
-            </ThemedText>
+            <ThemedText type="small">{tripTimes(trip, t)}</ThemedText>
+            {trip.arriveBy && (
+              <ThemedText
+                type="smallBold"
+                themeColor={trip.late ? 'error' : 'text'}
+                accessibilityRole={trip.late ? 'alert' : undefined}>
+                {arrivalNote(trip, t)}
+              </ThemedText>
+            )}
             <ThemedText type="smallBold">{summarize(trip.points, t)}</ThemedText>
+            <View style={styles.share}>
+              <Button title={t.result.share} onPress={share} secondary />
+            </View>
           </View>
         }
         ListFooterComponent={
           <ThemedText type="small" themeColor="textSecondary" style={styles.footer}>
-            {t.result.routeSource}: {trip.source === 'google' ? t.result.google : t.result.osrm}
+            {t.result.routeSource}: {t.result[trip.source]}
             {'\n'}
             {t.result.weatherSource}: Open-Meteo.com
           </ThemedText>
@@ -202,6 +188,7 @@ const styles = StyleSheet.create({
   list: { flex: 1 },
   header: { padding: Spacing.three, gap: Spacing.one },
   title: { fontSize: 18, fontWeight: 700 },
+  share: { marginTop: Spacing.two },
   footer: { padding: Spacing.three },
   row: {
     flexDirection: 'row',

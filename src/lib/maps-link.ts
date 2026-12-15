@@ -1,5 +1,6 @@
 import type { LatLon } from './geo.ts';
 import { request, UserError } from './http.ts';
+import type { Avoid } from './routing.ts';
 
 /** Paylasilan linkteki bir durak: koordinat, adres metni ya da ikisi birden. */
 export type LinkStop = { name?: string; location?: LatLon };
@@ -10,6 +11,7 @@ export type SharedRoute = {
   /** Ara duraklar ve surukleyerek eklenen gecis noktalari, yol sirasiyla. */
   via: LinkStop[];
   driving: boolean;
+  avoid: Avoid[];
 };
 
 const SHORT_HOSTS = ['maps.app.goo.gl', 'goo.gl', 'maps.apple'];
@@ -86,7 +88,28 @@ function nodeLocation(node: DataNode | undefined): LatLon | undefined {
   return lat && lon ? parseLatLon(`${lat.value},${lon.value}`) : undefined;
 }
 
-function buildRoute(stops: (LinkStop | undefined)[], driving: boolean): SharedRoute | undefined {
+const AVOID_WORDS: Record<string, Avoid> = {
+  toll: 'tolls',
+  tolls: 'tolls',
+  highway: 'highways',
+  highways: 'highways',
+  ferry: 'ferries',
+  ferries: 'ferries',
+};
+
+/** `avoid=tolls,highways` (Google ve Apple) ve eski `dirflg=dht` bicimi. */
+function queryAvoid(query: URLSearchParams): Avoid[] {
+  const words = (query.get('avoid') ?? '').split(/[,|]/).map((word) => AVOID_WORDS[word.trim()]);
+  const flags = query.get('dirflg') ?? '';
+  const letters = [flags.includes('t') && 'tolls', flags.includes('h') && 'highways'];
+  return [...new Set([...words, ...letters].filter((avoid): avoid is Avoid => Boolean(avoid)))];
+}
+
+function buildRoute(
+  stops: (LinkStop | undefined)[],
+  driving: boolean,
+  avoid: Avoid[] = []
+): SharedRoute | undefined {
   const destination = stops[stops.length - 1];
   if (stops.length < 2 || !destination) return undefined;
   return {
@@ -94,6 +117,7 @@ function buildRoute(stops: (LinkStop | undefined)[], driving: boolean): SharedRo
     destination,
     via: stops.slice(1, -1).filter((stop) => stop !== undefined),
     driving,
+    avoid,
   };
 }
 
@@ -111,6 +135,10 @@ function parseDirPath(url: URL): SharedRoute | undefined {
   const directions = outer && find(outer.children, '4', 'm');
   const nodes = directions?.children.filter((n) => n.id === '1' && n.type === 'm') ?? [];
   const mode = directions && find(directions.children, '3', 'e')?.value;
+  // Belgelenmemis bicim: secenek blogunda 1b otoyol, 2b ucretli yol, 3b feribot.
+  const options = directions ? find(directions.children, '2', 'm')?.children ?? [] : [];
+  const flag = (id: string) => options.some((node) => node.id === id && node.type === 'b' && node.value === '1');
+  const avoid = (['highways', 'tolls', 'ferries'] as const).filter((_, i) => flag(String(i + 1)));
 
   const stops: (LinkStop | undefined)[] = [];
   names.forEach((name, i) => {
@@ -125,10 +153,13 @@ function parseDirPath(url: URL): SharedRoute | undefined {
       if (point) stops.push({ location: point });
     }
   });
-  return buildRoute(stops, mode === undefined || mode === '0');
+  return buildRoute(stops, mode === undefined || mode === '0', avoid);
 }
 
-/** Tam (kisaltilmamis) Google/Apple Haritalar yol tarifi linkini cozer. */
+/**
+ * Tam (kisaltilmamis) Google/Apple Haritalar yol tarifi linkini cozer. Apple'in guncel bicimi
+ * `maps.apple.com/directions?source=&waypoint=&waypoint=&destination=&mode=&avoid=` seklindedir.
+ */
 export function parseDirectionsUrl(href: string): SharedRoute | undefined {
   const url = toMapsUrl(href);
   if (!url) return undefined;
@@ -142,12 +173,15 @@ export function parseDirectionsUrl(href: string): SharedRoute | undefined {
     const destination = query.get('destination') ?? query.get('daddr');
     if (destination) {
       const origin = query.get('origin') ?? query.get('saddr') ?? query.get('source');
-      const waypoints = query.get('waypoints')?.split('|') ?? [];
-      const mode = query.get('travelmode') ?? query.get('dirflg') ?? query.get('mode') ?? 'd';
+      // Google `waypoints=a|b`, Apple her durak icin ayri `waypoint=` kullanir.
+      const waypoints = [...(query.get('waypoints')?.split('|') ?? []), ...query.getAll('waypoint')];
+      const flags = query.get('dirflg') ?? '';
+      const mode = query.get('travelmode') ?? query.get('mode') ?? (/[wrb]/.test(flags) ? flags : 'd');
       const stops = [origin, ...waypoints, ...destination.split(/\s+to:/)];
       return buildRoute(
         stops.map((stop) => toStop(stop?.replace(/^via:/, ''))),
-        mode.startsWith('d')
+        mode.startsWith('d'),
+        queryAvoid(query)
       );
     }
     return url.pathname.startsWith('/maps/dir/') ? parseDirPath(url) : undefined;
@@ -166,11 +200,12 @@ export async function readSharedRoute(text: string): Promise<SharedRoute> {
     const response = await request(href);
     route = parseDirectionsUrl(response.url);
     if (!route) {
-      // Bazi istemcilerde yonlendirme HTTP ile degil sayfa icindeki linkle yapilir.
+      // Bazi istemcilerde yonlendirme HTTP ile degil sayfa icindeki linkle yapilir. Sayfada
+      // yalnizca baslangic ve varisi iceren linkler de olabilir; en cok duragi olan secilir.
       const page = (await response.text()).replace(/&amp;/g, '&').replace(/\\u0026|\\x26/g, '&');
       for (const link of page.match(/https:\/\/[^\s<>"'\\]+/g) ?? []) {
-        route = parseDirectionsUrl(link);
-        if (route) break;
+        const candidate = parseDirectionsUrl(link);
+        if (candidate && (!route || candidate.via.length > route.via.length)) route = candidate;
       }
     }
   }

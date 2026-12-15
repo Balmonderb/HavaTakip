@@ -30,7 +30,7 @@ const FIELDS = [
   'visibility',
 ] as const;
 
-type Hourly = { time: number[] } & Record<(typeof FIELDS)[number], (number | null)[]>;
+export type Hourly = { time: number[] } & Record<(typeof FIELDS)[number], (number | null)[]>;
 
 export function weatherAt(hourly: Hourly, time: Date): Weather | null {
   const index = hourly.time.indexOf(Math.round(time.getTime() / 3_600_000) * 3600);
@@ -51,11 +51,22 @@ export function weatherAt(hourly: Hourly, time: Date): Weather | null {
 
 /** Her nokta icin, o noktaya varis saatindeki tahmin. Tahmin araligi disinda null. */
 export async function fetchWeather(points: (LatLon & { eta: Date })[]): Promise<(Weather | null)[]> {
+  const first = points[0].eta.getTime();
+  const last = points[points.length - 1].eta.getTime();
+  const hourly = await fetchHourly(points, first, last);
+  return points.map((point, i) => (hourly ? weatherAt(hourly[i], point.eta) : null));
+}
+
+/**
+ * Noktalarin `from`–`to` arasini kapsayan saatlik tahminleri. Farkli kalkis saatlerini yeniden
+ * istek atmadan denemek icin genis bir aralik istenebilir. Aralik tamamen tahmin disindaysa null.
+ */
+export async function fetchHourly(points: LatLon[], from: number, to: number): Promise<Hourly[] | null> {
   const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
   const limit = Date.now() + 15 * DAY_MS;
-  const first = points[0].eta.getTime();
-  const last = points[points.length - 1].eta.getTime() + 3_600_000;
-  if (first > limit) return points.map(() => null);
+  const first = Math.max(from, Date.now() - DAY_MS);
+  const last = to + 3_600_000;
+  if (first > limit) return null;
 
   const query = [
     `latitude=${points.map((p) => p.latitude.toFixed(4)).join(',')}`,
@@ -68,7 +79,7 @@ export async function fetchWeather(points: (LatLon & { eta: Date })[]): Promise<
   if (!response.ok) throw new UserError('weatherService');
   const body = (await response.json()) as { hourly: Hourly } | { hourly: Hourly }[];
   const locations = Array.isArray(body) ? body : [body];
-  return points.map((point, i) => weatherAt(locations[i].hourly, point.eta));
+  return locations.map((location) => location.hourly);
 }
 
 /** Surus acisindan onem derecesi (WMO kodlari ve esik degerler). */

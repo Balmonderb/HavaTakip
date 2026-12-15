@@ -6,6 +6,10 @@ import { OpeningScreen } from '@/components/opening-screen';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { LanguageProvider, useLanguage } from '@/hooks/use-language';
+import { setAppleRouter } from '@/lib/routing';
+import { AppleRouting } from '../../modules/apple-routing';
+
+setAppleRouter(AppleRouting);
 
 export default function RootLayout() {
   return (

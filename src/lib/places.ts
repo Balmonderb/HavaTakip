@@ -2,7 +2,8 @@ import type { LatLon } from './geo.ts';
 import { request, UserError } from './http.ts';
 import type { Language } from './strings.ts';
 
-export type Place = LatLon & { name: string };
+/** `query`: linkten yalnizca adiyla gelen yerde o ad (bkz. RouteStop). */
+export type Place = LatLon & { name: string; query?: string };
 
 type PhotonFeature = {
   geometry: { coordinates: [number, number] };

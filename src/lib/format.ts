@@ -5,7 +5,7 @@ const pad = (value: number) => String(value).padStart(2, '0');
 export const formatTime = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
 export const formatDay = (date: Date, { locale }: Strings) =>
-  `${locale.days[date.getDay()]} ${date.getDate()} ${locale.months[date.getMonth()]}`;
+  locale.date(locale.days[date.getDay()], date.getDate(), locale.months[date.getMonth()]);
 
 export const formatKm = (meters: number) => `${Math.round(meters / 1000)} km`;
 
