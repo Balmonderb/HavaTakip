@@ -29,6 +29,18 @@ Run lint and typecheck before declaring any task done.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
+## Platform conventions
+
+The app must work on both iOS and Android (web is a dev convenience). Android is tested on a Windows machine with the Android emulator; iOS is tested on a Mac. Code that can't be verified locally must still be kept working for the other platform.
+
+1. **Shared by default.** Business logic (routing, weather, link parsing, time math) lives in `src/lib/` as plain TypeScript with no React Native or platform imports, so it behaves the same everywhere and is covered by `npm test`.
+2. **Small differences inline.** Use `Platform.select` at the point of use (styles, font weights, icons). If a component grows more than 2–3 platform branches, move to rule 3.
+3. **Big differences in separate files.** Define the props contract once in `<name>.types.ts` and implement it in `<name>.tsx` plus `<name>.web.tsx` / `<name>.ios.tsx` / `<name>.android.tsx` as needed; callers import `@/components/<name>` and Metro picks the file. `src/components/route-map*` is the reference example.
+4. **Native settings in config.** Permissions, identifiers, API keys and share rules go in the `ios` / `android` sections of `app.json`, or in a config plugin in `app.config.js` (for values from `.env`).
+5. **Check capabilities, not just the OS.** Prefer checks like "is this feature usable in this build" (see `mapAvailable` in `route-map.tsx`) over bare `Platform.OS` tests.
+6. **No platform-only APIs without a fallback.** Some packages (e.g. `expo-glass-effect`, `expo-symbols`) only work on iOS; anything platform-only needs a working path on the other platform.
+7. **Say what to check.** When a change touches rules 2–6, the pull request lists what to verify on each platform, and it is checked on both iOS and Android before merging.
+
 ## Building with EAS
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
