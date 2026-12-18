@@ -6,6 +6,7 @@ import MapView, { Marker, Polyline } from 'react-native-maps';
 import type { RouteMapProps } from '@/components/route-map.types';
 import { ThemedText } from '@/components/themed-text';
 import { SeverityColors, Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { visibleMarkers } from '@/lib/markers';
 import { describe } from '@/lib/weather';
 
@@ -20,6 +21,7 @@ const mapAvailable =
 /** iOS'ta Apple Haritalar, Android'de Google Haritalar. */
 export function RouteMap({ points, selected, onSelect }: RouteMapProps) {
   const map = useRef<MapView>(null);
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (selected === null) return;
@@ -30,9 +32,7 @@ export function RouteMap({ points, selected, onSelect }: RouteMapProps) {
   if (!mapAvailable) {
     return (
       <View style={styles.missing}>
-        <ThemedText type="small">
-          Harita için GOOGLE_MAPS_ANDROID_API_KEY tanımlanıp uygulama yeniden derlenmeli.
-        </ThemedText>
+        <ThemedText type="small">{t.result.mapMissing}</ThemedText>
       </View>
     );
   }
@@ -67,7 +67,7 @@ export function RouteMap({ points, selected, onSelect }: RouteMapProps) {
         return (
           <Marker
             key={`marker-${i}`}
-            accessibilityLabel={text}
+            accessibilityLabel={t.weather[text]}
             coordinate={{ latitude: point.latitude, longitude: point.longitude }}
             anchor={{ x: 0.5, y: 0.5 }}
             onPress={() => onSelect(i)}

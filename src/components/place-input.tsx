@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/http';
 import { searchPlaces, type Place } from '@/lib/places';
@@ -17,13 +18,14 @@ type Props = {
   onChange: (value: PlaceField) => void;
 };
 
-type Results = { query: string; places: Place[]; error?: string };
+type Results = { query: string; places: Place[]; error?: unknown };
 
 const DEBOUNCE_MS = 400;
 const MIN_QUERY_LENGTH = 3;
 
 export function PlaceInput({ label, placeholder, value, onChange }: Props) {
   const theme = useTheme();
+  const { language, t } = useLanguage();
   const [results, setResults] = useState<Results | null>(null);
   const query = value.place ? '' : value.text.trim();
   const searching = query.length >= MIN_QUERY_LENGTH;
@@ -33,17 +35,17 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const places = await searchPlaces(query, controller.signal);
+        const places = await searchPlaces(query, language, controller.signal);
         if (!controller.signal.aborted) setResults({ query, places });
       } catch (error) {
-        if (!controller.signal.aborted) setResults({ query, places: [], error: errorMessage(error) });
+        if (!controller.signal.aborted) setResults({ query, places: [], error });
       }
     }, DEBOUNCE_MS);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, searching]);
+  }, [query, searching, language]);
 
   const current = searching && results?.query === query ? results : null;
 
@@ -69,12 +71,12 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
       />
       {searching && !current && (
         <ThemedText type="small" themeColor="textSecondary">
-          Aranıyor…
+          {t.form.searching}
         </ThemedText>
       )}
       {current && current.places.length === 0 && (
         <ThemedText type="small" themeColor={current.error ? 'error' : 'textSecondary'}>
-          {current.error ?? 'Sonuç bulunamadı.'}
+          {current.error ? errorMessage(current.error, t) : t.form.noResults}
         </ThemedText>
       )}
       {current?.places.map((place, i) => (

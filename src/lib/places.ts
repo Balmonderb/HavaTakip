@@ -1,7 +1,9 @@
 import type { LatLon } from './geo.ts';
 import { request, UserError } from './http.ts';
+import type { Language } from './strings.ts';
 
-export type Place = LatLon & { name: string };
+/** `query`: linkten yalnizca adiyla gelen yerde o ad (bkz. RouteStop). */
+export type Place = LatLon & { name: string; query?: string };
 
 type PhotonFeature = {
   geometry: { coordinates: [number, number] };
@@ -16,10 +18,16 @@ function label({ properties: p }: PhotonFeature): string {
 }
 
 /** OpenStreetMap verisiyle yer arama (Photon, anahtar gerektirmez). */
-export async function searchPlaces(query: string, signal?: AbortSignal): Promise<Place[]> {
-  const url = `https://photon.komoot.io/api/?limit=5&lang=default&q=${encodeURIComponent(query)}`;
+export async function searchPlaces(
+  query: string,
+  language: Language,
+  signal?: AbortSignal
+): Promise<Place[]> {
+  // Photon Turkceyi ayri bir dil olarak sunmaz; "default" yerin kendi dilindeki adini verir.
+  const lang = language === 'en' ? 'en' : 'default';
+  const url = `https://photon.komoot.io/api/?limit=5&lang=${lang}&q=${encodeURIComponent(query)}`;
   const response = await request(url, { signal });
-  if (!response.ok) throw new UserError('Yer araması şu anda yapılamıyor.');
+  if (!response.ok) throw new UserError('placeSearch');
   const { features } = (await response.json()) as { features: PhotonFeature[] };
   return features.map((feature) => ({
     name: label(feature),

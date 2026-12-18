@@ -1,0 +1,162 @@
+import { useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/button';
+import { ThemedText } from '@/components/themed-text';
+import { whenLabel } from '@/components/trip-time';
+import { Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
+import { useTheme } from '@/hooks/use-theme';
+import { errorMessage } from '@/lib/http';
+import { suggestDeparture, type Suggestion } from '@/lib/suggest';
+import { planTrip, type TripRequest } from '@/lib/trip';
+import { summarize } from '@/lib/trip-text';
+
+type Result =
+  | { kind: 'needPlaces' }
+  | { kind: 'checking' }
+  | { kind: 'none' }
+  | { kind: 'found'; suggestion: Suggestion }
+  | { kind: 'error'; error: unknown };
+
+type Props = {
+  /** Dokunuldugu anda formdaki yolculugu kurar; yer secilmemisse null. */
+  build: () => TripRequest | null;
+  /** Formun girdilerinden olusan anahtar; degisince eski sonuc gizlenir. */
+  formKey: string;
+  onApply: (departure: Date) => void;
+};
+
+/** Ana ekranin sol altindaki balon: secilen saatin yakinindaki en iyi havali kalkisi bulur. */
+export function SuggestButton({ build, formKey: key, onApply }: Props) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
+  const [result, setResult] = useState<(Result & { for: string }) | null>(null);
+  const latest = useRef(0);
+  // Form degistiyse eski oneri gecersizdir.
+  const shown = result && result.for === key ? result : null;
+
+  async function check() {
+    const request = build();
+    if (!request) return setResult({ kind: 'needPlaces', for: key });
+    const id = ++latest.current;
+    setResult({ kind: 'checking', for: key });
+    try {
+      const suggestion = suggestDeparture(await planTrip(request));
+      if (id !== latest.current) return;
+      setResult(suggestion ? { kind: 'found', suggestion, for: key } : { kind: 'none', for: key });
+    } catch (error) {
+      if (id === latest.current) setResult({ kind: 'error', error, for: key });
+    }
+  }
+
+  const bottom = insets.bottom + Spacing.three;
+  return (
+    <>
+      {shown && (
+        <View
+          accessibilityLiveRegion="polite"
+          style={[styles.card, { bottom: bottom + 64, backgroundColor: theme.background, borderColor: theme.accent }]}>
+          <View style={styles.cardRow}>
+            <View style={styles.grow}>
+              {shown.kind === 'checking' && (
+                <View style={styles.cardRow}>
+                  <ActivityIndicator />
+                  <ThemedText type="small">{t.planner.checking}</ThemedText>
+                </View>
+              )}
+              {shown.kind === 'needPlaces' && <ThemedText type="small">{t.planner.needPlaces}</ThemedText>}
+              {shown.kind === 'none' && <ThemedText type="small">{t.planner.none}</ThemedText>}
+              {shown.kind === 'error' && (
+                <ThemedText type="small" themeColor="error">
+                  {errorMessage(shown.error, t)}
+                </ThemedText>
+              )}
+              {shown.kind === 'found' && (
+                <>
+                  <ThemedText type="smallBold" themeColor="accent">
+                    {t.result.suggest(whenLabel(shown.suggestion.departure, t))}
+                  </ThemedText>
+                  <ThemedText type="small">{summarize(shown.suggestion.points, t)}</ThemedText>
+                </>
+              )}
+            </View>
+            <Pressable
+              accessibilityLabel={t.feedback.close}
+              accessibilityRole="button"
+              hitSlop={12}
+              onPress={() => setResult(null)}>
+              <ThemedText themeColor="textSecondary">✕</ThemedText>
+            </Pressable>
+          </View>
+          {shown.kind === 'found' && (
+            <Button
+              title={t.planner.apply}
+              onPress={() => {
+                onApply(shown.suggestion.departure);
+                setResult(null);
+              }}
+            />
+          )}
+        </View>
+      )}
+
+      <Pressable
+        accessibilityLabel={t.planner.suggestOpen}
+        accessibilityRole="button"
+        onPress={check}
+        style={({ pressed }) => [
+          styles.balloon,
+          { bottom, backgroundColor: theme.background, borderColor: theme.accent },
+          pressed && styles.pressed,
+        ]}>
+        <ThemedText style={styles.icon}>💡</ThemedText>
+        <ThemedText type="smallBold" themeColor="accent" numberOfLines={1} style={styles.label}>
+          {t.planner.suggestOpen}
+        </ThemedText>
+      </Pressable>
+    </>
+  );
+}
+
+const shadow = {
+  shadowColor: '#000',
+  shadowOpacity: 0.2,
+  shadowRadius: 8,
+  shadowOffset: { width: 0, height: 3 },
+  elevation: 6,
+} as const;
+
+const styles = StyleSheet.create({
+  balloon: {
+    position: 'absolute',
+    left: Spacing.three,
+    // Sagdaki geri bildirim balonuna yer birakir.
+    maxWidth: '70%',
+    height: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    borderRadius: 28,
+    borderWidth: 1.5,
+    ...shadow,
+  },
+  label: { flexShrink: 1 },
+  icon: { fontSize: 22, lineHeight: 28 },
+  pressed: { opacity: 0.8 },
+  card: {
+    position: 'absolute',
+    left: Spacing.three,
+    right: Spacing.three,
+    gap: Spacing.two,
+    padding: 12,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    ...shadow,
+  },
+  cardRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  grow: { flex: 1, gap: 2 },
+});

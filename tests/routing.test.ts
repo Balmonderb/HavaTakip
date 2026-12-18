@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 // Anahtar modul yuklenirken okundugu icin once tanimlanir.
 process.env.EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY = 'test-key';
-const { fetchRoute } = await import('../src/lib/routing.ts');
+const { fetchRoute, setAppleRouter } = await import('../src/lib/routing.ts');
 
 const STOPS = [
   { latitude: 41, longitude: 29 },
@@ -34,6 +34,20 @@ test('Google rotasini ister ve cevirir', async (t) => {
   const body = JSON.parse(String(init.body));
   assert.equal(body.departureTime, departure.toISOString());
   assert.deepEqual(body.intermediates, [{ location: { latLng: STOPS[1] }, via: true }]);
+  assert.deepEqual(body.routeModifiers, { avoidTolls: false, avoidHighways: false, avoidFerries: false });
+});
+
+test('Google: adla gelen duragi adiyla arar, kacinma tercihlerini iletir', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ routes: [{ distanceMeters: 1, duration: '60s', legs: [{ steps: [] }] }] })
+  );
+  const stops = [STOPS[0], { ...STOPS[1], query: 'Bodrum, Muğla' }, STOPS[2]];
+  await fetchRoute(stops, new Date(), ['tolls', 'ferries']);
+  const [, init] = fetch.mock.calls[0].arguments as unknown as [string, RequestInit];
+  const body = JSON.parse(String(init.body));
+  assert.deepEqual(body.intermediates, [{ address: 'Bodrum, Muğla', via: true }]);
+  assert.deepEqual(body.origin, { location: { latLng: STOPS[0] } });
+  assert.deepEqual(body.routeModifiers, { avoidTolls: true, avoidHighways: false, avoidFerries: true });
 });
 
 test('Google basarisizsa OSRM kullanir', async (t) => {
@@ -47,4 +61,39 @@ test('Google basarisizsa OSRM kullanir', async (t) => {
         })
   );
   assert.equal((await fetchRoute(STOPS, new Date())).source, 'osrm');
+});
+
+test('Google olmazsa Apple Haritalar rotasi, o da olmazsa OSRM kullanilir', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  t.mock.method(globalThis, 'fetch', async (url: string) =>
+    url.includes('googleapis')
+      ? new Response('', { status: 403 })
+      : Response.json({
+          code: 'Ok',
+          routes: [{ distance: 1000, duration: 60, legs: [{ steps: [{ geometry: LINE, distance: 1000, duration: 60 }] }] }],
+        })
+  );
+  const calls: unknown[][] = [];
+  setAppleRouter({
+    route: async (...args) => {
+      calls.push(args);
+      return { distance: 450000, duration: 18000, steps: [{ points: [[41, 29], [39.9, 32.8]], distance: 450000, duration: 18000 }] };
+    },
+  });
+  try {
+    const stops = [STOPS[0], { ...STOPS[1], query: 'Bodrum' }, STOPS[2]];
+    const departure = new Date(2030, 0, 1, 9);
+    const route = await fetchRoute(stops, departure, ['tolls', 'ferries']);
+    assert.equal(route.source, 'apple');
+    assert.deepEqual(route.steps[0].points[1], { latitude: 39.9, longitude: 32.8 });
+    assert.deepEqual(calls[0], [
+      [STOPS[0], { ...STOPS[1], query: 'Bodrum' }, STOPS[2]].map((stop) => ({ query: undefined, ...stop })),
+      { departure: departure.getTime(), avoidTolls: true, avoidHighways: false },
+    ]);
+
+    setAppleRouter({ route: async () => Promise.reject(new Error('MKError')) });
+    assert.equal((await fetchRoute(STOPS, new Date())).source, 'osrm');
+  } finally {
+    setAppleRouter(null);
+  }
 });

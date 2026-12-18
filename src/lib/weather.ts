@@ -1,5 +1,6 @@
 import type { LatLon } from './geo.ts';
 import { request, UserError } from './http.ts';
+import type { WeatherKey } from './strings.ts';
 
 export type Severity = 'good' | 'caution' | 'danger' | 'unknown';
 
@@ -29,7 +30,7 @@ const FIELDS = [
   'visibility',
 ] as const;
 
-type Hourly = { time: number[] } & Record<(typeof FIELDS)[number], (number | null)[]>;
+export type Hourly = { time: number[] } & Record<(typeof FIELDS)[number], (number | null)[]>;
 
 export function weatherAt(hourly: Hourly, time: Date): Weather | null {
   const index = hourly.time.indexOf(Math.round(time.getTime() / 3_600_000) * 3600);
@@ -50,11 +51,22 @@ export function weatherAt(hourly: Hourly, time: Date): Weather | null {
 
 /** Her nokta icin, o noktaya varis saatindeki tahmin. Tahmin araligi disinda null. */
 export async function fetchWeather(points: (LatLon & { eta: Date })[]): Promise<(Weather | null)[]> {
+  const first = points[0].eta.getTime();
+  const last = points[points.length - 1].eta.getTime();
+  const hourly = await fetchHourly(points, first, last);
+  return points.map((point, i) => (hourly ? weatherAt(hourly[i], point.eta) : null));
+}
+
+/**
+ * Noktalarin `from`–`to` arasini kapsayan saatlik tahminleri. Farkli kalkis saatlerini yeniden
+ * istek atmadan denemek icin genis bir aralik istenebilir. Aralik tamamen tahmin disindaysa null.
+ */
+export async function fetchHourly(points: LatLon[], from: number, to: number): Promise<Hourly[] | null> {
   const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
   const limit = Date.now() + 15 * DAY_MS;
-  const first = points[0].eta.getTime();
-  const last = points[points.length - 1].eta.getTime() + 3_600_000;
-  if (first > limit) return points.map(() => null);
+  const first = Math.max(from, Date.now() - DAY_MS);
+  const last = to + 3_600_000;
+  if (first > limit) return null;
 
   const query = [
     `latitude=${points.map((p) => p.latitude.toFixed(4)).join(',')}`,
@@ -64,10 +76,10 @@ export async function fetchWeather(points: (LatLon & { eta: Date })[]): Promise<
     `start_date=${day(first)}&end_date=${day(Math.min(last, limit))}`,
   ].join('&');
   const response = await request(`https://api.open-meteo.com/v1/forecast?${query}`);
-  if (!response.ok) throw new UserError('Hava durumu servisi şu anda yanıt vermiyor.');
+  if (!response.ok) throw new UserError('weatherService');
   const body = (await response.json()) as { hourly: Hourly } | { hourly: Hourly }[];
   const locations = Array.isArray(body) ? body : [body];
-  return points.map((point, i) => weatherAt(locations[i].hourly, point.eta));
+  return locations.map((location) => location.hourly);
 }
 
 /** Surus acisindan onem derecesi (WMO kodlari ve esik degerler). */
@@ -94,19 +106,19 @@ export function severityOf(weather: Weather | null): Severity {
   return 'good';
 }
 
-export function describe(weather: Weather | null): { icon: string; text: string } {
-  if (!weather) return { icon: '❔', text: 'Tahmin yok' };
+export function describe(weather: Weather | null): { icon: string; text: WeatherKey } {
+  if (!weather) return { icon: '❔', text: 'none' };
   const { code, isDay } = weather;
-  if (code === 0) return { icon: isDay ? '☀️' : '🌙', text: 'Açık' };
-  if (code === 1) return { icon: isDay ? '🌤️' : '🌙', text: 'Az bulutlu' };
-  if (code === 2) return { icon: isDay ? '⛅' : '☁️', text: 'Parçalı bulutlu' };
-  if (code === 3) return { icon: '☁️', text: 'Kapalı' };
-  if (code <= 48) return { icon: '🌫️', text: 'Sis' };
-  if ([56, 57, 66, 67].includes(code)) return { icon: '🧊', text: 'Dondurucu yağmur' };
-  if (code <= 55) return { icon: '🌦️', text: 'Çisenti' };
-  if (code <= 65) return { icon: '🌧️', text: code === 65 ? 'Kuvvetli yağmur' : 'Yağmur' };
-  if (code <= 77) return { icon: '🌨️', text: code === 75 ? 'Yoğun kar' : 'Kar' };
-  if (code <= 82) return { icon: '🌧️', text: code === 82 ? 'Şiddetli sağanak' : 'Sağanak' };
-  if (code <= 86) return { icon: '🌨️', text: 'Kar sağanağı' };
-  return { icon: '⛈️', text: 'Gök gürültülü fırtına' };
+  if (code === 0) return { icon: isDay ? '☀️' : '🌙', text: 'clear' };
+  if (code === 1) return { icon: isDay ? '🌤️' : '🌙', text: 'mostlyClear' };
+  if (code === 2) return { icon: isDay ? '⛅' : '☁️', text: 'partlyCloudy' };
+  if (code === 3) return { icon: '☁️', text: 'overcast' };
+  if (code <= 48) return { icon: '🌫️', text: 'fog' };
+  if ([56, 57, 66, 67].includes(code)) return { icon: '🧊', text: 'freezingRain' };
+  if (code <= 55) return { icon: '🌦️', text: 'drizzle' };
+  if (code <= 65) return { icon: '🌧️', text: code === 65 ? 'heavyRain' : 'rain' };
+  if (code <= 77) return { icon: '🌨️', text: code === 75 ? 'heavySnow' : 'snow' };
+  if (code <= 82) return { icon: '🌧️', text: code === 82 ? 'violentShowers' : 'showers' };
+  if (code <= 86) return { icon: '🌨️', text: 'snowShowers' };
+  return { icon: '⛈️', text: 'thunderstorm' };
 }
