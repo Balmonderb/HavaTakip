@@ -129,3 +129,14 @@ test('yolculuk zamani: simdi, kalkis, varis', () => {
 test('dil listesinde her dilin bayragi var', () => {
   for (const { code, flag } of LANGUAGES) assert.match(flag, /^\p{Regional_Indicator}{2}$/u, code);
 });
+
+test('rehber: her dilde ayni adimlar, bos metin yok', () => {
+  const count = STRINGS.tr.tutorial.steps.length;
+  for (const { code } of LANGUAGES) {
+    const tutorial = STRINGS[code].tutorial;
+    assert.equal(tutorial.steps.length, count, code);
+    assert.deepEqual(tutorial.steps.map((s) => s.icon), STRINGS.tr.tutorial.steps.map((s) => s.icon), code);
+    for (const step of tutorial.steps) assert.ok(step.title && step.body, code);
+    assert.match(tutorial.stepOf(2, count), /2/, code);
+  }
+});

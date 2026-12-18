@@ -4,9 +4,11 @@ import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
+import { Tutorial } from '@/components/tutorial';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
+import { useTutorial } from '@/hooks/use-tutorial';
 import { LANGUAGES } from '@/lib/strings';
 
 /** Tum ekranlarin ustunde sabit duran logo, geri tusu ve dil secimi. */
@@ -15,8 +17,9 @@ export function AppHeader() {
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage, t, ready } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const tutorial = useTutorial(ready);
 
   return (
     <View
@@ -47,6 +50,17 @@ export function AppHeader() {
       <ThemedText accessibilityRole="header" style={styles.name}>
         HavaTakip
       </ThemedText>
+      <Pressable
+        accessibilityLabel={t.tutorial.open}
+        accessibilityRole="button"
+        onPress={tutorial.show}
+        style={({ pressed }) => [
+          styles.helpButton,
+          { backgroundColor: theme.backgroundElement },
+          pressed && { opacity: 0.7 },
+        ]}>
+        <ThemedText type="smallBold">?</ThemedText>
+      </Pressable>
       <Pressable
         accessibilityLabel={t.switchLanguage}
         accessibilityRole="button"
@@ -94,6 +108,7 @@ export function AppHeader() {
           </View>
         </Pressable>
       </Modal>
+      <Tutorial visible={tutorial.open} onClose={tutorial.close} />
     </View>
   );
 }
@@ -110,6 +125,7 @@ const styles = StyleSheet.create({
   backIcon: { fontSize: 38, lineHeight: 42 },
   logo: { width: 36, height: 36, marginVertical: Spacing.two },
   name: { flex: 1, fontSize: 20, fontWeight: 700 },
+  helpButton: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   languageButton: {
     flexDirection: 'row',
     alignItems: 'center',

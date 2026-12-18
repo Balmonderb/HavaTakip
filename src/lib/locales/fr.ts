@@ -105,6 +105,23 @@ const fr: Strings = {
     none: 'L’heure choisie offre déjà la meilleure météo pour ce trajet.',
     apply: 'Utiliser cette heure',
   },
+  tutorial: {
+    open: 'Mode d’emploi',
+    skip: 'Passer',
+    next: 'Suivant',
+    back: 'Retour',
+    start: 'Commencer',
+    stepOf: (i, n) => `Étape ${i} sur ${n}`,
+    steps: [
+      { icon: '🌦️', title: 'La météo sur votre trajet', body: 'HavaTakip affiche la météo à chaque point de votre trajet, à l’heure où vous y passerez.' },
+      { icon: '📍', title: 'Saisissez votre trajet', body: 'Tapez un départ et une destination, puis choisissez-les dans la liste. Touchez ensuite « Voir la météo du trajet ».' },
+      { icon: '🗺️', title: 'Ou partagez depuis Plans', body: 'Préparez le trajet avec ses étapes dans Google Maps ou Apple Plans, touchez Partager et choisissez HavaTakip. Toutes les étapes suivent.' },
+      { icon: '🕒', title: 'Choisissez l’heure', body: 'Touchez le bouton de l’heure : partir maintenant, partir à une heure donnée ou arriver avant une heure donnée.' },
+      { icon: '💡', title: 'Trouvez la meilleure heure', body: 'La bulle 💡 en bas à gauche vérifie si partir un peu plus tôt ou plus tard donne une meilleure météo.' },
+      { icon: '🟢', title: 'Lisez la prévision', body: 'Vert signifie bon, orange prudence, rouge danger. Touchez Partager pour envoyer le plan à vos amis.' },
+      { icon: '💬', title: 'Donnez votre avis', body: 'La bulle 💬 en bas à droite permet d’envoyer une suggestion ou de signaler un bug. Rouvrez ce guide avec le bouton ? en haut.' },
+    ],
+  },
   widget: {
     danger: (count) => `Danger en ${points(count)}`,
     caution: (count) => `Prudence en ${points(count)}`,

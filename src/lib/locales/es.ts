@@ -106,6 +106,23 @@ const es: Strings = {
     none: 'La hora elegida ya es la de mejor tiempo para esta ruta.',
     apply: 'Usar esta hora',
   },
+  tutorial: {
+    open: 'Cómo se usa',
+    skip: 'Saltar',
+    next: 'Siguiente',
+    back: 'Atrás',
+    start: 'Empezar',
+    stepOf: (i, n) => `Paso ${i} de ${n}`,
+    steps: [
+      { icon: '🌦️', title: 'El tiempo en tu ruta', body: 'HavaTakip muestra el tiempo en cada punto de tu viaje, a la hora en que pasarás por allí.' },
+      { icon: '📍', title: 'Introduce tu ruta', body: 'Escribe un origen y un destino y elígelos de la lista. Luego toca “Ver el tiempo en la ruta”.' },
+      { icon: '🗺️', title: 'O compártela desde Mapas', body: 'Planifica la ruta con paradas en Google Maps o Apple Maps, toca Compartir y elige HavaTakip. Llegan todas las paradas.' },
+      { icon: '🕒', title: 'Elige cuándo', body: 'Toca el botón de hora: salir ahora, salir a una hora o llegar antes de una hora.' },
+      { icon: '💡', title: 'Encuentra la mejor hora', body: 'El globo 💡 abajo a la izquierda comprueba si salir un poco antes o después da mejor tiempo.' },
+      { icon: '🟢', title: 'Lee el pronóstico', body: 'Verde es bueno, naranja es precaución y rojo es peligro. Toca Compartir para enviar el plan a tus amigos.' },
+      { icon: '💬', title: 'Danos tu opinión', body: 'Usa el globo 💬 abajo a la derecha para enviar una sugerencia o informar de un error. Vuelve a abrir esta guía con el botón ? de arriba.' },
+    ],
+  },
   widget: {
     danger: (count) => `Peligro en ${points(count)}`,
     caution: (count) => `Precaución en ${points(count)}`,

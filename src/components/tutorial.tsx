@@ -1,0 +1,98 @@
+import { useState } from 'react';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/button';
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useLanguage } from '@/hooks/use-language';
+import { useTheme } from '@/hooks/use-theme';
+
+type Props = { visible: boolean; onClose: () => void };
+
+/** Uygulamanin nasil kullanildigini adim adim anlatan tam ekran rehber. */
+export function Tutorial({ visible, onClose }: Props) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
+  const [step, setStep] = useState(0);
+  const steps = t.tutorial.steps;
+  const current = steps.at(Math.min(step, steps.length - 1))!;
+  const last = step >= steps.length - 1;
+
+  function finish() {
+    onClose();
+    setStep(0);
+  }
+
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={finish}>
+      <View style={[styles.screen, { backgroundColor: theme.background, paddingBottom: insets.bottom + Spacing.three }]}>
+        <View style={styles.top}>
+          <ThemedText type="small" themeColor="textSecondary">
+            {t.tutorial.stepOf(step + 1, steps.length)}
+          </ThemedText>
+          {!last && (
+            <Pressable accessibilityRole="button" onPress={finish} hitSlop={12}>
+              <ThemedText themeColor="accent">{t.tutorial.skip}</ThemedText>
+            </Pressable>
+          )}
+        </View>
+
+        <View style={styles.body} accessibilityLiveRegion="polite">
+          <View style={[styles.iconCircle, { backgroundColor: theme.backgroundElement }]}>
+            <ThemedText style={styles.icon}>{current.icon}</ThemedText>
+          </View>
+          <ThemedText accessibilityRole="header" style={styles.title}>
+            {current.title}
+          </ThemedText>
+          <ThemedText themeColor="textSecondary" style={styles.text}>
+            {current.body}
+          </ThemedText>
+        </View>
+
+        <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {steps.map((item, index) => (
+            <View
+              key={item.icon}
+              style={[styles.dot, { backgroundColor: index === step ? theme.accent : theme.backgroundSelected }]}
+            />
+          ))}
+        </View>
+
+        <View style={styles.actions}>
+          {step > 0 && (
+            <View style={styles.action}>
+              <Button secondary title={t.tutorial.back} onPress={() => setStep(step - 1)} />
+            </View>
+          )}
+          <View style={styles.action}>
+            <Button
+              title={last ? t.tutorial.start : t.tutorial.next}
+              onPress={() => (last ? finish() : setStep(step + 1))}
+            />
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, paddingHorizontal: Spacing.four },
+  top: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: 56,
+  },
+  body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three },
+  iconCircle: { width: 120, height: 120, borderRadius: 60, alignItems: 'center', justifyContent: 'center' },
+  icon: { fontSize: 56, lineHeight: 68 },
+  title: { fontSize: 24, lineHeight: 30, fontWeight: 700, textAlign: 'center' },
+  text: { fontSize: 17, lineHeight: 25, textAlign: 'center', maxWidth: 420 },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: Spacing.four },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  actions: { flexDirection: 'row', gap: Spacing.two },
+  action: { flex: 1 },
+});
