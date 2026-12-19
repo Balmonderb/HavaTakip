@@ -7,7 +7,7 @@ için geliştirilir.
 
 ## Kurulum
 
-Gereken: Node.js ve telefonda [Expo Go](https://expo.dev/go).
+Gereken: Node.js 22.18+ (bkz. `.nvmrc`) ve telefonda [Expo Go](https://expo.dev/go).
 
 ```bash
 npm install
