@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { nextQuarter, tripTimeRequest } from '../src/lib/departure.ts';
+import {
+  dayIndex,
+  departureForArrival,
+  estimatedArrival,
+  nextQuarter,
+  onDay,
+  stepTime,
+  tripTimeRequest,
+} from '../src/lib/departure.ts';
 import { parseFeedbackForm, sendFeedback } from '../src/lib/feedback.ts';
 import { formatDay } from '../src/lib/format.ts';
 import { addRecent, parseRecent, type RecentTrip } from '../src/lib/history.ts';
@@ -139,4 +147,62 @@ test('rehber: her dilde ayni adimlar, bos metin yok', () => {
     for (const step of tutorial.steps) assert.ok(step.title && step.body, code);
     assert.match(tutorial.stepOf(2, count), /2/, code);
   }
+});
+
+test('varmak istenen saate gore cikis: sure cikarilir, dakikaya asagi yuvarlanir', () => {
+  const now = new Date(2026, 11, 18, 9, 0).getTime();
+  const arrival = new Date(2026, 11, 18, 18, 0).getTime();
+  // 4 sa 30 dk tam: 13:30.
+  assert.deepEqual(departureForArrival(arrival, 4.5 * 3600, now), {
+    departure: new Date(2026, 11, 18, 13, 30).getTime(),
+    late: false,
+  });
+  // 2 sa 10 dk 20 sn: 15:49:40 asagi yuvarlanir, 15:49 (varisi kacirtmaz).
+  assert.deepEqual(departureForArrival(arrival, 2 * 3600 + 10 * 60 + 20, now), {
+    departure: new Date(2026, 11, 18, 15, 49).getTime(),
+    late: false,
+  });
+  // Gece yarisini asan yolculuk: yarin 07:00 varis, 9 sa -> bugun 22:00.
+  assert.equal(
+    departureForArrival(new Date(2026, 11, 19, 7, 0).getTime(), 9 * 3600, now).departure,
+    new Date(2026, 11, 18, 22, 0).getTime()
+  );
+  // Tam simdi cikmak gerekiyorsa gec degildir.
+  assert.deepEqual(departureForArrival(now + 3_600_000, 3600, now), { departure: now, late: false });
+});
+
+test('varmak istenen saate yetisilemiyorsa cikis simdi, late true', () => {
+  const now = new Date(2026, 11, 18, 9, 0).getTime();
+  const arrival = new Date(2026, 11, 18, 11, 0).getTime();
+  assert.deepEqual(departureForArrival(arrival, 3 * 3600, now), { departure: now, late: true });
+});
+
+test('cikis saatine gore tahmini varis dakikaya yukari yuvarlanir', () => {
+  const departure = new Date(2026, 11, 18, 8, 0).getTime();
+  assert.equal(estimatedArrival(departure, 2 * 3600), new Date(2026, 11, 18, 10, 0).getTime());
+  assert.equal(estimatedArrival(departure, 2 * 3600 + 1), new Date(2026, 11, 18, 10, 1).getTime());
+  // Cikis ile tahmini varis, varisa gore hesapla tutarli: varis kacirilmaz.
+  const arrival = new Date(2026, 11, 18, 18, 0).getTime();
+  const seconds = 5 * 3600 + 17 * 60 + 33;
+  const { departure: leave } = departureForArrival(arrival, seconds, departure);
+  assert.ok(estimatedArrival(leave, seconds) <= arrival);
+});
+
+test('− / + ceyrek saat kaydirir, sinirlarin disina cikmaz; gun secimi saati korur', () => {
+  const now = new Date(2026, 11, 18, 9, 7);
+  const min = nextQuarter(now); // 09:15
+  const max = new Date(2026, 11, 31, 9, 7);
+  assert.deepEqual(stepTime(new Date(2026, 11, 18, 10, 0), 1, min, max), new Date(2026, 11, 18, 10, 15));
+  assert.deepEqual(stepTime(new Date(2026, 11, 18, 10, 0), -1, min, max), new Date(2026, 11, 18, 9, 45));
+  // Izgara disindaki saat once oturtulur: 10:05 + -> 10:15, - -> 10:00.
+  assert.deepEqual(stepTime(new Date(2026, 11, 18, 10, 5), 1, min, max), new Date(2026, 11, 18, 10, 15));
+  assert.deepEqual(stepTime(new Date(2026, 11, 18, 10, 5), -1, min, max), new Date(2026, 11, 18, 10, 0));
+  assert.deepEqual(stepTime(min, -1, min, max), min);
+  assert.deepEqual(stepTime(max, 1, min, max), max);
+
+  const evening = new Date(2026, 11, 18, 19, 30);
+  assert.deepEqual(onDay(evening, 1, min, max, now), new Date(2026, 11, 19, 19, 30));
+  assert.equal(dayIndex(onDay(evening, 5, min, max, now), now), 5);
+  // Bugune donerken saat gecmisse en erken saate alinir.
+  assert.deepEqual(onDay(new Date(2026, 11, 19, 8, 0), 0, min, max, now), min);
 });

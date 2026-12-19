@@ -48,3 +48,46 @@ export function nextQuarter(now = new Date()): Date {
   const quarter = 15 * 60_000;
   return new Date(Math.ceil((now.getTime() + 60_000) / quarter) * quarter);
 }
+
+/** Plan bolumundeki secim: cikis saati mi, varmak istenen saat mi. */
+export type Plan = { mode: Timing; date: Date };
+
+/** − / + dugmelerinin adimi (dakika). */
+export const STEP_MINUTES = 15;
+
+const MINUTE = 60_000;
+
+/**
+ * Varmak istenen saate gore cikis: varis - rota suresi, dakikaya asagi yuvarlanir ki gosterilen
+ * saat varisi kacirtmasin. Cikis gecmisteyse simdi cikilir ve `late` true olur.
+ */
+export function departureForArrival(arrival: number, durationSeconds: number, now = Date.now()) {
+  const departure = Math.floor((arrival - durationSeconds * 1000) / MINUTE) * MINUTE;
+  return departure < now ? { departure: now, late: true } : { departure, late: false };
+}
+
+/** Cikis saatine gore tahmini varis; dakikaya yukari yuvarlanir. */
+export function estimatedArrival(departure: number, durationSeconds: number): number {
+  return Math.ceil((departure + durationSeconds * 1000) / MINUTE) * MINUTE;
+}
+
+const clamp = (date: Date, min: Date, max: Date) => (date < min ? min : date > max ? max : date);
+
+/** − / + : saati ceyrek saatlik izgaraya oturtup `steps` adim kaydirir, [min, max] icinde tutar. */
+export function stepTime(date: Date, steps: number, min: Date, max: Date): Date {
+  const step = STEP_MINUTES * MINUTE;
+  const snapped = steps < 0 ? Math.ceil(date.getTime() / step) : Math.floor(date.getTime() / step);
+  return clamp(new Date((snapped + steps) * step), min, max);
+}
+
+/** Bugunden `day` gun sonrasina tasir, saat ve dakika korunur; [min, max] icinde tutar. */
+export function onDay(date: Date, day: number, min: Date, max: Date, now = new Date()): Date {
+  const moved = new Date(now.getFullYear(), now.getMonth(), now.getDate() + day, date.getHours(), date.getMinutes());
+  return clamp(moved, min, max);
+}
+
+/** Tarihin bugunden kac gun sonra oldugu (0 bugun). */
+export function dayIndex(date: Date, now = new Date()): number {
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return Math.round((start(date) - start(now)) / 86_400_000);
+}

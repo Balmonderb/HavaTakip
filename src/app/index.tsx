@@ -8,12 +8,13 @@ import { FeedbackButton } from '@/components/feedback-button';
 import { PlaceInput, type PlaceField } from '@/components/place-input';
 import { SuggestButton } from '@/components/suggest-button';
 import { ThemedText } from '@/components/themed-text';
-import { TripTimeButton } from '@/components/trip-time';
+import { TripPlanner } from '@/components/trip-planner';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useRecentTrips } from '@/hooks/use-recent-trips';
+import { useRouteDuration } from '@/hooks/use-route-duration';
 import { useTheme } from '@/hooks/use-theme';
-import { tripTimeRequest, type TripTime } from '@/lib/departure';
+import { nextQuarter, tripTimeRequest, type Plan, type TripTime } from '@/lib/departure';
 import type { LatLon } from '@/lib/geo';
 import type { RecentTrip } from '@/lib/history';
 import { errorMessage, UserError } from '@/lib/http';
@@ -47,7 +48,10 @@ export default function TripForm() {
   const [destination, setDestination] = useState(EMPTY);
   const [via, setVia] = useState<(LatLon & { query?: string })[]>([]);
   const [avoid, setAvoid] = useState<Avoid[]>([]);
-  const [time, setTime] = useState<TripTime>({ timing: 'now' });
+  const [planOpen, setPlanOpen] = useState(false);
+  const [plan, setPlan] = useState<Plan>(() => ({ mode: 'depart', date: nextQuarter() }));
+  // Plan bolumu kapaliyken yolculuk "hemen" baslar.
+  const time: TripTime = planOpen ? { timing: plan.mode, date: plan.date } : { timing: 'now' };
   const { recent, remember } = useRecentTrips();
   const [link, setLink] = useState('');
   const [importing, setImporting] = useState(false);
@@ -103,6 +107,15 @@ export default function TripForm() {
     };
   }
 
+  /** Plan bolumunu acar; secili saat gecmisse bir sonraki ceyrek saate alinir. */
+  function togglePlan() {
+    if (!planOpen) {
+      const earliest = nextQuarter();
+      setPlan((current) => (current.date < earliest ? { ...current, date: earliest } : current));
+    }
+    setPlanOpen(!planOpen);
+  }
+
   /** Son aramalardan birini forma yazar; kalkis zamani oldugu gibi kalir. */
   function pickRecent(trip: RecentTrip) {
     latestImport.current++; // devam eden bir link aktarimi formu ezmesin
@@ -115,15 +128,18 @@ export default function TripForm() {
     setError(null);
   }
 
+  const stops = origin.place && destination.place ? [origin.place, ...via, destination.place] : null;
+  const duration = useRouteDuration(stops, avoid, planOpen);
+
   /** Formdaki yolculuk; baslangic ya da varis secilmemisse null. */
-  function buildRequest(): TripRequest | null {
+  function buildRequest(when: TripTime = time): TripRequest | null {
     if (!origin.place || !destination.place) return null;
-    return { origin: origin.place, destination: destination.place, via, avoid, ...tripTimeRequest(time) };
+    return { origin: origin.place, destination: destination.place, via, avoid, ...tripTimeRequest(when) };
   }
   const formKey = JSON.stringify([origin.place, destination.place, via, avoid, time]);
 
-  function submit() {
-    const trip = buildRequest();
+  function submit(when: TripTime) {
+    const trip = buildRequest(when);
     if (!trip || !origin.place || !destination.place) {
       setError(new UserError('pickPlaces'));
       return;
@@ -161,8 +177,6 @@ export default function TripForm() {
           </View>
         )}
 
-        <TripTimeButton value={time} onChange={setTime} />
-
         {notice && (
           <ThemedText type="small">
             {notice.hasOrigin ? t.form.imported : t.form.importedNoOrigin}
@@ -180,7 +194,19 @@ export default function TripForm() {
             {errorMessage(error, t)}
           </ThemedText>
         )}
-        <Button title={t.form.submit} onPress={submit} />
+        <Button large title={t.planner.leaveNow} onPress={() => submit({ timing: 'now' })} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: planOpen }}
+          onPress={togglePlan}
+          style={({ pressed }) => [styles.planLink, pressed && { opacity: 0.6 }]}>
+          <ThemedText type="small" themeColor="accent" style={styles.planLinkText}>
+            {planOpen ? t.planner.closePlan : t.planner.planLater}
+          </ThemedText>
+        </Pressable>
+        {planOpen && (
+          <TripPlanner plan={plan} setPlan={setPlan} duration={duration} onSubmit={() => submit(time)} />
+        )}
 
         {recent.length > 0 && (
           <View style={styles.recent}>
@@ -226,9 +252,12 @@ export default function TripForm() {
         </View>
       </ScrollView>
       <SuggestButton
-        build={buildRequest}
+        build={() => buildRequest()}
         formKey={formKey}
-        onApply={(date) => setTime({ timing: 'depart', date })}
+        onApply={(date) => {
+          setPlan({ mode: 'depart', date });
+          setPlanOpen(true);
+        }}
       />
       <FeedbackButton />
     </View>
@@ -246,6 +275,8 @@ const styles = StyleSheet.create({
   },
   via: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   grow: { flex: 1 },
+  planLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: -Spacing.two },
+  planLinkText: { fontWeight: 600 },
   recent: { gap: Spacing.two },
   recentRow: { minHeight: 48, justifyContent: 'center', borderRadius: 10, paddingHorizontal: 12, paddingVertical: Spacing.two },
   link: { gap: Spacing.two, borderTopWidth: 1, paddingTop: Spacing.three, marginTop: Spacing.two },
