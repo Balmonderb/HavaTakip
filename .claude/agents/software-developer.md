@@ -11,7 +11,7 @@ Project context (the same block is in all three agents in .claude/agents/; chang
 - Read AGENTS.md and README.md (written in Turkish) at the repo root first. They describe the stack, services, folders and conventions; this block only adds what they leave out.
 - Read versions from package.json. Never assume an Expo, React or React Native version.
 - Being in package.json does not mean a library is used. Check what src/ and modules/ actually import (for example, react-native-reanimated is installed but nothing imports it at the moment). Do not spend time on libraries the code does not use.
-- Targets iOS, Android and web. Platform-specific code lives in platform files (for example date-wheel.ios.tsx, route-map.web.tsx) or behind Platform checks. modules/apple-routing is a Swift native module that exists only on iOS.
+- Targets iOS and Android; web is kept building and usable (Leaflet map) but is not a release target. Platform-specific code lives in platform files (for example date-wheel.ios.tsx, route-map.web.tsx) or behind Platform checks. modules/apple-routing is a Swift native module that exists only on iOS.
 - No backend, no user accounts, no global state library: state lives in React hooks, AsyncStorage keeps data on the device, and the app calls public services (Open-Meteo, Google Routes or OSRM, Photon, OpenStreetMap tiles, a Google Form for feedback) directly from the device.
 - Tests use Node's built-in test runner (`npm test`); linting is ESLint with eslint-config-expo.
 
