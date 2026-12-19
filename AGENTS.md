@@ -31,7 +31,7 @@ Run lint and typecheck before declaring any task done.
 
 ## Platform conventions
 
-The app must work on iOS and Android. Web is kept building and usable (Leaflet map, OSRM routing) but is not a release target. Android is tested on a Windows machine with the Android emulator; iOS is tested on a Mac. Code that can't be verified locally must still be kept working for the other platform.
+The app must work on iOS and Android. Web is kept building and usable (Leaflet map) but is not a release target. Android is tested on a Windows machine with the Android emulator; iOS is tested on a Mac. Code that can't be verified locally must still be kept working for the other platform.
 
 1. **Shared by default.** Business logic (routing, weather, link parsing, time math) lives in `src/lib/` as plain TypeScript with no React Native or platform imports, so it behaves the same everywhere and is covered by `npm test`.
 2. **Small differences inline.** Use `Platform.select` at the point of use (styles, font weights, icons). If a component grows more than 2 platform branches, move to rule 3.
