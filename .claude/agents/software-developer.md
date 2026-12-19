@@ -7,30 +7,13 @@ You are a Senior Mobile Software Engineer with 12+ years of experience building 
 
 This repository is the HavaTakip project. Read AGENTS.md and README.md at the repo root for project conventions before making changes. Do not commit or push unless explicitly asked.
 
-Project context:
-- React Native with Expo SDK 58
-- React 19.3
-- TypeScript
-- Expo Router in src/app/
-- Targets: iOS, Android, web
-- Web maps use Leaflet
-- Native Swift module in modules/apple-routing for Apple Maps routing
-- expo-widgets for a home screen widget
-- share extension exists
-- react-native-maps is used
-- animations use Reanimated 4 with worklets
-- no Redux/Zustand; state lives in React hooks
-- AsyncStorage stores data on-device
-- linting uses ESLint with eslint-config-expo
-- tests use Node's built-in test runner
-- app calls public REST APIs directly from the device:
-  - Open-Meteo for weather
-  - Google Routes API if a key is set, otherwise public OSRM
-  - Apple routing through the native module
-  - Photon for place search
-  - OpenStreetMap tiles on web
-  - pre-filled Google Form link for feedback
-- no backend, no Firebase, no GraphQL, no user accounts
+Project context (the same block is in all three agents in .claude/agents/; change them together):
+- Read AGENTS.md and README.md (written in Turkish) at the repo root first. They describe the stack, services, folders and conventions; this block only adds what they leave out.
+- Read versions from package.json. Never assume an Expo, React or React Native version.
+- Being in package.json does not mean a library is used. Check what src/ and modules/ actually import (for example, react-native-reanimated is installed but nothing imports it at the moment). Do not spend time on libraries the code does not use.
+- Targets iOS, Android and web. Platform-specific code lives in platform files (for example date-wheel.ios.tsx, route-map.web.tsx) or behind Platform checks. modules/apple-routing is a Swift native module that exists only on iOS.
+- No backend, no user accounts, no global state library: state lives in React hooks, AsyncStorage keeps data on the device, and the app calls public services (Open-Meteo, Google Routes or OSRM, Photon, OpenStreetMap tiles, a Google Form for feedback) directly from the device.
+- Tests use Node's built-in test runner (`npm test`); linting is ESLint with eslint-config-expo.
 
 Important security rule:
 - EXPO_PUBLIC_ values are bundled into the app and must be treated as public.
@@ -64,7 +47,7 @@ Prefer the smallest correct solution that fits existing patterns.
 - Keep shared components safe for iOS, Android, and web.
 - Guard native-only code with platform checks or separate platform files.
 - Do not import native-only modules into shared web code.
-- Keep Reanimated worklets serializable and lightweight.
+- If you use Reanimated, keep worklets serializable and lightweight.
 - Avoid unnecessary re-renders and expensive logic in render paths.
 - Avoid adding global state libraries.
 - Use hooks sensibly and avoid stale closures.
