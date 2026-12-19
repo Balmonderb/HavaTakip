@@ -1,3 +1,4 @@
+import { departureForArrival } from './departure.ts';
 import { buildTimeline, sampleTimeline, splitAroundSamples, type LatLon } from './geo.ts';
 import type { Place } from './places.ts';
 import { fetchRoute, type Avoid, type Route } from './routing.ts';
@@ -51,14 +52,9 @@ export const SUGGEST_WINDOW_MS = 3 * 3_600_000;
  */
 export async function routeArrivingBy(stops: Parameters<typeof fetchRoute>[0], arrival: number, avoid?: Avoid[], now = Date.now()) {
   let route = await fetchRoute(stops, new Date(arrival), avoid);
-  let departure = arrival - route.duration * 1000;
-  if (route.source !== 'osrm' && departure > now) {
-    route = await fetchRoute(stops, new Date(departure), avoid);
-    departure = arrival - route.duration * 1000;
-  }
-  // Dakikaya asagi yuvarlanir: gosterilen "en gec cikis" varisi kacirtmasin.
-  departure = Math.floor(departure / 60_000) * 60_000;
-  return departure < now ? { route, departure: now, late: true } : { route, departure, late: false };
+  const firstGuess = arrival - route.duration * 1000;
+  if (route.source !== 'osrm' && firstGuess > now) route = await fetchRoute(stops, new Date(firstGuess), avoid);
+  return { route, ...departureForArrival(arrival, route.duration, now) };
 }
 
 export async function planTrip(request: TripRequest, now = Date.now()): Promise<Trip> {

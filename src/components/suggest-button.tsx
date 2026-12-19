@@ -4,10 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
-import { whenLabel } from '@/components/trip-time';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
+import { whenLabel } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
 import { suggestDeparture, type Suggestion } from '@/lib/suggest';
 import { planTrip, type TripRequest } from '@/lib/trip';
