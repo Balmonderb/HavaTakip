@@ -25,7 +25,8 @@ export function shiftTrip(trip: Trip, departure: number): TripPoint[] {
  * Yalnizca tehlikeli ya da dikkat gerektiren nokta sayisi azaliyorsa onerir; esitlikte
  * secilen saate en yakin olan kazanir.
  */
-export function suggestDeparture(trip: Trip, now = Date.now()): Suggestion | null {
+/** `latest` verilirse ondan sonraki saatler onerilmez (plan bolumunun ust siniri). */
+export function suggestDeparture(trip: Trip, now = Date.now(), latest = Infinity): Suggestion | null {
   if (!trip.forecast) return null;
   const current = score(trip.points);
   if (current === 0) return null;
@@ -34,7 +35,7 @@ export function suggestDeparture(trip: Trip, now = Date.now()): Suggestion | nul
   const grid = Math.ceil(base / STEP_MS) * STEP_MS;
   let best: (Suggestion & { score: number }) | null = null;
   for (let time = grid - SUGGEST_WINDOW_MS; time <= grid + SUGGEST_WINDOW_MS; time += STEP_MS) {
-    if (time === base || time < now) continue;
+    if (time === base || time < now || time > latest) continue;
     const points = shiftTrip(trip, time);
     const candidate = { departure: new Date(time), points, score: score(points) };
     const closer = best && Math.abs(time - base) < Math.abs(best.departure.getTime() - base);

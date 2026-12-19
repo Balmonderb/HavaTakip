@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type AccessibilityActionEvent,
+} from 'react-native';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
-import type { RouteDuration } from '@/hooks/use-route-duration';
 import { useLanguage } from '@/hooks/use-language';
+import { useRouteDuration, type RouteDuration } from '@/hooks/use-route-duration';
 import { useTheme } from '@/hooks/use-theme';
 import {
   dayIndex,
@@ -13,30 +20,57 @@ import {
   estimatedArrival,
   nextQuarter,
   onDay,
+  planLimits,
   stepTime,
   type Plan,
   type Timing,
 } from '@/lib/departure';
 import { formatDay, formatDuration, formatTime, whenLabel } from '@/lib/format';
+import { errorMessage } from '@/lib/http';
+import { isPermanentRouteError } from '@/lib/route-estimate';
+import type { Avoid, RouteStop } from '@/lib/routing';
 import { FORECAST_DAYS } from '@/lib/weather';
 
 type Props = {
   plan: Plan;
   setPlan: Dispatch<SetStateAction<Plan>>;
-  duration: RouteDuration;
+  /** Rota suresi icin duraklar; baslangic ya da varis secilmemisse null. */
+  stops: RouteStop[] | null;
+  avoid: Avoid[];
   onSubmit: () => void;
 };
 
+/** Saat etiketleri ve en erken saat bolum acikken de guncel kalsin diye. */
+const TICK_MS = 15_000;
+
+/** Yeni saati uygular; degismediyse ayni nesneyi dondurur ki bosuna yeniden cizilmesin. */
+const withDate = (current: Plan, date: Date): Plan =>
+  date.getTime() === current.date.getTime() ? current : { ...current, date };
+
 /** "Sonra mi cikacaksin?" ile acilan bolum: cikis ya da varis saati, gun ve saat secimi. */
-export function TripPlanner({ plan, setPlan, duration, onSubmit }: Props) {
+export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
   const theme = useTheme();
   const { t } = useLanguage();
   const [showDates, setShowDates] = useState(false);
+  const [now, setNow] = useState(() => new Date());
+  // Basili tutarken her adim ekran okuyucuya okunmasin.
+  const [holding, setHolding] = useState(false);
+  const duration = useRouteDuration(stops, avoid, plan);
 
-  const now = new Date();
-  const min = nextQuarter(now);
-  const max = new Date(now.getTime() + (FORECAST_DAYS - 1) * 86_400_000);
+  // Bolum acik dururken secili saat gecmise kaymasin: gecmisse bir sonraki ceyrek saate alinir.
+  useEffect(() => {
+    const id = setInterval(() => {
+      const current = new Date();
+      setNow(current);
+      const earliest = nextQuarter(current);
+      setPlan((p) => (p.date < earliest ? { ...p, date: earliest } : p));
+    }, TICK_MS);
+    return () => clearInterval(id);
+  }, [setPlan]);
+
+  const { min, max } = planLimits(FORECAST_DAYS, now);
   const day = dayIndex(plan.date, now);
+  const liveRegion = holding ? 'none' : 'polite';
 
   const modes: { key: Timing; label: string }[] = [
     { key: 'depart', label: t.planner.departMode },
@@ -44,11 +78,19 @@ export function TripPlanner({ plan, setPlan, duration, onSubmit }: Props) {
   ];
 
   function pickDay(next: number) {
-    setPlan((current) => ({ ...current, date: onDay(current.date, next, nextQuarter(), max) }));
+    const limits = planLimits(FORECAST_DAYS);
+    setPlan((current) => withDate(current, onDay(current.date, next, limits.min, limits.max)));
   }
 
   function step(steps: number) {
-    setPlan((current) => ({ ...current, date: stepTime(current.date, steps, nextQuarter(), max) }));
+    const limits = planLimits(FORECAST_DAYS);
+    setPlan((current) => withDate(current, stepTime(current.date, steps, limits.min, limits.max)));
+  }
+
+  /** Ekran okuyucuda saat ayarlanabilir bir oge: yukari / asagi kaydirma ceyrek saat kaydirir. */
+  function onTimeAction(event: AccessibilityActionEvent) {
+    if (event.nativeEvent.actionName === 'increment') step(1);
+    if (event.nativeEvent.actionName === 'decrement') step(-1);
   }
 
   return (
@@ -107,17 +149,29 @@ export function TripPlanner({ plan, setPlan, duration, onSubmit }: Props) {
           accessibilityLabel={t.planner.earlier}
           disabled={plan.date <= min}
           onStep={() => step(-1)}
+          onHoldChange={setHolding}
         />
         <ThemedText
-          accessibilityLabel={whenLabel(plan.date, t, now)}
-          accessibilityLiveRegion="polite"
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={plan.mode === 'depart' ? t.planner.departMode : t.planner.arriveMode}
+          accessibilityValue={{ text: whenLabel(plan.date, t, now) }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={onTimeAction}
+          accessibilityLiveRegion={liveRegion}
           style={styles.time}>
           {formatTime(plan.date)}
         </ThemedText>
-        <StepButton label="+" accessibilityLabel={t.planner.later} disabled={plan.date >= max} onStep={() => step(1)} />
+        <StepButton
+          label="+"
+          accessibilityLabel={t.planner.later}
+          disabled={plan.date >= max}
+          onStep={() => step(1)}
+          onHoldChange={setHolding}
+        />
       </View>
 
-      <DurationInfo plan={plan} duration={duration} />
+      <DurationInfo plan={plan} duration={duration} now={now} liveRegion={liveRegion} />
 
       <Button title={t.planner.showPlan} onPress={onSubmit} />
     </View>
@@ -125,17 +179,41 @@ export function TripPlanner({ plan, setPlan, duration, onSubmit }: Props) {
 }
 
 /** Cikis secildiyse tahmini varis, varis secildiyse vurgulu kutuda gereken cikis saati. */
-function DurationInfo({ plan, duration }: { plan: Plan; duration: RouteDuration }) {
+function DurationInfo({
+  plan,
+  duration,
+  now,
+  liveRegion,
+}: {
+  plan: Plan;
+  duration: RouteDuration;
+  now: Date;
+  liveRegion: 'none' | 'polite';
+}) {
   const theme = useTheme();
   const { t } = useLanguage();
 
+  if (duration.status === 'failed') {
+    // Ayni yer ya da yol yok: kendi mesaji; tekrar denemek ise yaramaz.
+    if (isPermanentRouteError(duration.error)) {
+      return (
+        <ThemedText type="small" themeColor="error" style={styles.center}>
+          {errorMessage(duration.error, t)}
+        </ThemedText>
+      );
+    }
+    return (
+      <View style={styles.failed}>
+        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+          {t.planner.durationFailed}
+        </ThemedText>
+        <Button secondary title={t.result.retry} onPress={duration.retry} />
+      </View>
+    );
+  }
+
   if (duration.status !== 'ready') {
-    const text =
-      duration.status === 'idle'
-        ? t.planner.durationNeedsPlaces
-        : duration.status === 'loading'
-          ? t.planner.durationLoading
-          : t.planner.durationFailed;
+    const text = duration.status === 'idle' ? t.planner.durationNeedsPlaces : t.planner.durationLoading;
     return (
       <View style={styles.info}>
         {duration.status === 'loading' && <ActivityIndicator />}
@@ -151,7 +229,7 @@ function DurationInfo({ plan, duration }: { plan: Plan; duration: RouteDuration 
     const arrival = new Date(estimatedArrival(plan.date.getTime(), duration.seconds));
     return (
       <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
-        {t.planner.estimatedArrival(whenLabel(arrival, t), travel)}
+        {t.planner.estimatedArrival(whenLabel(arrival, t, now), travel)}
       </ThemedText>
     );
   }
@@ -159,13 +237,13 @@ function DurationInfo({ plan, duration }: { plan: Plan; duration: RouteDuration 
   const { departure, late } = departureForArrival(plan.date.getTime(), duration.seconds);
   return (
     <View
-      accessibilityLiveRegion="polite"
+      accessibilityLiveRegion={liveRegion}
       style={[styles.highlight, { borderColor: late ? theme.error : theme.accent, backgroundColor: theme.background }]}>
       <ThemedText type="small" themeColor="textSecondary">
         {t.planner.leaveBy}
       </ThemedText>
       <ThemedText style={styles.leaveTime} themeColor={late ? 'error' : 'accent'}>
-        {late ? t.planner.leaveNow : whenLabel(new Date(departure), t)}
+        {late ? t.planner.leaveNow : whenLabel(new Date(departure), t, now)}
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
         {late ? t.planner.leaveByLate : t.planner.travelTime(travel)}
@@ -196,28 +274,46 @@ function Chip(props: { label: string; selected: boolean; onPress: () => void }) 
 const HOLD_DELAY_MS = 400;
 const HOLD_REPEAT_MS = 90;
 
-/** Dokununca bir adim; basili tutulunca saat hizla ilerler. */
-function StepButton(props: { label: string; accessibilityLabel: string; disabled: boolean; onStep: () => void }) {
+/**
+ * Dokununca bir adim; basili tutulunca saat hizla ilerler, sinira gelince durur. Ekran okuyucu
+ * (TalkBack / VoiceOver) dokunmayi `activate` eylemi olarak gonderir, onPressIn gelmez: o yol
+ * ayrica karsilanir.
+ */
+function StepButton(props: {
+  label: string;
+  accessibilityLabel: string;
+  disabled: boolean;
+  onStep: () => void;
+  onHoldChange: (holding: boolean) => void;
+}) {
   const theme = useTheme();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onStep = useRef(props.onStep);
+  const latest = useRef(props);
   useEffect(() => {
-    onStep.current = props.onStep;
+    latest.current = props;
   });
 
   const stop = () => {
-    if (timer.current) clearTimeout(timer.current);
+    if (timer.current) {
+      clearTimeout(timer.current);
+      latest.current.onHoldChange(false);
+    }
     timer.current = null;
   };
   useEffect(() => stop, []);
 
   function start() {
-    onStep.current();
+    latest.current.onStep();
     const repeat = () => {
-      onStep.current();
+      // Sinira gelindiyse bosuna adim atip formu yeniden cizdirme.
+      if (latest.current.disabled) return stop();
+      latest.current.onStep();
       timer.current = setTimeout(repeat, HOLD_REPEAT_MS);
     };
-    timer.current = setTimeout(repeat, HOLD_DELAY_MS);
+    timer.current = setTimeout(() => {
+      latest.current.onHoldChange(true);
+      repeat();
+    }, HOLD_DELAY_MS);
   }
 
   return (
@@ -225,6 +321,10 @@ function StepButton(props: { label: string; accessibilityLabel: string; disabled
       accessibilityRole="button"
       accessibilityLabel={props.accessibilityLabel}
       accessibilityState={{ disabled: props.disabled }}
+      accessibilityActions={[{ name: 'activate' }]}
+      onAccessibilityAction={(event) => {
+        if (event.nativeEvent.actionName === 'activate' && !props.disabled) props.onStep();
+      }}
       // `disabled` kullanilmaz: basili tutarken sinira gelinirse onPressOut gelmeyebilir.
       onPressIn={() => !props.disabled && start()}
       onPressOut={stop}
@@ -253,6 +353,7 @@ const styles = StyleSheet.create({
   stepButton: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   stepLabel: { fontSize: 28, lineHeight: 32, fontWeight: 600 },
   time: { fontSize: 44, lineHeight: 52, fontWeight: 700, fontVariant: ['tabular-nums'] },
+  failed: { alignItems: 'center', gap: Spacing.two },
   info: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.two },
   center: { textAlign: 'center' },
   highlight: { borderWidth: 2, borderRadius: 12, padding: Spacing.three, alignItems: 'center', gap: Spacing.one },

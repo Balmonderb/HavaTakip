@@ -7,11 +7,15 @@ import {
   estimatedArrival,
   nextQuarter,
   onDay,
+  planLimits,
   stepTime,
   tripTimeRequest,
 } from '../src/lib/departure.ts';
 import { parseFeedbackForm, sendFeedback } from '../src/lib/feedback.ts';
-import { formatDay } from '../src/lib/format.ts';
+import { formatDay, whenLabel } from '../src/lib/format.ts';
+import { UserError } from '../src/lib/http.ts';
+import { EstimateCache, estimateDuration, isPermanentRouteError } from '../src/lib/route-estimate.ts';
+import type { Route } from '../src/lib/routing.ts';
 import { addRecent, parseRecent, type RecentTrip } from '../src/lib/history.ts';
 import { LANGUAGES, STRINGS } from '../src/lib/strings.ts';
 import { suggestDeparture } from '../src/lib/suggest.ts';
@@ -116,6 +120,9 @@ test('daha iyi kalkis saati onerir, iyilesme yoksa onermez', () => {
   allGood.points = allGood.points.map((p) => ({ ...p, severity: 'good' }));
   assert.equal(suggestDeparture(allGood, start - H), null);
   assert.equal(suggestDeparture({ ...make(start + 2 * H), forecast: undefined }), null);
+  // Ust sinirdan sonraki saat onerilmez: en iyi saat 1,5 sa sonra, sinir 1 sa sonra.
+  const bounded = suggestDeparture(make(start + 2 * H), start - H, start + H);
+  assert.ok(!bounded || bounded.departure.getTime() <= start + H);
 });
 
 test('yolculuk zamani: simdi, kalkis, varis', () => {
@@ -205,4 +212,95 @@ test('− / + ceyrek saat kaydirir, sinirlarin disina cikmaz; gun secimi saati k
   assert.equal(dayIndex(onDay(evening, 5, min, max, now), now), 5);
   // Bugune donerken saat gecmisse en erken saate alinir.
   assert.deepEqual(onDay(new Date(2026, 11, 19, 8, 0), 0, min, max, now), min);
+});
+
+test('plan sinirlari ceyrek saat izgarasinda; − / + izgaradan cikmaz', () => {
+  const Q = 15 * 60_000;
+  const now = new Date(2026, 11, 18, 9, 7, 30);
+  const { min, max } = planLimits(14, now);
+  assert.deepEqual(min, new Date(2026, 11, 18, 9, 15));
+  // 13 gun sonra 09:07 -> 09:00'a asagi oturtulur.
+  assert.deepEqual(max, new Date(2026, 11, 31, 9, 0));
+  assert.equal(max.getTime() % Q, 0);
+  assert.equal(dayIndex(max, now), 13);
+  // Sinira yakin + izgarada kalir (eskiden 09:00 -> 09:07 oluyordu).
+  assert.deepEqual(stepTime(new Date(2026, 11, 31, 8, 45), 1, min, max), max);
+  assert.deepEqual(stepTime(max, 1, min, max), max);
+  assert.deepEqual(stepTime(max, -1, min, max), new Date(2026, 11, 31, 8, 45));
+  // Sinirlarin disindaki saat en yakin sinira alinir.
+  assert.deepEqual(stepTime(new Date(2027, 0, 5, 12, 0), -1, min, max), max);
+  assert.deepEqual(stepTime(new Date(2026, 11, 18, 8, 0), 1, min, max), min);
+  assert.deepEqual(onDay(new Date(2026, 11, 18, 23, 0), 13, min, max, now), max);
+  // Saat degisimini asan aralikta da sinir takvim gunu ve saatiyle sayilir.
+  const spring = new Date(2026, 2, 20, 10, 0);
+  assert.deepEqual(planLimits(14, spring).max, new Date(2026, 3, 2, 10, 0));
+});
+
+test('varisa gore cikis: saniyeler yuzunden yanlis "gec" denmez', () => {
+  const arrival = new Date(2026, 11, 18, 11, 0).getTime();
+  // Gereken cikis 10:00:10; simdi 10:00:05 -> 5 sn pay var, gec degil.
+  const now = new Date(2026, 11, 18, 10, 0, 5).getTime();
+  assert.deepEqual(departureForArrival(arrival, 3600 - 10, now), {
+    departure: new Date(2026, 11, 18, 10, 0).getTime(),
+    late: false,
+  });
+  // 1 sn gec: hemen cik.
+  const after = new Date(2026, 11, 18, 10, 0, 11).getTime();
+  assert.deepEqual(departureForArrival(arrival, 3600 - 10, after), { departure: after, late: true });
+});
+
+test('whenLabel gun hesabini dayIndex ile yapar', () => {
+  const t = STRINGS.en;
+  const now = new Date(2026, 11, 18, 23, 50);
+  assert.equal(whenLabel(new Date(2026, 11, 18, 23, 55), t, now), `${t.form.today} 23:55`);
+  assert.equal(whenLabel(new Date(2026, 11, 19, 0, 5), t, now), `${t.form.tomorrow} 00:05`);
+});
+
+const route = (duration: number, source: Route['source']): Route => ({ steps: [], distance: 1, duration, source });
+const STOPS = [
+  { latitude: 41, longitude: 29 },
+  { latitude: 40, longitude: 33 },
+];
+
+test('plan bolumundeki sure secilen saatteki trafikle sorulur', async () => {
+  const now = new Date(2026, 11, 18, 9, 0).getTime();
+  const asked: number[] = [];
+  // Trafikli servis: aksam 17:00 sonrasi 2 sa, oncesi 1,5 sa.
+  const fetch = async (_stops: unknown, departure: Date) => {
+    asked.push(departure.getTime());
+    return route(departure.getHours() >= 17 ? 7200 : 5400, 'google');
+  };
+  const at17 = new Date(2026, 11, 18, 17, 0);
+  assert.deepEqual(await estimateDuration(STOPS, [], { mode: 'depart', date: at17 }, now, fetch), {
+    seconds: 7200,
+    source: 'google',
+  });
+  assert.deepEqual(asked, [at17.getTime()]);
+
+  // Varis: once varis saatiyle, sonra bulunan cikis saatiyle sorulur (sonuc ekraniyla ayni).
+  asked.length = 0;
+  const arrive = new Date(2026, 11, 18, 18, 0);
+  const estimate = await estimateDuration(STOPS, [], { mode: 'arrive', date: arrive }, now, fetch);
+  assert.deepEqual(asked, [arrive.getTime(), arrive.getTime() - 7200_000]);
+  assert.equal(estimate.seconds, 5400);
+
+  // Gecmiste kalan cikis simdiye alinir.
+  asked.length = 0;
+  await estimateDuration(STOPS, [], { mode: 'depart', date: new Date(now - 60_000) }, now, fetch);
+  assert.deepEqual(asked, [now]);
+});
+
+test('sure onbellegi: OSRM saatten bagimsiz, trafikli servis saate gore; hata saklanmaz', () => {
+  const cache = new EstimateCache();
+  cache.set('A', 'depart|1', { seconds: 100, source: 'osrm' });
+  assert.deepEqual(cache.get('A', 'arrive|999'), { seconds: 100, source: 'osrm' });
+  cache.set('B', 'depart|1', { seconds: 200, source: 'google' });
+  assert.deepEqual(cache.get('B', 'depart|1'), { seconds: 200, source: 'google' });
+  assert.equal(cache.get('B', 'depart|2'), undefined);
+  assert.equal(cache.get('C', 'depart|1'), undefined);
+
+  assert.ok(isPermanentRouteError(new UserError('samePlace')));
+  assert.ok(isPermanentRouteError(new UserError('noRoad')));
+  assert.ok(!isPermanentRouteError(new UserError('network')));
+  assert.ok(!isPermanentRouteError(new Error('x')));
 });

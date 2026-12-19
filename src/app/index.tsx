@@ -12,7 +12,6 @@ import { TripPlanner } from '@/components/trip-planner';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useRecentTrips } from '@/hooks/use-recent-trips';
-import { useRouteDuration } from '@/hooks/use-route-duration';
 import { useTheme } from '@/hooks/use-theme';
 import { nextQuarter, tripTimeRequest, type Plan, type TripTime } from '@/lib/departure';
 import type { LatLon } from '@/lib/geo';
@@ -129,7 +128,6 @@ export default function TripForm() {
   }
 
   const stops = origin.place && destination.place ? [origin.place, ...via, destination.place] : null;
-  const duration = useRouteDuration(stops, avoid, planOpen);
 
   /** Formdaki yolculuk; baslangic ya da varis secilmemisse null. */
   function buildRequest(when: TripTime = time): TripRequest | null {
@@ -205,7 +203,7 @@ export default function TripForm() {
           </ThemedText>
         </Pressable>
         {planOpen && (
-          <TripPlanner plan={plan} setPlan={setPlan} duration={duration} onSubmit={() => submit(time)} />
+          <TripPlanner plan={plan} setPlan={setPlan} stops={stops} avoid={avoid} onSubmit={() => submit(time)} />
         )}
 
         {recent.length > 0 && (

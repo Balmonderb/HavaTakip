@@ -7,11 +7,13 @@ import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
+import { planLimits } from '@/lib/departure';
 import { whenLabel } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
 import { suggestDeparture, type Suggestion } from '@/lib/suggest';
 import { planTrip, type TripRequest } from '@/lib/trip';
 import { summarize } from '@/lib/trip-text';
+import { FORECAST_DAYS } from '@/lib/weather';
 
 type Result =
   | { kind: 'needPlaces' }
@@ -44,7 +46,8 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
     const id = ++latest.current;
     setResult({ kind: 'checking', for: key });
     try {
-      const suggestion = suggestDeparture(await planTrip(request));
+      // Oneri plan bolumunun ust sinirini asmasin; yoksa − ile saatler geri ziplar.
+      const suggestion = suggestDeparture(await planTrip(request), Date.now(), planLimits(FORECAST_DAYS).max.getTime());
       if (id !== latest.current) return;
       setResult(suggestion ? { kind: 'found', suggestion, for: key } : { kind: 'none', for: key });
     } catch (error) {

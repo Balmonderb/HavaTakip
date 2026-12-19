@@ -50,10 +50,16 @@ export const SUGGEST_WINDOW_MS = 3 * 3_600_000;
  * katan servislerde (Google, Apple) sure kalkis saatine baglidir; bulunan kalkisla bir kez
  * daha sorulur.
  */
-export async function routeArrivingBy(stops: Parameters<typeof fetchRoute>[0], arrival: number, avoid?: Avoid[], now = Date.now()) {
-  let route = await fetchRoute(stops, new Date(arrival), avoid);
+export async function routeArrivingBy(
+  stops: Parameters<typeof fetchRoute>[0],
+  arrival: number,
+  avoid?: Avoid[],
+  now = Date.now(),
+  fetch = fetchRoute
+) {
+  let route = await fetch(stops, new Date(arrival), avoid);
   const firstGuess = arrival - route.duration * 1000;
-  if (route.source !== 'osrm' && firstGuess > now) route = await fetchRoute(stops, new Date(firstGuess), avoid);
+  if (route.source !== 'osrm' && firstGuess > now) route = await fetch(stops, new Date(firstGuess), avoid);
   return { route, ...departureForArrival(arrival, route.duration, now) };
 }
 

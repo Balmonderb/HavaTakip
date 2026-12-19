@@ -59,11 +59,13 @@ const MINUTE = 60_000;
 
 /**
  * Varmak istenen saate gore cikis: varis - rota suresi, dakikaya asagi yuvarlanir ki gosterilen
- * saat varisi kacirtmasin. Cikis gecmisteyse simdi cikilir ve `late` true olur.
+ * saat varisi kacirtmasin. Gec kalma yuvarlanmamis cikisla olculur: birkac saniye payi varken
+ * "gec" denmez. Cikis gecmisteyse simdi cikilir ve `late` true olur.
  */
 export function departureForArrival(arrival: number, durationSeconds: number, now = Date.now()) {
-  const departure = Math.floor((arrival - durationSeconds * 1000) / MINUTE) * MINUTE;
-  return departure < now ? { departure: now, late: true } : { departure, late: false };
+  const exact = arrival - durationSeconds * 1000;
+  if (exact < now) return { departure: now, late: true };
+  return { departure: Math.floor(exact / MINUTE) * MINUTE, late: false };
 }
 
 /** Cikis saatine gore tahmini varis; dakikaya yukari yuvarlanir. */
@@ -71,13 +73,29 @@ export function estimatedArrival(departure: number, durationSeconds: number): nu
   return Math.ceil((departure + durationSeconds * 1000) / MINUTE) * MINUTE;
 }
 
+const STEP_MS = STEP_MINUTES * MINUTE;
+
+/**
+ * Plan bolumunde secilebilecek en erken ve en gec saat. Ikisi de ceyrek saat izgarasindadir ki
+ * − / + sinira gelince izgaradan cikmasin. Ust sinir takvimle sayilir: saat degisiminde kaymaz.
+ */
+export function planLimits(forecastDays: number, now = new Date()): { min: Date; max: Date } {
+  const last = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + forecastDays - 1,
+    now.getHours(),
+    now.getMinutes()
+  );
+  return { min: nextQuarter(now), max: new Date(Math.floor(last.getTime() / STEP_MS) * STEP_MS) };
+}
+
 const clamp = (date: Date, min: Date, max: Date) => (date < min ? min : date > max ? max : date);
 
 /** − / + : saati ceyrek saatlik izgaraya oturtup `steps` adim kaydirir, [min, max] icinde tutar. */
 export function stepTime(date: Date, steps: number, min: Date, max: Date): Date {
-  const step = STEP_MINUTES * MINUTE;
-  const snapped = steps < 0 ? Math.ceil(date.getTime() / step) : Math.floor(date.getTime() / step);
-  return clamp(new Date((snapped + steps) * step), min, max);
+  const snapped = steps < 0 ? Math.ceil(date.getTime() / STEP_MS) : Math.floor(date.getTime() / STEP_MS);
+  return clamp(new Date((snapped + steps) * STEP_MS), min, max);
 }
 
 /** Bugunden `day` gun sonrasina tasir, saat ve dakika korunur; [min, max] icinde tutar. */

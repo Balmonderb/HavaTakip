@@ -1,3 +1,4 @@
+import { dayIndex } from './departure.ts';
 import type { Strings } from './strings.ts';
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -19,11 +20,7 @@ export function formatDuration(seconds: number, { locale }: Strings): string {
 
 /** "Bugün 19:55", "Yarın 08:00" ya da "Per 17 Ara 08:00". */
 export function whenLabel(date: Date, t: Strings, now = new Date()): string {
-  const days = Math.round(
-    (new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() -
-      new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) /
-      86_400_000
-  );
+  const days = dayIndex(date, now);
   const day = days === 0 ? t.form.today : days === 1 ? t.form.tomorrow : formatDay(date, t);
   return `${day} ${formatTime(date)}`;
 }
