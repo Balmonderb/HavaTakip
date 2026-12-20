@@ -76,7 +76,7 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
 
   const current = effectivePlan(plan, FORECAST_DAYS, now);
   const { min, max, day } = current;
-  const duration = useRouteDuration(stops, avoid, current);
+  const duration = useRouteDuration(stops, avoid, current, now);
   const liveRegion = holding ? 'none' : 'polite';
   const timeLabel = whenLabel(current.date, t, now);
   const announcement = current.atMax ? `${timeLabel}. ${t.planner.limitNote(timeLabel)}` : timeLabel;

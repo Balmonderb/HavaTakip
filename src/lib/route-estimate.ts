@@ -1,14 +1,20 @@
-import type { Plan } from './departure.ts';
+import { tripTimeRequest, type Plan } from './departure.ts';
 import { UserError } from './http.ts';
-import { fetchRouteCached, type Avoid, type Route, type RouteStop } from './routing.ts';
-import { routeArrivingBy } from './trip.ts';
+import { fetchRouteCached, peekRoute, type Avoid, type Route, type RouteStop } from './routing.ts';
+import { arrivalRequeryTime, routeArrivingBy } from './trip.ts';
 
 export type Estimate = { seconds: number; source: Route['source'] };
+
+const toEstimate = (route: Route): Estimate => ({ seconds: route.duration, source: route.source });
+
+/** Cikis secildiyse sorulan saat: sonuc ekranindaki gibi gecmisteyse simdiye (dakikaya) alinir. */
+const departAt = (plan: Plan, now: number) =>
+  new Date(tripTimeRequest({ timing: 'depart', date: plan.date }, new Date(now)).departure);
 
 /**
  * Plan bolumundeki yol suresi: sonuc ekraniyla ayni hesap. Cikis secildiyse o saatteki trafikle,
  * varis secildiyse `routeArrivingBy` ile (trafikli servislerde bulunan cikis saatiyle yeniden
- * sorulur). Gecmiste kalan cikis, sonuc ekranindaki gibi simdiye alinir.
+ * sorulur).
  */
 export async function estimateDuration(
   stops: RouteStop[],
@@ -20,8 +26,31 @@ export async function estimateDuration(
   const route =
     plan.mode === 'arrive'
       ? (await routeArrivingBy(stops, plan.date.getTime(), avoid, now, fetch)).route
-      : await fetch(stops, new Date(Math.max(plan.date.getTime(), now)), avoid);
-  return { seconds: route.duration, source: route.source };
+      : await fetch(stops, departAt(plan, now), avoid);
+  return toEstimate(route);
+}
+
+/**
+ * `estimateDuration`in onbellekten cevabi; hic istek atmaz. Ayni `now` ile ayni sorgulara bakar:
+ * varis secildiyse once varis saati, gerekirse bulunan cikis saati. Biri eksikse undefined.
+ */
+export function cachedEstimate(
+  stops: RouteStop[],
+  avoid: Avoid[],
+  plan: Plan,
+  now: number,
+  peek = peekRoute
+): Estimate | undefined {
+  if (plan.mode === 'depart') {
+    const route = peek(stops, departAt(plan, now), avoid);
+    return route && toEstimate(route);
+  }
+  const arrival = plan.date.getTime();
+  const first = peek(stops, new Date(arrival), avoid);
+  if (!first) return undefined;
+  const requery = arrivalRequeryTime(first, arrival, now);
+  const route = requery === null ? first : peek(stops, new Date(requery), avoid);
+  return route && toEstimate(route);
 }
 
 /** Plan bolumundeki surenin durumu (bkz. `durationStatus`). */

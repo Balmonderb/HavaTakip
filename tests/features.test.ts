@@ -16,8 +16,8 @@ import {
 import { parseFeedbackForm, sendFeedback } from '../src/lib/feedback.ts';
 import { formatDay, whenLabel } from '../src/lib/format.ts';
 import { UserError } from '../src/lib/http.ts';
-import { FALLBACK_TTL_MS, RouteCache, TRAFFIC_TTL_MS } from '../src/lib/route-cache.ts';
-import { durationStatus, estimateDuration, isPermanentRouteError, type Estimate } from '../src/lib/route-estimate.ts';
+import { FALLBACK_TTL_MS, MAX_ENTRIES, RouteCache, TRAFFIC_TTL_MS } from '../src/lib/route-cache.ts';
+import { cachedEstimate, durationStatus, estimateDuration, isPermanentRouteError, type Estimate } from '../src/lib/route-estimate.ts';
 import type { Route } from '../src/lib/routing.ts';
 import { addRecent, parseRecent, type RecentTrip } from '../src/lib/history.ts';
 import { isLanguage, LANGUAGES, STRINGS } from '../src/lib/strings.ts';
@@ -309,31 +309,66 @@ test('plan bolumundeki sure secilen saatteki trafikle sorulur', async () => {
   assert.deepEqual(asked, [now]);
 });
 
+test('plan suresi onbellekten: cikista tek kayit, trafikli varista iki kayit, OSRM varista bir', () => {
+  const now = new Date(2026, 11, 18, 9, 0, 30).getTime();
+  const stored = new Map<number, Route>();
+  const asked: number[] = [];
+  const peek = (_stops: unknown, departure: Date) => {
+    asked.push(departure.getTime());
+    return stored.get(departure.getTime());
+  };
+
+  // Cikis: secilen saatte tek kayit; gecmisteyse dakikaya yuvarlanmis simdiye bakilir.
+  const at17 = new Date(2026, 11, 18, 17, 0);
+  assert.equal(cachedEstimate(STOPS, [], { mode: 'depart', date: at17 }, now, peek), undefined);
+  stored.set(at17.getTime(), route(7200, 'google'));
+  assert.deepEqual(cachedEstimate(STOPS, [], { mode: 'depart', date: at17 }, now, peek), { seconds: 7200, source: 'google' });
+  asked.length = 0;
+  cachedEstimate(STOPS, [], { mode: 'depart', date: new Date(now - 3_600_000) }, now, peek);
+  assert.deepEqual(asked, [new Date(2026, 11, 18, 9, 0).getTime()]);
+
+  // Trafikli varis: varis saati ve bulunan cikis saati gerekir; ikincisi yoksa sure yok.
+  const arrive = new Date(2026, 11, 18, 19, 30);
+  stored.set(arrive.getTime(), route(7200, 'apple'));
+  assert.equal(cachedEstimate(STOPS, [], { mode: 'arrive', date: arrive }, now, peek), undefined);
+  stored.set(arrive.getTime() - 7200_000, route(5400, 'apple'));
+  asked.length = 0;
+  assert.deepEqual(cachedEstimate(STOPS, [], { mode: 'arrive', date: arrive }, now, peek), { seconds: 5400, source: 'apple' });
+  assert.deepEqual(asked, [arrive.getTime(), arrive.getTime() - 7200_000]);
+
+  // OSRM varis: sure saate bagli degil, tek kayit yeter.
+  const arriveOsrm = new Date(2026, 11, 18, 20, 0);
+  stored.set(arriveOsrm.getTime(), route(3000, 'osrm'));
+  asked.length = 0;
+  assert.deepEqual(cachedEstimate(STOPS, [], { mode: 'arrive', date: arriveOsrm }, now, peek), { seconds: 3000, source: 'osrm' });
+  assert.deepEqual(asked, [arriveOsrm.getTime()]);
+});
+
 test('rota onbellegi: trafikli servis varken OSRM yedegi saate bagli ve kisa sureli', () => {
   let clock = 1_000_000;
-  const cache = new RouteCache<Estimate>(() => true, () => clock);
+  const cache = new RouteCache<Route>(() => true, () => clock);
   // Apple / Google hata verip OSRM'e dusuldu: yalnizca o saat icin tutulur.
-  cache.set('A', 'depart|1', { seconds: 100, source: 'osrm' });
-  assert.deepEqual(cache.get('A', 'depart|1'), { seconds: 100, source: 'osrm' });
+  cache.set('A', 'depart|1', route(100, 'osrm'));
+  assert.deepEqual(cache.get('A', 'depart|1'), route(100, 'osrm'));
   assert.equal(cache.get('A', 'depart|2'), undefined);
   assert.equal(cache.get('A', 'arrive|1'), undefined);
   // Suresi dolunca yeniden sorulur.
   clock += FALLBACK_TTL_MS;
   assert.equal(cache.get('A', 'depart|1'), undefined);
   // Trafikli sonuc daha uzun tutulur ama o da eskir: trafik yeniden sorulur.
-  cache.set('A', 'depart|1', { seconds: 150, source: 'apple' });
+  cache.set('A', 'depart|1', route(150, 'apple'));
   clock += TRAFFIC_TTL_MS - 1;
-  assert.deepEqual(cache.get('A', 'depart|1'), { seconds: 150, source: 'apple' });
+  assert.deepEqual(cache.get('A', 'depart|1'), route(150, 'apple'));
   clock += 1;
   assert.equal(cache.get('A', 'depart|1'), undefined);
 });
 
 test('rota onbellegi: yalnizca OSRM varken saatten bagimsiz, trafikli servis saate gore; hata saklanmaz', () => {
-  const cache = new RouteCache<Estimate>();
-  cache.set('A', 'depart|1', { seconds: 100, source: 'osrm' });
-  assert.deepEqual(cache.get('A', 'arrive|999'), { seconds: 100, source: 'osrm' });
-  cache.set('B', 'depart|1', { seconds: 200, source: 'google' });
-  assert.deepEqual(cache.get('B', 'depart|1'), { seconds: 200, source: 'google' });
+  const cache = new RouteCache<Route>();
+  cache.set('A', 'depart|1', route(100, 'osrm'));
+  assert.deepEqual(cache.get('A', 'arrive|999'), route(100, 'osrm'));
+  cache.set('B', 'depart|1', route(200, 'google'));
+  assert.deepEqual(cache.get('B', 'depart|1'), route(200, 'google'));
   assert.equal(cache.get('B', 'depart|2'), undefined);
   assert.equal(cache.get('C', 'depart|1'), undefined);
 
@@ -341,6 +376,20 @@ test('rota onbellegi: yalnizca OSRM varken saatten bagimsiz, trafikli servis saa
   assert.ok(isPermanentRouteError(new UserError('noRoad')));
   assert.ok(!isPermanentRouteError(new UserError('network')));
   assert.ok(!isPermanentRouteError(new Error('x')));
+});
+
+test('rota onbellegi: en fazla MAX_ENTRIES kayit, dolunca en eskisi silinir', () => {
+  const cache = new RouteCache<Route>(() => true);
+  for (let i = 0; i < MAX_ENTRIES; i++) cache.set('A', String(i), route(i + 1, 'google'));
+  // Sinirdayken var olan kaydin uzerine yazmak hicbir kaydi silmez.
+  cache.set('A', '0', route(999, 'google'));
+  assert.equal(cache.get('A', '0')?.duration, 999);
+  assert.equal(cache.get('A', '1')?.duration, 2);
+  // Yeni kayit: en eski (ilk eklenen) silinir, ikincisi kalir.
+  cache.set('A', 'new', route(500, 'google'));
+  assert.equal(cache.get('A', '0'), undefined);
+  assert.equal(cache.get('A', '1')?.duration, 2);
+  assert.equal(cache.get('A', 'new')?.duration, 500);
 });
 
 test('plan suresi durumu: bos, hazir, hata (Yeniden dene ile tekrar), yukleniyor', () => {

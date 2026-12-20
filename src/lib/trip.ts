@@ -46,9 +46,17 @@ export type Trip = {
 export const SUGGEST_WINDOW_MS = 3 * 3_600_000;
 
 /**
- * Hedef varisa gore kalkis: once rota suresi ogrenilir, kalkis = varis - sure. Trafigi hesaba
- * katan servislerde (Google, Apple) sure kalkis saatine baglidir; bulunan kalkisla bir kez
- * daha sorulur.
+ * Varis saatiyle gelen rotadan sonra ikinci sorgunun saati: trafikli serviste (Google, Apple) sure
+ * kalkis saatine baglidir, bulunan kalkis gelecekteyse o saatle yeniden sorulur. Gerekmiyorsa null.
+ */
+export function arrivalRequeryTime(route: Route, arrival: number, now: number): number | null {
+  const firstGuess = arrival - route.duration * 1000;
+  return route.source !== 'osrm' && firstGuess > now ? firstGuess : null;
+}
+
+/**
+ * Hedef varisa gore kalkis: once rota suresi ogrenilir, kalkis = varis - sure. Gerekirse bulunan
+ * kalkisla bir kez daha sorulur (bkz. `arrivalRequeryTime`).
  */
 export async function routeArrivingBy(
   stops: RouteStop[],
@@ -58,8 +66,8 @@ export async function routeArrivingBy(
   fetch = fetchRouteCached
 ) {
   let route = await fetch(stops, new Date(arrival), avoid);
-  const firstGuess = arrival - route.duration * 1000;
-  if (route.source !== 'osrm' && firstGuess > now) route = await fetch(stops, new Date(firstGuess), avoid);
+  const requery = arrivalRequeryTime(route, arrival, now);
+  if (requery !== null) route = await fetch(stops, new Date(requery), avoid);
   return { route, ...departureForArrival(arrival, route.duration, now) };
 }
 

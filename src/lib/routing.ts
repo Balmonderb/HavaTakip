@@ -215,9 +215,16 @@ const pending = new Map<string, Promise<Route>>();
  * suruyorsa yenisi atilmaz, ona katilinir. Istek bitince (basari ya da hata) bekleyenlerden
  * silinir; hatalar saklanmaz, sonraki cagri yeniden sorar.
  */
+const cacheKey = (stops: RouteStop[], departure: Date, avoid: Avoid[]) =>
+  [JSON.stringify([stops, avoid]), String(departure.getTime())] as const;
+
+/** Onbellekteki rota (varsa); hic istek atmaz. Plan bolumu sureyi cizerken buna bakar. */
+export function peekRoute(stops: RouteStop[], departure: Date, avoid: Avoid[] = []): Route | undefined {
+  return routeCache.get(...cacheKey(stops, departure, avoid));
+}
+
 export function fetchRouteCached(stops: RouteStop[], departure: Date, avoid: Avoid[] = []): Promise<Route> {
-  const key = JSON.stringify([stops, avoid]);
-  const time = String(departure.getTime());
+  const [key, time] = cacheKey(stops, departure, avoid);
   const cached = routeCache.get(key, time);
   if (cached) return Promise.resolve(cached);
   const id = `${key}|${time}`;

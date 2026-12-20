@@ -155,3 +155,60 @@ test('ayni rota ve saat icin suren istege katilinir, hata saklanmaz', async (t) 
   assert.equal(fetch.mock.callCount(), 3);
   clearRouteCache();
 });
+
+const OSRM_OK = {
+  code: 'Ok',
+  routes: [{ distance: 1000, duration: 60, legs: [{ steps: [{ geometry: LINE, distance: 1000, duration: 60 }] }] }],
+};
+
+test('Apple olmazsa Google sonucu 30 dk onbellekte kalir', async (t) => {
+  clearRouteCache();
+  t.mock.method(console, 'warn', () => {});
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2030, 0, 1, 8).getTime() });
+  const fetch = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ routes: [{ distanceMeters: 1, duration: '60s', legs: [{ steps: [] }] }] })
+  );
+  let apple = 0;
+  setAppleRouter({ route: async () => (apple++, Promise.reject(new Error('MKError'))) });
+  try {
+    const departure = new Date(2030, 0, 1, 9);
+    assert.equal((await fetchRouteCached(STOPS, departure)).source, 'google');
+    t.mock.timers.tick(29 * 60_000);
+    await fetchRouteCached(STOPS, departure);
+    assert.deepEqual([apple, fetch.mock.callCount()], [1, 1]);
+    t.mock.timers.tick(2 * 60_000);
+    await fetchRouteCached(STOPS, departure);
+    assert.deepEqual([apple, fetch.mock.callCount()], [2, 2]);
+  } finally {
+    setAppleRouter(null);
+    clearRouteCache();
+  }
+});
+
+test('Apple ve Google olmazsa OSRM yedegi yalnizca o saat icin 5 dk tutulur', async (t) => {
+  clearRouteCache();
+  t.mock.method(console, 'warn', () => {});
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2030, 0, 1, 8).getTime() });
+  const fetch = t.mock.method(globalThis, 'fetch', async (url: string) =>
+    url.includes('googleapis') ? new Response('', { status: 500 }) : Response.json(OSRM_OK)
+  );
+  setAppleRouter({ route: async () => Promise.reject(new Error('MKError')) });
+  const osrmCalls = () => fetch.mock.calls.filter((call) => !String(call.arguments[0]).includes('googleapis')).length;
+  try {
+    const departure = new Date(2030, 0, 1, 9);
+    assert.equal((await fetchRouteCached(STOPS, departure)).source, 'osrm');
+    assert.equal(osrmCalls(), 1);
+    t.mock.timers.tick(4 * 60_000);
+    await fetchRouteCached(STOPS, departure);
+    assert.equal(osrmCalls(), 1);
+    // Baska saat: OSRM sonucu saatten bagimsiz olsa da yedek oldugu icin yeniden sorulur.
+    await fetchRouteCached(STOPS, new Date(departure.getTime() + 900_000));
+    assert.equal(osrmCalls(), 2);
+    t.mock.timers.tick(2 * 60_000);
+    await fetchRouteCached(STOPS, departure);
+    assert.equal(osrmCalls(), 3);
+  } finally {
+    setAppleRouter(null);
+    clearRouteCache();
+  }
+});

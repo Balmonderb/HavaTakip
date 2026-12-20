@@ -1,7 +1,8 @@
 /** Rota servisinin adi; onbellek kurali buna gore secilir. */
 type Source = 'google' | 'apple' | 'osrm';
 
-const MAX_ENTRIES = 100;
+/** En fazla kayit; dolunca en eski kayit silinir (FIFO). */
+export const MAX_ENTRIES = 20;
 /** Trafikli sure (Google, Apple) bu kadar gecerli sayilir; sonra trafik yeniden sorulur. */
 export const TRAFFIC_TTL_MS = 30 * 60_000;
 /** Trafikli servis hata verip OSRM'e dusulduyse o sonuc kisa sure tutulur, sonra yeniden sorulur. */
@@ -24,7 +25,8 @@ export class RouteCache<T extends { source: Source }> {
   private hasTrafficRouter: () => boolean;
   private clock: () => number;
 
-  constructor(hasTrafficRouter: () => boolean = () => false, clock: () => number = Date.now) {
+  // `Date.now` cagri aninda okunur (referansi saklanmaz) ki testlerde sahte saat islesin.
+  constructor(hasTrafficRouter: () => boolean = () => false, clock: () => number = () => Date.now()) {
     this.hasTrafficRouter = hasTrafficRouter;
     this.clock = clock;
   }
