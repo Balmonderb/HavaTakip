@@ -91,12 +91,12 @@ altındadır; yeni bir metin eklenince iki dile de eklenmelidir (TypeScript eksi
 
 ## Sesli giriş
 
-Başlangıç ve varış kutularının yanındaki 🎤 düğmesine dokunup yeri söyleyebilirsiniz; söylenen
+Başlangıç ve varış kutularının sağ ucundaki mikrofon simgesine dokunup yeri söyleyebilirsiniz; söylenen
 metin kutuya yazılır ve arama, yazılmış gibi çalışır (listeden yine yer seçilir). Tekrar dokununca
 dinleme durur; aynı anda yalnızca bir kutu dinler. Tanıma dili uygulama dilini izler
 (Türkçe: `tr-TR`, İngilizce: `en-US`).
 
-- **İzinler:** mikrofon (iOS ve Android) ve iOS'ta konuşma tanıma. İzin yalnızca 🎤'ye ilk
+- **İzinler:** mikrofon (iOS ve Android) ve iOS'ta konuşma tanıma. İzin yalnızca mikrofona ilk
   dokunuşta istenir; reddedilirse kutuya yazmaya devam edilir, izin telefonun Ayarlar'ından verilir.
   İzin açıklamaları `app.json` içindeki `expo-speech-recognition` eklentisindedir.
 - **Gizlilik:** ses, telefonun tanıma servisine (iOS: Apple, Android: genellikle Google) gider ve
@@ -104,7 +104,7 @@ dinleme durur; aynı anda yalnızca bir kutu dinler. Tanıma dili uygulama dilin
 - **Nerede çalışır:** paket yerel kod içerir; Expo Go'da yoktur, development build gerekir
   (`npx expo run:ios|android` ya da `eas build --profile development`). Expo Go'da, tanıma
   servisi olmayan Android cihazlarda (ör. Google uygulaması olmayan emülatör) ve Web Speech
-  API'yi desteklemeyen tarayıcılarda (ör. Firefox) 🎤 düğmesi görünmez.
+  API'yi desteklemeyen tarayıcılarda (ör. Firefox) mikrofon simgesi görünmez.
 
 ## Son aramalar
 

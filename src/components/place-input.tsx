@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { MicIcon } from '@/components/mic-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
@@ -65,7 +66,15 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
   return (
     <View style={styles.container}>
       <ThemedText type="smallBold">{label}</ThemedText>
-      <View style={styles.row}>
+      {/* Cerceve kutuyu sarar; mikrofon cercevenin icinde, sag uctadir. */}
+      <View
+        style={[
+          styles.field,
+          {
+            backgroundColor: theme.backgroundElement,
+            borderColor: value.place ? theme.accent : theme.backgroundSelected,
+          },
+        ]}>
         <TextInput
           accessibilityLabel={label}
           autoCorrect={false}
@@ -78,14 +87,7 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
           placeholder={placeholder}
           placeholderTextColor={theme.textSecondary}
           selectTextOnFocus
-          style={[
-            styles.input,
-            {
-              color: theme.text,
-              backgroundColor: theme.backgroundElement,
-              borderColor: value.place ? theme.accent : theme.backgroundSelected,
-            },
-          ]}
+          style={[styles.input, !voice.available && styles.inputAlone, { color: theme.text }]}
           value={value.text}
         />
         {voice.available && (
@@ -94,20 +96,16 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
             accessibilityRole="button"
             accessibilityState={{ disabled: voice.busy }}
             disabled={voice.busy}
-            hitSlop={4}
             onPress={voice.toggle}
             style={({ pressed }) => [
               styles.mic,
-              {
-                backgroundColor: voice.listening ? theme.accent : theme.backgroundElement,
-                borderColor: voice.listening ? theme.accent : theme.backgroundSelected,
-              },
               voice.busy && styles.micDisabled,
-              pressed && { opacity: 0.7 },
+              pressed && { opacity: 0.6 },
             ]}>
-            <ThemedText style={[styles.micIcon, voice.listening && { color: theme.background }]}>
-              {voice.listening ? '■' : '🎤'}
-            </ThemedText>
+            <MicIcon
+              color={voice.listening ? theme.accent : theme.textSecondary}
+              filled={voice.listening}
+            />
           </Pressable>
         )}
       </View>
@@ -154,18 +152,13 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
 
 const styles = StyleSheet.create({
   container: { gap: Spacing.one },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  input: { flex: 1, minHeight: 48, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, fontSize: 16 },
-  mic: {
-    width: 48,
-    height: 48,
-    borderRadius: 10,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  field: { flexDirection: 'row', alignItems: 'center', borderRadius: 10, borderWidth: 1 },
+  // Yazi mikrofonun altina girmez: kutu kalan genisligi alir, sag bosluk dugmenin kendisidir.
+  input: { flex: 1, minHeight: 46, paddingLeft: 12, fontSize: 16 },
+  inputAlone: { paddingRight: 12 },
+  // 44pt dokunma alani; simge 20pt.
+  mic: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: 2 },
   micDisabled: { opacity: 0.4 },
-  micIcon: { fontSize: 20, lineHeight: 24 },
   suggestion: {
     minHeight: 44,
     justifyContent: 'center',
