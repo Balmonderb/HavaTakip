@@ -53,6 +53,13 @@
       ],
       "expo-localization",
       [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Başlangıç ve varış yerini sesle söyleyebilmeniz için mikrofon kullanılır. / The microphone lets you say your start and destination.",
+          "speechRecognitionPermission": "Söylediğiniz yer adı yazıya çevrilir. / Speech recognition turns the place you say into text."
+        }
+      ],
+      [
         "expo-widgets",
         {
           "enableAndroid": true,

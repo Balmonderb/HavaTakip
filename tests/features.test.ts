@@ -7,6 +7,7 @@ import { formatDay } from '../src/lib/format.ts';
 import { addRecent, parseRecent, type RecentTrip } from '../src/lib/history.ts';
 import { isLanguage, LANGUAGES, pickLanguage, STRINGS } from '../src/lib/strings.ts';
 import { suggestDeparture } from '../src/lib/suggest.ts';
+import { createVoiceLock, speechLocale, transcriptOf, voiceError } from '../src/lib/voice.ts';
 import type { Trip } from '../src/lib/trip.ts';
 import type { Hourly } from '../src/lib/weather.ts';
 
@@ -147,5 +148,64 @@ test('rehber: her dilde ayni adimlar, bos metin yok', () => {
     assert.deepEqual(tutorial.steps.map((s) => s.icon), STRINGS.tr.tutorial.steps.map((s) => s.icon), code);
     for (const step of tutorial.steps) assert.ok(step.title && step.body, code);
     assert.match(tutorial.stepOf(2, count), /2/, code);
+  }
+});
+
+test('sesli giris: tanima dili uygulama dilini izler', () => {
+  assert.equal(speechLocale('tr'), 'tr-TR');
+  assert.equal(speechLocale('en'), 'en-US');
+  for (const { code } of LANGUAGES) assert.match(speechLocale(code), /^[a-z]{2}-[A-Z]{2}$/);
+});
+
+test('sesli giris: hata kodlari kullanici mesajina cevrilir, durdurma hata sayilmaz', () => {
+  assert.equal(voiceError('aborted'), null);
+  assert.equal(voiceError('not-allowed'), 'denied');
+  assert.equal(voiceError('no-speech'), 'noMatch');
+  assert.equal(voiceError('speech-timeout'), 'noMatch');
+  assert.equal(voiceError('service-not-allowed'), 'unavailable');
+  assert.equal(voiceError('language-not-supported'), 'unavailable');
+  assert.equal(voiceError('network'), 'failed');
+  assert.equal(voiceError('bilinmeyen'), 'failed');
+  for (const code of ['not-allowed', 'no-speech', 'service-not-allowed', 'network']) {
+    const key = voiceError(code);
+    assert.ok(key && STRINGS.tr.voice[key] && STRINGS.en.voice[key]);
+  }
+});
+
+test('sesli giris: ilk sonucun metni kirpilarak alinir, bos sonuc yok sayilir', () => {
+  assert.equal(transcriptOf({ results: [{ transcript: '  Ankara ' }, { transcript: 'Antalya' }] }), 'Ankara');
+  assert.equal(transcriptOf({ results: [{ transcript: '   ' }] }), null);
+  assert.equal(transcriptOf({ results: [] }), null);
+  assert.equal(transcriptOf({}), null);
+});
+
+test('sesli giris: ayni anda yalnizca bir kutu dinleyebilir', () => {
+  const lock = createVoiceLock();
+  let changes = 0;
+  const unsubscribe = lock.subscribe(() => changes++);
+  assert.equal(lock.claim('origin'), true);
+  assert.equal(lock.claim('origin'), true);
+  assert.equal(lock.claim('destination'), false);
+  lock.release('destination');
+  assert.equal(lock.owner(), 'origin');
+  lock.release('origin');
+  assert.equal(lock.owner(), null);
+  assert.equal(lock.claim('destination'), true);
+  assert.equal(changes, 3);
+  unsubscribe();
+  lock.release('destination');
+  assert.equal(changes, 3);
+});
+
+test('sesli giris: her hata ve durum metni iki dilde de var', () => {
+  const codes = ['aborted', 'audio-capture', 'interrupted', 'bad-grammar', 'language-not-supported',
+    'network', 'no-speech', 'not-allowed', 'service-not-allowed', 'busy', 'client',
+    'speech-timeout', 'too-many-requests', 'unknown'];
+  const keys = new Set(codes.map(voiceError).filter((key) => key !== null));
+  assert.deepEqual([...keys].sort(), ['denied', 'failed', 'noMatch', 'unavailable']);
+  for (const language of ['tr', 'en'] as const) {
+    const voice = STRINGS[language].voice;
+    for (const key of keys) assert.ok(voice[key].length > 0, `${language}.${key}`);
+    assert.ok(voice.stop && voice.listening && voice.start('X').includes('X'));
   }
 });

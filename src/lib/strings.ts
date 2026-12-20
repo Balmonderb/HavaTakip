@@ -59,6 +59,15 @@ const tr = {
     avoidUnsupported: 'Bu cihazdaki rota servisi bu tercihlerin bir kısmını uygulayamıyor.',
     avoidNames: { tolls: 'ücretli yollar', highways: 'otoyollar', ferries: 'feribotlar' },
   },
+  voice: {
+    start: (field: string) => `${field}: sesle söyle`,
+    stop: 'Dinlemeyi durdur',
+    listening: 'Dinleniyor… Yeri söyleyin.',
+    denied: 'Mikrofon izni verilmedi. Cihaz ya da tarayıcı ayarlarından izin verebilir veya yazabilirsiniz.',
+    noMatch: 'Anlaşılamadı. Tekrar deneyin ya da yazın.',
+    unavailable: 'Sesli giriş bu cihazda şu anda kullanılamıyor. Yeri yazın.',
+    failed: 'Sesli giriş çalışmadı. Tekrar deneyin ya da yazın.',
+  },
   result: {
     title: 'Yol ve hava',
     loading: 'Rota ve hava durumu alınıyor…',
@@ -222,6 +231,15 @@ const en: Strings = {
     avoid: (list) => `From Maps: avoiding ${list}.`,
     avoidUnsupported: 'The route service on this device can’t apply all of these.',
     avoidNames: { tolls: 'tolls', highways: 'highways', ferries: 'ferries' },
+  },
+  voice: {
+    start: (field) => `${field}: say it`,
+    stop: 'Stop listening',
+    listening: 'Listening… Say the place.',
+    denied: 'Microphone access wasn’t allowed. Allow it in your device or browser settings, or type instead.',
+    noMatch: 'Didn’t catch that. Try again or type it.',
+    unavailable: 'Voice input isn’t available on this device right now. Type the place.',
+    failed: 'Voice input didn’t work. Try again or type it.',
   },
   result: {
     title: 'Route weather',
