@@ -38,7 +38,7 @@ Uygulama anahtarsız çalışır. Anahtar eklemek için `.env.example` dosyasın
 
 | İş | Servis |
 | --- | --- |
-| Rota | `EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY` varsa Google; iPhone'da Apple Haritalar (MapKit, ücretsiz, anahtarsız); diğer durumlarda OSRM |
+| Rota | iPhone'da önce Apple Haritalar (MapKit, ücretsiz, anahtarsız); o olmazsa ya da iPhone dışında `EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY` varsa Google; ikisi de olmazsa OSRM |
 | Harita | iOS: Apple Haritalar, Android: Google Haritalar, web: OpenStreetMap |
 | Yer arama | Photon (OpenStreetMap) |
 | Hava | Open-Meteo |
@@ -60,7 +60,8 @@ feribot kullanma" tercihleri bulunur; yol HavaTakip'te yeniden hesaplanır:
   duraklar Apple'ın aramasıyla bulunur, ücretli yol ve otoyoldan kaçınma uygulanır. Kod:
   `modules/apple-routing` (Swift, yalnızca iOS). Expo Go'da yoktur, development build gerekir.
 - **Google anahtarıyla:** rota Google'dan alınır, Google Haritalar'daki yolla aynı ya da çok
-  yakın olur. Anahtar varsa Apple'dan önce kullanılır.
+  yakın olur. iPhone'da yalnızca Apple rota veremezse kullanılır (ücretli istek sayısı az kalsın
+  diye); Android ve web'de anahtar varsa ilk seçenektir.
 - **Android, Expo Go ve web (OSRM):** duraklardan geçilir ama aradaki yol farklı olabilir. OSRM'in
   ücretsiz sunucusu kaçınma tercihlerini desteklemez.
 
@@ -73,7 +74,8 @@ yol çıkabilir; aynı yolu istiyorsanız yolu sürükleyerek bir geçiş noktas
    hesabı bağlayın (aylık ücretsiz kullanım payı vardır).
 2. **APIs & Services > Library** bölümünde **Routes API**'yi etkinleştirin.
 3. **APIs & Services > Credentials > Create credentials > API key** ile anahtar oluşturun.
-   Anahtarı düzenleyip **API restrictions** altında yalnızca **Routes API**'yi seçin.
+   Anahtarı düzenleyip **API restrictions** altında yalnızca **Routes API**'yi seçin;
+   **Quotas** bölümünden günlük istek sınırı koyun.
 4. Anahtarı `.env` dosyasına `EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY=...` olarak yazın ve geliştirme
    sunucusunu yeniden başlatın.
 
@@ -84,12 +86,11 @@ Android development build'de harita için `GOOGLE_MAPS_ANDROID_API_KEY` gerekir.
 
 ## Dil
 
-Türkçe, İngilizce, İspanyolca, Fransızca, Arapça, Hintçe ve Çince. İlk açılışta telefonun dil
+Türkçe, İngilizce, İspanyolca, Fransızca, Hintçe ve Çince. İlk açılışta telefonun dil
 sırasındaki ilk desteklenen dil, hiçbiri yoksa İngilizce kullanılır. Üstteki dil düğmesinden
 (**TR ▾**) değişir ve seçim hatırlanır. Metinler `src/lib/strings.ts` (Türkçe, İngilizce) ve
 `src/lib/locales/` altındadır; yeni bir metin eklenince her dil dosyasına da eklenmelidir
-(TypeScript eksik olanı gösterir). Arapça metinler sağdan sola yazılır ama ekran düzeni henüz
-aynalanmıyor.
+(TypeScript eksik olanı gösterir). Daha önce Arapça seçmiş kullanıcıda telefonun diline dönülür.
 
 ## Son aramalar
 

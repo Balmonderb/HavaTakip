@@ -3,7 +3,9 @@ import { test } from 'node:test';
 
 import {
   dayIndex,
+  dayStart,
   departureForArrival,
+  effectivePlan,
   estimatedArrival,
   nextQuarter,
   onDay,
@@ -14,10 +16,11 @@ import {
 import { parseFeedbackForm, sendFeedback } from '../src/lib/feedback.ts';
 import { formatDay, whenLabel } from '../src/lib/format.ts';
 import { UserError } from '../src/lib/http.ts';
-import { EstimateCache, estimateDuration, FALLBACK_TTL_MS, isPermanentRouteError } from '../src/lib/route-estimate.ts';
+import { FALLBACK_TTL_MS, RouteCache, TRAFFIC_TTL_MS } from '../src/lib/route-cache.ts';
+import { durationStatus, estimateDuration, isPermanentRouteError, type Estimate } from '../src/lib/route-estimate.ts';
 import type { Route } from '../src/lib/routing.ts';
 import { addRecent, parseRecent, type RecentTrip } from '../src/lib/history.ts';
-import { LANGUAGES, STRINGS } from '../src/lib/strings.ts';
+import { isLanguage, LANGUAGES, STRINGS } from '../src/lib/strings.ts';
 import { suggestDeparture } from '../src/lib/suggest.ts';
 import type { Trip } from '../src/lib/trip.ts';
 import type { Hourly } from '../src/lib/weather.ts';
@@ -66,14 +69,14 @@ test('geri bildirim formu onceden doldurulmus linkten cozulur ve arka planda gon
 });
 
 test('tum diller tam ve kendi tarih bicimini kullanir', () => {
-  assert.equal(LANGUAGES.length, 7);
+  assert.equal(LANGUAGES.length, 6);
+  assert.ok(!isLanguage('ar'), 'Arapca kaldirildi: kayitli tercih telefonun diline doner');
   const monday = new Date(2026, 11, 14, 9, 0);
   for (const { code } of LANGUAGES) {
     const t = STRINGS[code];
     assert.equal(typeof t.result.suggest('09:00'), 'string', code);
     assert.ok(t.result.suggest('09:00').includes('09:00'), code);
-    // Arapcada 2 tek kelimeyle (ikil) yazilir, rakam gecmeyebilir.
-    assert.ok(t.form.recentVia(5).length > 0, code);
+    assert.ok(t.form.recentVia(5).includes('5'), code);
     assert.ok(formatDay(monday, t).includes('14'), code);
     assert.equal(t.locale.days.length, 7, code);
     assert.equal(t.locale.months.length, 12, code);
@@ -299,10 +302,10 @@ test('plan bolumundeki sure secilen saatteki trafikle sorulur', async () => {
   assert.deepEqual(asked, [now]);
 });
 
-test('sure onbellegi: trafikli servis varken OSRM yedegi saate bagli ve kisa sureli', () => {
+test('rota onbellegi: trafikli servis varken OSRM yedegi saate bagli ve kisa sureli', () => {
   let clock = 1_000_000;
-  const cache = new EstimateCache(() => true, () => clock);
-  // Google hata verip OSRM'e dusuldu: yalnizca o saat icin tutulur.
+  const cache = new RouteCache<Estimate>(() => true, () => clock);
+  // Apple / Google hata verip OSRM'e dusuldu: yalnizca o saat icin tutulur.
   cache.set('A', 'depart|1', { seconds: 100, source: 'osrm' });
   assert.deepEqual(cache.get('A', 'depart|1'), { seconds: 100, source: 'osrm' });
   assert.equal(cache.get('A', 'depart|2'), undefined);
@@ -310,14 +313,16 @@ test('sure onbellegi: trafikli servis varken OSRM yedegi saate bagli ve kisa sur
   // Suresi dolunca yeniden sorulur.
   clock += FALLBACK_TTL_MS;
   assert.equal(cache.get('A', 'depart|1'), undefined);
-  // Trafikli sonuc suresiz tutulur.
-  cache.set('A', 'depart|1', { seconds: 150, source: 'google' });
-  clock += 10 * FALLBACK_TTL_MS;
-  assert.deepEqual(cache.get('A', 'depart|1'), { seconds: 150, source: 'google' });
+  // Trafikli sonuc daha uzun tutulur ama o da eskir: trafik yeniden sorulur.
+  cache.set('A', 'depart|1', { seconds: 150, source: 'apple' });
+  clock += TRAFFIC_TTL_MS - 1;
+  assert.deepEqual(cache.get('A', 'depart|1'), { seconds: 150, source: 'apple' });
+  clock += 1;
+  assert.equal(cache.get('A', 'depart|1'), undefined);
 });
 
-test('sure onbellegi: yalnizca OSRM varken saatten bagimsiz, trafikli servis saate gore; hata saklanmaz', () => {
-  const cache = new EstimateCache();
+test('rota onbellegi: yalnizca OSRM varken saatten bagimsiz, trafikli servis saate gore; hata saklanmaz', () => {
+  const cache = new RouteCache<Estimate>();
   cache.set('A', 'depart|1', { seconds: 100, source: 'osrm' });
   assert.deepEqual(cache.get('A', 'arrive|999'), { seconds: 100, source: 'osrm' });
   cache.set('B', 'depart|1', { seconds: 200, source: 'google' });
@@ -329,4 +334,46 @@ test('sure onbellegi: yalnizca OSRM varken saatten bagimsiz, trafikli servis saa
   assert.ok(isPermanentRouteError(new UserError('noRoad')));
   assert.ok(!isPermanentRouteError(new UserError('network')));
   assert.ok(!isPermanentRouteError(new Error('x')));
+});
+
+test('plan suresi durumu: bos, hazir, hata (Yeniden dene ile tekrar), yukleniyor', () => {
+  const estimate: Estimate = { seconds: 600, source: 'apple' };
+  const failure = { route: 'R', time: 'depart|1', attempt: 0, error: new Error('x') };
+  assert.deepEqual(durationStatus(null, 'depart|1', 0, undefined, null), { status: 'idle', fetch: false });
+  assert.deepEqual(durationStatus('R', 'depart|1', 0, estimate, failure), { status: 'ready', seconds: 600, fetch: false });
+  // Hata veren saatte arkada istek atilmaz.
+  assert.deepEqual(durationStatus('R', 'depart|1', 0, undefined, failure), {
+    status: 'failed',
+    error: failure.error,
+    fetch: false,
+  });
+  // Yeniden dene (deneme sayisi artar) ya da baska saat: yeniden sorulur.
+  assert.deepEqual(durationStatus('R', 'depart|1', 1, undefined, failure), { status: 'loading', fetch: true });
+  assert.deepEqual(durationStatus('R', 'depart|2', 0, undefined, failure), { status: 'loading', fetch: true });
+  assert.deepEqual(durationStatus('S', 'depart|1', 0, undefined, failure), { status: 'loading', fetch: true });
+});
+
+test('gecerli plan: secim saklanir, saat her seferinde araliga cekilir', () => {
+  const now = new Date(2026, 11, 18, 9, 7);
+  // Gecmiste kalan secim en erken saate (09:15) alinir.
+  const past = effectivePlan({ mode: 'depart', date: new Date(2026, 11, 18, 8, 0) }, 14, now);
+  assert.deepEqual(past.date, new Date(2026, 11, 18, 9, 15));
+  assert.equal(past.atMin, true);
+  assert.equal(past.day, 0);
+  // Araliktaki secim degismez.
+  const tomorrow = new Date(2026, 11, 19, 8, 30);
+  const inRange = effectivePlan({ mode: 'arrive', date: tomorrow }, 14, now);
+  assert.deepEqual(inRange.date, tomorrow);
+  assert.equal(inRange.mode, 'arrive');
+  assert.equal(inRange.day, 1);
+  assert.equal(inRange.atMin || inRange.atMax, false);
+  // Tahminin sonundan sonrasi son gecerli saate (son gun 09:00) cekilir.
+  const late = effectivePlan({ mode: 'depart', date: new Date(2026, 11, 31, 20, 0) }, 14, now);
+  assert.deepEqual(late.date, new Date(2026, 11, 31, 9, 0));
+  assert.equal(late.atMax, true);
+  assert.equal(late.day, 13);
+  // Zaman ilerleyince ayni secimden yeni saat turetilir.
+  const later = effectivePlan({ mode: 'depart', date: new Date(2026, 11, 18, 9, 15) }, 14, new Date(2026, 11, 18, 9, 20));
+  assert.deepEqual(later.date, new Date(2026, 11, 18, 9, 30));
+  assert.deepEqual(dayStart(2, now), new Date(2026, 11, 20));
 });

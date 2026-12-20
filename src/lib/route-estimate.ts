@@ -1,6 +1,6 @@
 import type { Plan } from './departure.ts';
 import { UserError } from './http.ts';
-import { fetchRoute, type Avoid, type Route, type RouteStop } from './routing.ts';
+import { fetchRouteCached, type Avoid, type Route, type RouteStop } from './routing.ts';
 import { routeArrivingBy } from './trip.ts';
 
 export type Estimate = { seconds: number; source: Route['source'] };
@@ -15,7 +15,7 @@ export async function estimateDuration(
   avoid: Avoid[],
   plan: Plan,
   now = Date.now(),
-  fetch = fetchRoute
+  fetch = fetchRouteCached
 ): Promise<Estimate> {
   const route =
     plan.mode === 'arrive'
@@ -24,48 +24,34 @@ export async function estimateDuration(
   return { seconds: route.duration, source: route.source };
 }
 
-const MAX_ENTRIES = 100;
-/** Trafikli servis hata verip OSRM'e dusulduyse o sonuc kisa sure tutulur, sonra yeniden sorulur. */
-export const FALLBACK_TTL_MS = 5 * 60_000;
+/** Plan bolumundeki surenin durumu (bkz. `durationStatus`). */
+export type DurationStatus =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'ready'; seconds: number }
+  | { status: 'failed'; error: unknown };
 
-type Entry = { estimate: Estimate; expires: number };
+/** Son hata: hangi rota, hangi saat, kacinci denemede. */
+export type DurationFailure = { route: string; time: string; attempt: number; error: unknown };
 
 /**
- * Basarili tahminlerin onbellegi; plan kapatilip acilinca ya da saat geri alininca yeniden
- * (ucretli olabilen) rota istegi atilmaz. Yalnizca OSRM ayarliysa sure saate bagli degildir: tek
- * kayit o rotanin butun saatlerine yeter. Google / Apple ayarliyken gelen OSRM sonucu bir hatadan
- * sonraki yedektir: yalnizca o saat icin ve `FALLBACK_TTL_MS` boyunca tutulur ki servis duzelince
- * trafikli sure yeniden sorulsun. Hatalar saklanmaz.
+ * Plan bolumundeki surenin durumu ve yeni istek gerekip gerekmedigi. Duraklar yoksa bos; onbellekte
+ * varsa hazir; bu rota, saat ve denemede hata alindiysa hata (Yeniden dene `attempt`i artirana
+ * kadar yeniden sorulmaz, hata gorunurken arkada istek olmaz); yoksa yukleniyor ve istek atilir.
  */
-export class EstimateCache {
-  private entries = new Map<string, Entry>();
-  private hasTrafficRouter: () => boolean;
-  private clock: () => number;
-
-  constructor(hasTrafficRouter: () => boolean = () => false, clock: () => number = Date.now) {
-    this.hasTrafficRouter = hasTrafficRouter;
-    this.clock = clock;
+export function durationStatus(
+  route: string | null,
+  time: string,
+  attempt: number,
+  cached: Estimate | undefined,
+  failure: DurationFailure | null
+): DurationStatus & { fetch: boolean } {
+  if (route === null) return { status: 'idle', fetch: false };
+  if (cached) return { status: 'ready', seconds: cached.seconds, fetch: false };
+  if (failure && failure.route === route && failure.time === time && failure.attempt === attempt) {
+    return { status: 'failed', error: failure.error, fetch: false };
   }
-
-  get(route: string, time: string): Estimate | undefined {
-    for (const key of [route, `${route}|${time}`]) {
-      const entry = this.entries.get(key);
-      if (!entry) continue;
-      if (entry.expires > this.clock()) return entry.estimate;
-      this.entries.delete(key);
-    }
-    return undefined;
-  }
-
-  set(route: string, time: string, estimate: Estimate) {
-    const osrm = estimate.source === 'osrm';
-    const fallback = osrm && this.hasTrafficRouter();
-    const key = osrm && !fallback ? route : `${route}|${time}`;
-    if (this.entries.size >= MAX_ENTRIES && !this.entries.has(key)) {
-      this.entries.delete(this.entries.keys().next().value!);
-    }
-    this.entries.set(key, { estimate, expires: fallback ? this.clock() + FALLBACK_TTL_MS : Infinity });
-  }
+  return { status: 'loading', fetch: true };
 }
 
 /** Yeniden denemenin ise yaramayacagi hatalar (ayni yer, yol yok); kendi mesajiyla gosterilir. */

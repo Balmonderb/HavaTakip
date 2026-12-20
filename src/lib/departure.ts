@@ -66,9 +66,15 @@ export function stepTime(date: Date, steps: number, min: Date, max: Date): Date 
   return clamp(new Date((snapped + steps) * STEP_MS), min, max);
 }
 
+/** Bugunden `day` gun sonrasinin gece yarisi (takvimle sayilir, saat degisiminde kaymaz). */
+export function dayStart(day: number, now = new Date()): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + day);
+}
+
 /** Bugunden `day` gun sonrasina tasir, saat ve dakika korunur; [min, max] icinde tutar. */
 export function onDay(date: Date, day: number, min: Date, max: Date, now = new Date()): Date {
-  const moved = new Date(now.getFullYear(), now.getMonth(), now.getDate() + day, date.getHours(), date.getMinutes());
+  const start = dayStart(day, now);
+  const moved = new Date(start.getFullYear(), start.getMonth(), start.getDate(), date.getHours(), date.getMinutes());
   return clamp(moved, min, max);
 }
 
@@ -76,4 +82,15 @@ export function onDay(date: Date, day: number, min: Date, max: Date, now = new D
 export function dayIndex(date: Date, now = new Date()): number {
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
   return Math.round((start(date) - start(now)) / 86_400_000);
+}
+
+/**
+ * Kullanicinin sectigi saatten gecerli saat: [en erken, en gec] araligina cekilir. Secim (`plan`)
+ * oldugu gibi saklanir, gecerli saat her cizimde ve gonderirken bundan turetilir: zaman ilerleyince
+ * saati degistirmek icin durumu yeniden yazmak gerekmez. `atMax`: + kapali, tahminin sonu.
+ */
+export function effectivePlan(plan: Plan, forecastDays: number, now = new Date()) {
+  const { min, max } = planLimits(forecastDays, now);
+  const date = clamp(plan.date, min, max);
+  return { mode: plan.mode, date, min, max, day: dayIndex(date, now), atMin: date <= min, atMax: date >= max };
 }

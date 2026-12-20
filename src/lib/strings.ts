@@ -1,4 +1,3 @@
-import ar from './locales/ar.ts';
 import es from './locales/es.ts';
 import fr from './locales/fr.ts';
 import hi from './locales/hi.ts';
@@ -11,7 +10,6 @@ export const LANGUAGES = [
   { code: 'en', flag: '🇬🇧', name: 'English' },
   { code: 'es', flag: '🇪🇸', name: 'Español' },
   { code: 'fr', flag: '🇫🇷', name: 'Français' },
-  { code: 'ar', flag: '🇸🇦', name: 'العربية' },
   { code: 'hi', flag: '🇮🇳', name: 'हिन्दी' },
   { code: 'zh', flag: '🇨🇳', name: '中文' },
 ] as const;
@@ -42,14 +40,8 @@ const tr = {
     noResults: 'Sonuç bulunamadı.',
     date: 'Kalkış tarihi',
     time: 'Kalkış saati',
-    leaveAt: 'Kalkış',
-    arriveBy: 'Varış',
-    arrivalDate: 'Varış tarihi',
-    arrivalTime: 'Varış saati',
-    timingLabel: 'Saati kalkışa mı varışa göre seçeceksiniz',
     today: 'Bugün',
     tomorrow: 'Yarın',
-    now: 'Şimdi',
     via: (count: number) => `Linkteki ${count} ara noktadan geçilecek.`,
     removeVia: 'Kaldır',
     recent: 'Son aramalar',
@@ -108,7 +100,7 @@ const tr = {
   },
   planner: {
     leaveNow: 'Hemen yola çık',
-    planLater: 'Sonra mı çıkacaksın? Planla ›',
+    planLater: 'Sonra mı çıkacaksın? Planla',
     closePlan: 'Planı kapat',
     departMode: 'Çıkış saatim',
     arriveMode: 'Varmak istediğim saat',
@@ -212,14 +204,8 @@ const en: Strings = {
     noResults: 'No results found.',
     date: 'Departure date',
     time: 'Departure time',
-    leaveAt: 'Leave at',
-    arriveBy: 'Arrive by',
-    arrivalDate: 'Arrival date',
-    arrivalTime: 'Arrival time',
-    timingLabel: 'Choose a departure or an arrival time',
     today: 'Today',
     tomorrow: 'Tomorrow',
-    now: 'Now',
     via: (count) => `The route passes through ${points(count)} from the link.`,
     removeVia: 'Remove',
     recent: 'Recent searches',
@@ -277,7 +263,7 @@ const en: Strings = {
   },
   planner: {
     leaveNow: 'Leave now',
-    planLater: 'Leaving later? Plan ›',
+    planLater: 'Leaving later? Plan',
     closePlan: 'Close plan',
     departMode: 'Leave at',
     arriveMode: 'Arrive by',
@@ -356,4 +342,4 @@ const en: Strings = {
   },
 };
 
-export const STRINGS: Record<Language, Strings> = { tr, en, es, fr, ar, hi, zh };
+export const STRINGS: Record<Language, Strings> = { tr, en, es, fr, hi, zh };

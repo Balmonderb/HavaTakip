@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import {
   AccessibilityInfo,
   ActivityIndicator,
+  AppState,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,10 +17,10 @@ import { useLanguage } from '@/hooks/use-language';
 import { useRouteDuration, type RouteDuration } from '@/hooks/use-route-duration';
 import { useTheme } from '@/hooks/use-theme';
 import {
-  dayIndex,
+  dayStart,
   departureForArrival,
+  effectivePlan,
   estimatedArrival,
-  nextQuarter,
   onDay,
   planLimits,
   stepTime,
@@ -48,7 +49,10 @@ const TICK_MS = 15_000;
 const withDate = (current: Plan, date: Date): Plan =>
   date.getTime() === current.date.getTime() ? current : { ...current, date };
 
-/** "Sonra mi cikacaksin?" ile acilan bolum: cikis ya da varis saati, gun ve saat secimi. */
+/**
+ * "Sonra mi cikacaksin?" ile acilan bolum: cikis ya da varis saati, gun ve saat secimi. `plan`
+ * kullanicinin secimidir; gosterilen ve gonderilen saat `effectivePlan` ile ondan turetilir.
+ */
 export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
   const theme = useTheme();
   const { t } = useLanguage();
@@ -56,51 +60,74 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
   const [now, setNow] = useState(() => new Date());
   // Basili tutarken her adim ekran okuyucuya okunmasin.
   const [holding, setHolding] = useState(false);
-  const duration = useRouteDuration(stops, avoid, plan);
 
-  // Bolum acik dururken secili saat gecmise kaymasin: gecmisse bir sonraki ceyrek saate alinir.
+  // Zaman ilerleyince yalnizca "simdi" guncellenir; secim yeniden yazilmaz. Arka plandan donunce
+  // beklemeden guncellenir (zamanlayici arka planda durur).
   useEffect(() => {
-    const id = setInterval(() => {
-      const current = new Date();
-      setNow(current);
-      const earliest = nextQuarter(current);
-      setPlan((p) => (p.date < earliest ? { ...p, date: earliest } : p));
-    }, TICK_MS);
-    return () => clearInterval(id);
-  }, [setPlan]);
+    const id = setInterval(() => setNow(new Date()), TICK_MS);
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setNow(new Date());
+    });
+    return () => {
+      clearInterval(id);
+      subscription.remove();
+    };
+  }, []);
 
-  const { min, max } = planLimits(FORECAST_DAYS, now);
-  const day = dayIndex(plan.date, now);
+  const current = effectivePlan(plan, FORECAST_DAYS, now);
+  const { min, max, day } = current;
+  const duration = useRouteDuration(stops, avoid, current);
   const liveRegion = holding ? 'none' : 'polite';
-  const timeLabel = whenLabel(plan.date, t, now);
+  const timeLabel = whenLabel(current.date, t, now);
+  const announcement = current.atMax ? `${timeLabel}. ${t.planner.limitNote(timeLabel)}` : timeLabel;
 
-  // Basili tutarken saat okunmaz; birakilinca metin degismedigi icin canli bolge de okumaz.
-  // Durulan saat bir kez duyurulur.
-  const wasHolding = useRef(false);
+  // Ekran okuyucuya saat tek yoldan duyurulur (iOS ve Android): ekran okuyucu eylemiyle atilan
+  // adimdan ve basili tutma bitince. Istek sayaci artar, duyuru yeni saat cizildikten sonra yapilir.
+  const [announceRequest, setAnnounceRequest] = useState(0);
+  const latestAnnouncement = useRef(announcement);
   useEffect(() => {
-    if (wasHolding.current && !holding) AccessibilityInfo.announceForAccessibility(timeLabel);
-    wasHolding.current = holding;
-  }, [holding, timeLabel]);
+    latestAnnouncement.current = announcement;
+  });
+  useEffect(() => {
+    if (announceRequest > 0) AccessibilityInfo.announceForAccessibility(latestAnnouncement.current);
+  }, [announceRequest]);
+  const announce = () => setAnnounceRequest((n) => n + 1);
+
+  function onHoldChange(next: boolean) {
+    setHolding(next);
+    if (!next) announce();
+  }
 
   const modes: { key: Timing; label: string }[] = [
     { key: 'depart', label: t.planner.departMode },
     { key: 'arrive', label: t.planner.arriveMode },
   ];
 
+  /** Secimi gecerli saatten baslatarak degistirir: gecmiste kalmis bir secim once one alinir. */
+  function update(change: (date: Date, limits: { min: Date; max: Date }, at: Date) => Date) {
+    const at = new Date();
+    const limits = planLimits(FORECAST_DAYS, at);
+    setPlan((selected) => withDate(selected, change(effectivePlan(selected, FORECAST_DAYS, at).date, limits, at)));
+  }
+
   function pickDay(next: number) {
-    const limits = planLimits(FORECAST_DAYS);
-    setPlan((current) => withDate(current, onDay(current.date, next, limits.min, limits.max)));
+    update((date, limits, at) => onDay(date, next, limits.min, limits.max, at));
   }
 
   function step(steps: number) {
-    const limits = planLimits(FORECAST_DAYS);
-    setPlan((current) => withDate(current, stepTime(current.date, steps, limits.min, limits.max)));
+    update((date, limits) => stepTime(date, steps, limits.min, limits.max));
+  }
+
+  /** Ekran okuyucu eylemi: adim atilir ve yeni saat duyurulur. */
+  function accessibleStep(steps: number) {
+    step(steps);
+    announce();
   }
 
   /** Ekran okuyucuda saat ayarlanabilir bir oge: yukari / asagi kaydirma ceyrek saat kaydirir. */
   function onTimeAction(event: AccessibilityActionEvent) {
-    if (event.nativeEvent.actionName === 'increment') step(1);
-    if (event.nativeEvent.actionName === 'decrement') step(-1);
+    if (event.nativeEvent.actionName === 'increment') accessibleStep(1);
+    if (event.nativeEvent.actionName === 'decrement') accessibleStep(-1);
   }
 
   return (
@@ -132,7 +159,7 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
         <Chip label={t.form.today} selected={day === 0} onPress={() => pickDay(0)} />
         <Chip label={t.form.tomorrow} selected={day === 1} onPress={() => pickDay(1)} />
         <Chip
-          label={day >= 2 ? formatDay(plan.date, t) : t.planner.pickDate}
+          label={day >= 2 ? formatDay(current.date, t) : t.planner.pickDate}
           selected={day >= 2 || showDates}
           onPress={() => setShowDates((open) => !open)}
         />
@@ -142,7 +169,7 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
           {Array.from({ length: FORECAST_DAYS - 2 }, (_, i) => i + 2).map((d) => (
             <Chip
               key={d}
-              label={formatDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + d), t)}
+              label={formatDay(dayStart(d, now), t)}
               selected={d === day}
               onPress={() => {
                 pickDay(d);
@@ -157,9 +184,10 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
         <StepButton
           label="−"
           accessibilityLabel={t.planner.earlier}
-          disabled={plan.date <= min}
+          disabled={current.atMin}
           onStep={() => step(-1)}
-          onHoldChange={setHolding}
+          onAccessibleStep={() => accessibleStep(-1)}
+          onHoldChange={onHoldChange}
         />
         <ThemedText
           accessible
@@ -168,30 +196,27 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
           accessibilityValue={{ text: timeLabel }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={onTimeAction}
-          accessibilityLiveRegion={liveRegion}
           style={styles.time}>
-          {formatTime(plan.date)}
+          {formatTime(current.date)}
         </ThemedText>
         <StepButton
           label="+"
           accessibilityLabel={t.planner.later}
-          disabled={plan.date >= max}
+          disabled={current.atMax}
           onStep={() => step(1)}
-          onHoldChange={setHolding}
+          onAccessibleStep={() => accessibleStep(1)}
+          onHoldChange={onHoldChange}
         />
       </View>
-      {plan.date >= max && (
+      {current.atMax && (
         // Son gunde saat tahminin bittigi saate cekilir; sessizce kaymasin diye nedeni yazilir.
-        <ThemedText
-          type="small"
-          themeColor="textSecondary"
-          accessibilityLiveRegion={liveRegion}
-          style={styles.center}>
+        // Ekran okuyucuya saatle birlikte duyurulur.
+        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
           {t.planner.limitNote(whenLabel(max, t, now))}
         </ThemedText>
       )}
 
-      <DurationInfo plan={plan} duration={duration} now={now} liveRegion={liveRegion} />
+      <DurationInfo plan={current} duration={duration} now={now} liveRegion={liveRegion} />
 
       <Button title={t.planner.showPlan} onPress={onSubmit} />
     </View>
@@ -304,6 +329,8 @@ function StepButton(props: {
   accessibilityLabel: string;
   disabled: boolean;
   onStep: () => void;
+  /** Ekran okuyucunun `activate` eylemi: adim atilir ve yeni saat duyurulur. */
+  onAccessibleStep: () => void;
   onHoldChange: (holding: boolean) => void;
 }) {
   const theme = useTheme();
@@ -343,7 +370,7 @@ function StepButton(props: {
       accessibilityState={{ disabled: props.disabled }}
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={(event) => {
-        if (event.nativeEvent.actionName === 'activate' && !props.disabled) props.onStep();
+        if (event.nativeEvent.actionName === 'activate' && !props.disabled) props.onAccessibleStep();
       }}
       // `disabled` kullanilmaz: basili tutarken sinira gelinirse onPressOut gelmeyebilir.
       onPressIn={() => !props.disabled && start()}

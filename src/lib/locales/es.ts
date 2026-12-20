@@ -21,14 +21,8 @@ const es: Strings = {
     noResults: 'No se encontraron resultados.',
     date: 'Fecha de salida',
     time: 'Hora de salida',
-    leaveAt: 'Salir a las',
-    arriveBy: 'Llegar a las',
-    arrivalDate: 'Fecha de llegada',
-    arrivalTime: 'Hora de llegada',
-    timingLabel: 'Elige una hora de salida o de llegada',
     today: 'Hoy',
     tomorrow: 'Mañana',
-    now: 'Ahora',
     via: (count) =>
       count === 1
         ? 'La ruta pasa por 1 punto del enlace.'
@@ -90,7 +84,7 @@ const es: Strings = {
   },
   planner: {
     leaveNow: 'Salir ahora',
-    planLater: '¿Sales más tarde? Planificar ›',
+    planLater: '¿Sales más tarde? Planificar',
     closePlan: 'Cerrar plan',
     departMode: 'Hora de salida',
     arriveMode: 'Hora de llegada',

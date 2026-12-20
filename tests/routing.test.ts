@@ -3,7 +3,9 @@ import { test } from 'node:test';
 
 // Anahtar modul yuklenirken okundugu icin once tanimlanir.
 process.env.EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY = 'test-key';
-const { fetchRoute, setAppleRouter } = await import('../src/lib/routing.ts');
+const { clearRouteCache, fetchRoute, fetchRouteCached, setAppleRouter, supportedAvoid } = await import(
+  '../src/lib/routing.ts'
+);
 
 const STOPS = [
   { latitude: 41, longitude: 29 },
@@ -63,11 +65,14 @@ test('Google basarisizsa OSRM kullanir', async (t) => {
   assert.equal((await fetchRoute(STOPS, new Date())).source, 'osrm');
 });
 
-test('Google olmazsa Apple Haritalar rotasi, o da olmazsa OSRM kullanilir', async (t) => {
+test('once Apple Haritalar, o olmazsa Google, o da olmazsa OSRM kullanilir', async (t) => {
   t.mock.method(console, 'warn', () => {});
-  t.mock.method(globalThis, 'fetch', async (url: string) =>
+  let googleFails = false;
+  const fetch = t.mock.method(globalThis, 'fetch', async (url: string) =>
     url.includes('googleapis')
-      ? new Response('', { status: 403 })
+      ? googleFails
+        ? new Response('', { status: 403 })
+        : Response.json({ routes: [{ distanceMeters: 1, duration: '60s', legs: [{ steps: [] }] }] })
       : Response.json({
           code: 'Ok',
           routes: [{ distance: 1000, duration: 60, legs: [{ steps: [{ geometry: LINE, distance: 1000, duration: 60 }] }] }],
@@ -81,19 +86,42 @@ test('Google olmazsa Apple Haritalar rotasi, o da olmazsa OSRM kullanilir', asyn
     },
   });
   try {
+    // Apple calisiyorsa ucretli Google'a hic istek atilmaz.
     const stops = [STOPS[0], { ...STOPS[1], query: 'Bodrum' }, STOPS[2]];
     const departure = new Date(2030, 0, 1, 9);
     const route = await fetchRoute(stops, departure, ['tolls', 'ferries']);
     assert.equal(route.source, 'apple');
+    assert.equal(fetch.mock.callCount(), 0);
     assert.deepEqual(route.steps[0].points[1], { latitude: 39.9, longitude: 32.8 });
     assert.deepEqual(calls[0], [
       [STOPS[0], { ...STOPS[1], query: 'Bodrum' }, STOPS[2]].map((stop) => ({ query: undefined, ...stop })),
       { departure: departure.getTime(), avoidTolls: true, avoidHighways: false },
     ]);
+    // Apple Haritalar ilk servis: onun uygulayabildigi tercihler.
+    assert.deepEqual(supportedAvoid(), ['tolls', 'highways']);
 
     setAppleRouter({ route: async () => Promise.reject(new Error('MKError')) });
+    assert.equal((await fetchRoute(STOPS, new Date())).source, 'google');
+    googleFails = true;
     assert.equal((await fetchRoute(STOPS, new Date())).source, 'osrm');
   } finally {
     setAppleRouter(null);
   }
+  assert.deepEqual(supportedAvoid(), ['tolls', 'highways', 'ferries']);
+});
+
+test('paylasilan rota onbellegi ayni rota ve saati bir kez sorar', async (t) => {
+  clearRouteCache();
+  const fetch = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ routes: [{ distanceMeters: 1, duration: '60s', legs: [{ steps: [] }] }] })
+  );
+  const departure = new Date(Date.now() + 3_600_000);
+  const first = await fetchRouteCached(STOPS, departure);
+  assert.equal(await fetchRouteCached(STOPS, departure), first);
+  assert.equal(fetch.mock.callCount(), 1);
+  // Baska saat, baska kacinma: yeniden sorulur.
+  await fetchRouteCached(STOPS, new Date(departure.getTime() + 900_000));
+  await fetchRouteCached(STOPS, departure, ['tolls']);
+  assert.equal(fetch.mock.callCount(), 3);
+  clearRouteCache();
 });

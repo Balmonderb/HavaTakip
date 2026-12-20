@@ -1,45 +1,50 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { Plan } from '@/lib/departure';
-import { EstimateCache, estimateDuration } from '@/lib/route-estimate';
+import { RouteCache } from '@/lib/route-cache';
+import { durationStatus, estimateDuration, type DurationFailure, type DurationStatus, type Estimate } from '@/lib/route-estimate';
 import { hasTrafficRouter, type Avoid, type RouteStop } from '@/lib/routing';
 
 export type RouteDuration =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'ready'; seconds: number }
+  | Exclude<DurationStatus, { status: 'failed' }>
   | { status: 'failed'; error: unknown; retry: () => void };
 
-/** Uygulama boyunca paylasilir: plan kapatilip acilinca ayni rota yeniden sorulmaz. */
-const cache = new EstimateCache(hasTrafficRouter);
+/**
+ * Uygulama boyunca paylasilir: plan kapatilip acilinca ya da saat geri alininca sure hemen
+ * gosterilir. Alttaki rota istekleri de `fetchRouteCached` ile sonuc ekraniyla paylasilir.
+ */
+const cache = new RouteCache<Estimate>(hasTrafficRouter);
 
 /** − / + basili tutulurken her adimda istek atilmasin diye saat oturunca sorulur. */
 const DEBOUNCE_MS = 500;
 
 /**
  * Plan bolumunde tahmini varisi / gereken cikisi gostermek icin rota suresi (sn), secilen saatteki
- * trafikle. Sonuclar onbellekte tutulur; hata onbellege girmez. Hata veren saate geri donulunce
- * kendiliginden yeniden sorulmaz, hata ve Yeniden dene gosterilir: `retry` ya da bolumu yeniden
- * acmak (bileseni yeniden kurmak) yeniden sorar. Boylece "hata" gorunurken arkada istek olmaz.
+ * trafikle. Ne gosterilecegine ve istek gerekip gerekmedigine `durationStatus` karar verir.
  */
 export function useRouteDuration(stops: RouteStop[] | null, avoid: Avoid[], plan: Plan): RouteDuration {
   const route = stops ? JSON.stringify([stops, avoid]) : null;
   const time = `${plan.mode}|${plan.date.getTime()}`;
   const [attempt, setAttempt] = useState(0);
-  const [failure, setFailure] = useState<{ route: string; time: string; attempt: number; error: unknown } | null>(null);
+  const [failure, setFailure] = useState<DurationFailure | null>(null);
   // Basarili sonuc onbellege yazilir; yeniden cizim icin sayac yeterli.
   const [, setLoaded] = useState(0);
-  const cached = route ? cache.get(route, time) : undefined;
-  const failed =
-    failure && failure.route === route && failure.time === time && failure.attempt === attempt ? failure : null;
+  const status = durationStatus(route, time, attempt, route ? cache.get(route, time) : undefined, failure);
 
+  // Istek, anahtarlari (route, time) degil o anki degerleri kullanir.
+  const input = useRef({ stops, avoid, plan });
   useEffect(() => {
-    if (route === null || cached || failed) return;
+    input.current = { stops, avoid, plan };
+  });
+
+  const shouldFetch = status.fetch;
+  useEffect(() => {
+    if (!shouldFetch || route === null) return;
     let current = true;
     const timer = setTimeout(() => {
-      const [routeStops, routeAvoid] = JSON.parse(route) as [RouteStop[], Avoid[]];
-      const [mode, date] = time.split('|');
-      estimateDuration(routeStops, routeAvoid, { mode: mode as Plan['mode'], date: new Date(Number(date)) }).then(
+      const { stops: routeStops, avoid: routeAvoid, plan: routePlan } = input.current;
+      if (!routeStops) return;
+      estimateDuration(routeStops, routeAvoid, routePlan).then(
         (estimate) => {
           cache.set(route, time, estimate);
           if (current) setLoaded((n) => n + 1);
@@ -51,12 +56,11 @@ export function useRouteDuration(stops: RouteStop[] | null, avoid: Avoid[], plan
       current = false;
       clearTimeout(timer);
     };
-  }, [route, time, cached, attempt, failed]);
+  }, [shouldFetch, route, time, attempt]);
 
-  if (route === null) return { status: 'idle' };
-  if (cached) return { status: 'ready', seconds: cached.seconds };
-  if (failed) {
-    return { status: 'failed', error: failed.error, retry: () => setAttempt((n) => n + 1) };
+  if (status.status === 'failed') {
+    return { status: 'failed', error: status.error, retry: () => setAttempt((n) => n + 1) };
   }
-  return { status: 'loading' };
+  if (status.status === 'ready') return { status: 'ready', seconds: status.seconds };
+  return { status: status.status };
 }

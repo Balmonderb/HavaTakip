@@ -6,7 +6,7 @@ import { findMapsUrl, parseDirectionsUrl, readSharedRoute } from '../src/lib/map
 import { visibleMarkers } from '../src/lib/markers.ts';
 import { putShared, takeShared } from '../src/lib/shared-inbox.ts';
 import { STRINGS } from '../src/lib/strings.ts';
-import { setAppleRouter } from '../src/lib/routing.ts';
+import { clearRouteCache, setAppleRouter } from '../src/lib/routing.ts';
 import { routeArrivingBy, type TripPoint } from '../src/lib/trip.ts';
 import { shareMessage } from '../src/lib/trip-text.ts';
 import { fetchWeather, severityOf, weatherAt, type Weather } from '../src/lib/weather.ts';
@@ -15,6 +15,7 @@ import { EMPTY_WIDGET, widgetTimeline } from '../src/lib/widget-data.ts';
 const realFetch = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = realFetch;
+  clearRouteCache();
 });
 
 const DIR =

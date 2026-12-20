@@ -1,7 +1,7 @@
 import { departureForArrival } from './departure.ts';
 import { buildTimeline, sampleTimeline, splitAroundSamples, type LatLon } from './geo.ts';
 import type { Place } from './places.ts';
-import { fetchRoute, type Avoid, type Route } from './routing.ts';
+import { fetchRouteCached, type Avoid, type Route, type RouteStop } from './routing.ts';
 import { fetchHourly, severityOf, weatherAt, type Hourly, type Severity, type Weather } from './weather.ts';
 
 /** Form ekranindan sonuc ekranina JSON olarak gecer. */
@@ -51,11 +51,11 @@ export const SUGGEST_WINDOW_MS = 3 * 3_600_000;
  * daha sorulur.
  */
 export async function routeArrivingBy(
-  stops: Parameters<typeof fetchRoute>[0],
+  stops: RouteStop[],
   arrival: number,
   avoid?: Avoid[],
   now = Date.now(),
-  fetch = fetchRoute
+  fetch = fetchRouteCached
 ) {
   let route = await fetch(stops, new Date(arrival), avoid);
   const firstGuess = arrival - route.duration * 1000;
@@ -69,7 +69,7 @@ export async function planTrip(request: TripRequest, now = Date.now()): Promise<
   const { route, departure, late } =
     arrival !== undefined
       ? await routeArrivingBy(stops, arrival, avoid, now)
-      : { route: await fetchRoute(stops, new Date(request.departure), avoid), departure: request.departure, late: false };
+      : { route: await fetchRouteCached(stops, new Date(request.departure), avoid), departure: request.departure, late: false };
   const timeline = buildTimeline(route.steps, route.duration);
   const samples = sampleTimeline(timeline).map((sample) => ({
     ...sample,

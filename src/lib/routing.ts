@@ -1,5 +1,6 @@
 import type { LatLon, RouteStep } from './geo.ts';
 import { request, UserError } from './http.ts';
+import { RouteCache } from './route-cache.ts';
 
 /** Haritalar'da secilen kacinma tercihleri. Google hepsini, Apple ucretli yol ve otoyolu
  * uygular; OSRM'in ucretsiz sunucusu `exclude` desteklemiyor. */
@@ -42,10 +43,10 @@ export function hasTrafficRouter(): boolean {
   return Boolean(GOOGLE_KEY) || appleRouter !== null;
 }
 
-/** Bu cihazdaki rota servisinin uygulayabildigi kacinma tercihleri. */
+/** Bu cihazdaki ilk rota servisinin uygulayabildigi kacinma tercihleri (Apple once gelir). */
 export function supportedAvoid(): Avoid[] {
-  if (GOOGLE_KEY) return ['tolls', 'highways', 'ferries'];
-  return appleRouter ? ['tolls', 'highways'] : [];
+  if (appleRouter) return ['tolls', 'highways'];
+  return GOOGLE_KEY ? ['tolls', 'highways', 'ferries'] : [];
 }
 const GOOGLE_FIELDS = [
   'routes.distanceMeters',
@@ -174,28 +175,54 @@ async function osrmRoute(stops: LatLon[]): Promise<Route> {
   };
 }
 
-/** Sirayla Google (anahtar varsa), Apple Haritalar (iPhone) ve OSRM denenir. */
+/**
+ * Sirayla Apple Haritalar (iPhone, ucretsiz), Google (anahtar varsa, ucretli) ve OSRM denenir.
+ * Apple once gelir ki iPhone'da ucretli Google istegi yalnizca Apple rota veremezse atilsin.
+ */
 export async function fetchRoute(
   stops: RouteStop[],
   departure: Date,
   avoid: Avoid[] = []
 ): Promise<Route> {
   let route: Route | undefined;
-  if (GOOGLE_KEY) {
+  if (appleRouter) {
+    try {
+      route = await appleRoute(appleRouter, stops, departure, avoid);
+    } catch (error) {
+      console.warn('Apple rotası alınamadı, Google deneniyor:', error);
+    }
+  }
+  if (!route && GOOGLE_KEY) {
     try {
       route = await googleRoute(stops, departure, avoid, GOOGLE_KEY);
     } catch (error) {
       console.warn('Google rotası alınamadı, OSRM deneniyor:', error);
     }
   }
-  if (!route && appleRouter) {
-    try {
-      route = await appleRoute(appleRouter, stops, departure, avoid);
-    } catch (error) {
-      console.warn('Apple rotası alınamadı, OSRM deneniyor:', error);
-    }
-  }
   route ??= await osrmRoute(stops);
   if (!(route.duration > 0)) throw new UserError('samePlace');
   return route;
+}
+
+/** Plan bolumu, oneri ve sonuc ekrani ayni rotayi ayni saat icin bir kez sorsun diye paylasilir. */
+const routeCache = new RouteCache<Route>(hasTrafficRouter);
+
+/** `fetchRoute` ile ayni, ama ayni rota ve saat icin onbellekteki sonucu dondurur. */
+export async function fetchRouteCached(
+  stops: RouteStop[],
+  departure: Date,
+  avoid: Avoid[] = []
+): Promise<Route> {
+  const key = JSON.stringify([stops, avoid]);
+  const time = String(departure.getTime());
+  const cached = routeCache.get(key, time);
+  if (cached) return cached;
+  const route = await fetchRoute(stops, departure, avoid);
+  routeCache.set(key, time, route);
+  return route;
+}
+
+/** Testler icin: paylasilan rota onbellegini bosaltir. */
+export function clearRouteCache() {
+  routeCache.clear();
 }
