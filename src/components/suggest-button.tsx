@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -10,7 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { planLimits } from '@/lib/departure';
 import { whenLabel } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
-import { suggestDeparture, type Suggestion } from '@/lib/suggest';
+import { suggestDeparture, suggestionExpired, type Suggestion } from '@/lib/suggest';
 import { planTrip, type TripRequest } from '@/lib/trip';
 import { summarize } from '@/lib/trip-text';
 import { FORECAST_DAYS } from '@/lib/weather';
@@ -20,6 +20,8 @@ type Result =
   | { kind: 'checking' }
   | { kind: 'none' }
   | { kind: 'found'; suggestion: Suggestion }
+  /** Uygula'ya basildiginda onerilen saat gecmisti; yeniden aranmasi istenir. */
+  | { kind: 'expired' }
   | { kind: 'error'; error: unknown };
 
 type Props = {
@@ -57,6 +59,17 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
     }
   }
 
+  function apply(suggestion: Suggestion) {
+    if (suggestionExpired(suggestion.departure, FORECAST_DAYS)) {
+      setResult({ kind: 'expired', for: key });
+      // Android'de kartin canli bolgesi okur; iOS'ta (VoiceOver) ayrica duyurulur.
+      if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t.planner.suggestExpired);
+      return;
+    }
+    onApply(suggestion.departure);
+    setResult(null);
+  }
+
   const bottom = insets.bottom + Spacing.three;
   return (
     <>
@@ -74,6 +87,7 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
               )}
               {shown.kind === 'needPlaces' && <ThemedText type="small">{t.planner.needPlaces}</ThemedText>}
               {shown.kind === 'none' && <ThemedText type="small">{t.planner.none}</ThemedText>}
+              {shown.kind === 'expired' && <ThemedText type="small">{t.planner.suggestExpired}</ThemedText>}
               {shown.kind === 'error' && (
                 <ThemedText type="small" themeColor="error">
                   {errorMessage(shown.error, t)}
@@ -97,14 +111,9 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
             </Pressable>
           </View>
           {shown.kind === 'found' && (
-            <Button
-              title={t.planner.apply}
-              onPress={() => {
-                onApply(shown.suggestion.departure);
-                setResult(null);
-              }}
-            />
+            <Button title={t.planner.apply} onPress={() => apply(shown.suggestion)} />
           )}
+          {shown.kind === 'expired' && <Button title={t.planner.checkAgain} onPress={check} />}
         </View>
       )}
 

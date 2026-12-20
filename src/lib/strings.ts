@@ -121,6 +121,8 @@ const tr = {
     checking: 'En iyi saat aranıyor…',
     none: 'Seçtiğiniz saat bu rota için zaten en iyi hava zamanı.',
     apply: 'Bu saati kullan',
+    suggestExpired: 'Önerilen saat geçti. Yeni bir öneri için tekrar bakın.',
+    checkAgain: 'Tekrar bak',
   },
   tutorial: {
     open: 'Nasıl kullanılır?',
@@ -284,6 +286,8 @@ const en: Strings = {
     checking: 'Looking for the best time…',
     none: 'Your chosen time already has the best weather for this route.',
     apply: 'Use this time',
+    suggestExpired: 'The suggested time has passed. Check again for a new suggestion.',
+    checkAgain: 'Check again',
   },
   tutorial: {
     open: 'How to use',

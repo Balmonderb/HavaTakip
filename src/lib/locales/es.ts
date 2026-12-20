@@ -105,6 +105,8 @@ const es: Strings = {
     checking: 'Buscando la mejor hora…',
     none: 'La hora elegida ya es la de mejor tiempo para esta ruta.',
     apply: 'Usar esta hora',
+    suggestExpired: 'La hora sugerida ya pasó. Vuelve a buscar para obtener otra sugerencia.',
+    checkAgain: 'Buscar de nuevo',
   },
   tutorial: {
     open: 'Cómo se usa',

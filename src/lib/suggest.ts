@@ -1,3 +1,4 @@
+import { planLimits } from './departure.ts';
 import { SUGGEST_WINDOW_MS, type Trip, type TripPoint } from './trip.ts';
 import { severityOf, weatherAt, type Severity } from './weather.ts';
 
@@ -47,4 +48,12 @@ export function suggestDeparture(trip: Trip, now = Date.now(), latest = Infinity
     (count(best.points, 'danger') === count(trip.points, 'danger') &&
       count(best.points, 'caution') < count(trip.points, 'caution'));
   return fewerProblems ? { departure: best.departure, points: best.points } : null;
+}
+
+/**
+ * Oneri bir sure acik kaldiysa kalkis saati plan bolumunun en erken saatinden once kalmis olabilir;
+ * o zaman uygulanmaz (plan onu sessizce baska bir saate alirdi), yeniden aranir.
+ */
+export function suggestionExpired(departure: Date, forecastDays: number, now = new Date()): boolean {
+  return departure < planLimits(forecastDays, now).min;
 }

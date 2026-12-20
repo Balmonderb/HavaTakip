@@ -104,6 +104,8 @@ const fr: Strings = {
     checking: 'Recherche de la meilleure heure…',
     none: 'L’heure choisie offre déjà la meilleure météo pour ce trajet.',
     apply: 'Utiliser cette heure',
+    suggestExpired: 'L’heure suggérée est passée. Relancez la recherche pour une nouvelle suggestion.',
+    checkAgain: 'Chercher à nouveau',
   },
   tutorial: {
     open: 'Mode d’emploi',

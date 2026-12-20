@@ -99,6 +99,8 @@ const zh: Strings = {
     checking: '正在查找最佳时间…',
     none: '你选择的时间已经是这条路线天气最好的时间。',
     apply: '使用这个时间',
+    suggestExpired: '建议的出发时间已过。请重新查找新的建议。',
+    checkAgain: '重新查找',
   },
   tutorial: {
     open: '使用说明',

@@ -256,7 +256,7 @@ export default function TripForm() {
         build={() => buildRequest()}
         formKey={formKey}
         onApply={(date) => {
-          // Oneri bir sure acik kaldiysa saati gecmis olabilir; `effectivePlan` onu en erken saate alir.
+          // Gecmis oneri buraya gelmez: SuggestButton uygulamadan once kontrol eder, yeniden aratir.
           setPlan({ mode: 'depart', date });
           setPlanOpen(true);
         }}

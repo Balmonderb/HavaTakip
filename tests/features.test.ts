@@ -21,7 +21,7 @@ import { cachedEstimate, durationStatus, estimateDuration, isPermanentRouteError
 import type { Route } from '../src/lib/routing.ts';
 import { addRecent, parseRecent, type RecentTrip } from '../src/lib/history.ts';
 import { isLanguage, LANGUAGES, STRINGS } from '../src/lib/strings.ts';
-import { suggestDeparture } from '../src/lib/suggest.ts';
+import { suggestDeparture, suggestionExpired } from '../src/lib/suggest.ts';
 import type { Trip } from '../src/lib/trip.ts';
 import type { Hourly } from '../src/lib/weather.ts';
 
@@ -130,6 +130,14 @@ test('daha iyi kalkis saati onerir, iyilesme yoksa onermez', () => {
   // Alt sinirdan (plan bolumunun en erken saati) once de onerilmez: 1,5 sa elenir, 2 sa sonrasi acik.
   const late = suggestDeparture(make(start + 2 * H), start + 1.5 * H + 1, start + 3 * H);
   assert.equal(late?.departure.getTime(), start + 2 * H);
+});
+
+test('oneri, saati plan bolumunun en erken saatinden once kaldiysa gecmis sayilir', () => {
+  const now = new Date(2026, 11, 18, 9, 7);
+  const { min } = planLimits(3, now);
+  assert.equal(suggestionExpired(min, 3, now), false);
+  assert.equal(suggestionExpired(new Date(min.getTime() - 1), 3, now), true);
+  assert.equal(suggestionExpired(new Date(min.getTime() + 30 * 60_000), 3, now), false);
 });
 
 test('yolculuk zamani: simdi, kalkis, varis', () => {
