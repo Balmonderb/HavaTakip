@@ -7,7 +7,8 @@ type Props = {
 };
 
 const SIZE = 20;
-const STROKE = 1.75;
+// Tam sayi: kenarliklar ve sap ayni cihaz piksellerine yuvarlanir.
+const STROKE = 2;
 
 /**
  * Ince cizgili mikrofon simgesi: kapsul, U seklinde ayak ve kisa sap. Yazi tipi ya da SVG paketi

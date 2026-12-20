@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { MicIcon } from '@/components/mic-icon';
 import { ThemedText } from '@/components/themed-text';
@@ -24,12 +24,14 @@ type Props = {
 type Results = { query: string; places: Place[]; error?: unknown };
 
 const DEBOUNCE_MS = 400;
+const webFocusRing = Platform.OS === 'web';
 const MIN_QUERY_LENGTH = 3;
 
 export function PlaceInput({ label, placeholder, value, onChange }: Props) {
   const theme = useTheme();
   const { language, t } = useLanguage();
   const [results, setResults] = useState<Results | null>(null);
+  const [focused, setFocused] = useState(false);
   const query = value.place ? '' : value.text.trim();
   const searching = query.length >= MIN_QUERY_LENGTH;
   // Taninan metin yazilmis gibi islenir: secili yer birakilir, arama ayni akistan calisir.
@@ -74,10 +76,15 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
             backgroundColor: theme.backgroundElement,
             borderColor: value.place ? theme.accent : theme.backgroundSelected,
           },
+          // Web'de odak halkasi ic kutu yerine cercevenin cevresinde; yerlesimi kaydirmaz ve
+          // secili yerin vurgulu kenarligindan ayri gorunur.
+          webFocusRing && focused && [styles.focusRing, { outlineColor: theme.accent }],
         ]}>
         <TextInput
           accessibilityLabel={label}
           autoCorrect={false}
+          onBlur={() => setFocused(false)}
+          onFocus={() => setFocused(true)}
           onChangeText={(text) => {
             // Yazmaya baslayinca dinleme kesilir; gec gelen bir sonuc yazilani ezmesin.
             voice.cancel();
@@ -87,7 +94,12 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
           placeholder={placeholder}
           placeholderTextColor={theme.textSecondary}
           selectTextOnFocus
-          style={[styles.input, !voice.available && styles.inputAlone, { color: theme.text }]}
+          style={[
+            styles.input,
+            !voice.available && styles.inputAlone,
+            webFocusRing && styles.noOutline,
+            { color: theme.text },
+          ]}
           value={value.text}
         />
         {voice.available && (
@@ -156,6 +168,8 @@ const styles = StyleSheet.create({
   // Yazi mikrofonun altina girmez: kutu kalan genisligi alir, sag bosluk dugmenin kendisidir.
   input: { flex: 1, minHeight: 46, paddingLeft: 12, fontSize: 16 },
   inputAlone: { paddingRight: 12 },
+  noOutline: { outlineWidth: 0 },
+  focusRing: { outlineStyle: 'solid', outlineWidth: 2, outlineOffset: 1 },
   // 44pt dokunma alani; simge 20pt.
   mic: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: 2 },
   micDisabled: { opacity: 0.4 },
