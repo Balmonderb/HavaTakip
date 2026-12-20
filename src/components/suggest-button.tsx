@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { FloatingButtonSize, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import { planLimits } from '@/lib/departure';
@@ -63,7 +63,7 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
       {shown && (
         <View
           accessibilityLiveRegion="polite"
-          style={[styles.card, { bottom: bottom + 64, backgroundColor: theme.background, borderColor: theme.accent }]}>
+          style={[styles.card, { bottom: bottom + FloatingButtonSize + Spacing.two, backgroundColor: theme.background, borderColor: theme.accent }]}>
           <View style={styles.cardRow}>
             <View style={styles.grow}>
               {shown.kind === 'checking' && (
@@ -140,12 +140,12 @@ const styles = StyleSheet.create({
     left: Spacing.three,
     // Sagdaki geri bildirim balonuna yer birakir.
     maxWidth: '70%',
-    height: 56,
+    height: FloatingButtonSize,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
     paddingHorizontal: Spacing.three,
-    borderRadius: 28,
+    borderRadius: FloatingButtonSize / 2,
     borderWidth: 1.5,
     ...shadow,
   },

@@ -9,7 +9,7 @@ import { PlaceInput, type PlaceField } from '@/components/place-input';
 import { SuggestButton } from '@/components/suggest-button';
 import { ThemedText } from '@/components/themed-text';
 import { TripPlanner } from '@/components/trip-planner';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { FloatingButtonSize, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useRecentTrips } from '@/hooks/use-recent-trips';
 import { useTheme } from '@/hooks/use-theme';
@@ -150,8 +150,11 @@ export default function TripForm() {
     <View style={styles.screen}>
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        // Alttaki balonlar son satirlari ortmesin.
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
+        // Alttaki balonlar son satirlari ortmesin: balonun alt boslugu + yuksekligi + ara bosluk.
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + Spacing.three + FloatingButtonSize + Spacing.four },
+        ]}
         keyboardShouldPersistTaps="handled">
         <PlaceInput
           label={t.form.origin}
