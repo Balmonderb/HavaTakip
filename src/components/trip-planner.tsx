@@ -3,6 +3,7 @@ import {
   AccessibilityInfo,
   ActivityIndicator,
   AppState,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -124,10 +125,17 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
     announce();
   }
 
-  /** Ekran okuyucuda saat ayarlanabilir bir oge: yukari / asagi kaydirma ceyrek saat kaydirir. */
+  /**
+   * Ekran okuyucuda saat ayarlanabilir bir oge: yukari / asagi kaydirma ceyrek saat kaydirir.
+   * VoiceOver kaydirmadan sonra yeni degeri (`accessibilityValue`) kendisi okur; ayrica duyurulursa
+   * saat iki kez okunur (iPhone'da denendi). TalkBack henuz denenmedi, Android'de duyuru kalir.
+   */
   function onTimeAction(event: AccessibilityActionEvent) {
-    if (event.nativeEvent.actionName === 'increment') accessibleStep(1);
-    if (event.nativeEvent.actionName === 'decrement') accessibleStep(-1);
+    const { actionName } = event.nativeEvent;
+    const steps = actionName === 'increment' ? 1 : actionName === 'decrement' ? -1 : 0;
+    if (steps === 0) return;
+    if (Platform.OS === 'ios') step(steps);
+    else accessibleStep(steps);
   }
 
   return (
