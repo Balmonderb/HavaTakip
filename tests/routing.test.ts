@@ -125,3 +125,33 @@ test('paylasilan rota onbellegi ayni rota ve saati bir kez sorar', async (t) => 
   assert.equal(fetch.mock.callCount(), 3);
   clearRouteCache();
 });
+
+test('ayni rota ve saat icin suren istege katilinir, hata saklanmaz', async (t) => {
+  clearRouteCache();
+  t.mock.method(console, 'warn', () => {});
+  let fail = true;
+  const fetch = t.mock.method(globalThis, 'fetch', async (url: string) => {
+    // Bekleyen istek: ikinci cagri bu bitmeden gelir.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    if (fail) throw new Error('network');
+    return url.includes('googleapis')
+      ? Response.json({ routes: [{ distanceMeters: 1, duration: '60s', legs: [{ steps: [] }] }] })
+      : new Response('', { status: 500 });
+  });
+  const departure = new Date(Date.now() + 3_600_000);
+
+  // Hata: iki cagri da ayni (tek) istegi bekler ve ayni hatayi alir; Google + OSRM = 2 fetch.
+  const failed = await Promise.allSettled([fetchRouteCached(STOPS, departure), fetchRouteCached(STOPS, departure)]);
+  assert.deepEqual(failed.map((result) => result.status), ['rejected', 'rejected']);
+  assert.equal(fetch.mock.callCount(), 2);
+
+  // Hata saklanmadi: sonraki cagri yeniden sorar; esit anda gelen iki cagri tek istek atar.
+  fail = false;
+  const [a, b] = await Promise.all([fetchRouteCached(STOPS, departure), fetchRouteCached(STOPS, departure, [])]);
+  assert.equal(a, b);
+  assert.equal(fetch.mock.callCount(), 3);
+  // Bitti ve onbellege yazildi.
+  assert.equal(await fetchRouteCached(STOPS, departure), a);
+  assert.equal(fetch.mock.callCount(), 3);
+  clearRouteCache();
+});

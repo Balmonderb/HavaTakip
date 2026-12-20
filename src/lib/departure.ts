@@ -1,14 +1,21 @@
 /** Secilen zaman kalkis mi, yoksa en gec varis mi. */
 export type Timing = 'depart' | 'arrive';
 
+const MINUTE = 60_000;
+
 /** Formdaki yolculuk zamani: hemen, belirli bir kalkis ya da en gec varis. */
 export type TripTime = { timing: 'now' } | { timing: Timing; date: Date };
 
-/** Istege donusturur; secilen zaman bu arada gecmisse kalkis simdi olur, varis oldugu gibi kalir. */
+/**
+ * Istege donusturur; secilen zaman bu arada gecmisse kalkis simdi olur, varis oldugu gibi kalir.
+ * "Simdi" dakikaya asagi yuvarlanir: ayni dakikadaki istekler ayni rota onbellek anahtarini
+ * kullanir (oneri ve "Hemen yola cik" rotayi bir kez sorar, ayni sureyi gosterir).
+ */
 export function tripTimeRequest(time: TripTime, now = new Date()): { departure: number; arrival?: number } {
-  if (time.timing === 'now') return { departure: now.getTime() };
+  const minute = Math.floor(now.getTime() / MINUTE) * MINUTE;
+  if (time.timing === 'now') return { departure: minute };
   if (time.timing === 'arrive') return { departure: time.date.getTime(), arrival: time.date.getTime() };
-  return { departure: Math.max(time.date.getTime(), now.getTime()) };
+  return { departure: Math.max(time.date.getTime(), minute) };
 }
 
 /** Saat secicinin acilistaki degeri: bir sonraki ceyrek saat. */
@@ -23,7 +30,6 @@ export type Plan = { mode: Timing; date: Date };
 /** − / + dugmelerinin adimi (dakika). */
 export const STEP_MINUTES = 15;
 
-const MINUTE = 60_000;
 
 /**
  * Varmak istenen saate gore cikis: varis - rota suresi, dakikaya asagi yuvarlanir ki gosterilen

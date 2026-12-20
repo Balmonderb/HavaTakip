@@ -137,6 +137,13 @@ test('yolculuk zamani: simdi, kalkis, varis', () => {
   assert.deepEqual(nextQuarter(now), new Date(2026, 11, 15, 20, 0));
   assert.deepEqual(nextQuarter(new Date(2026, 11, 15, 19, 44, 30)), new Date(2026, 11, 15, 20, 0));
   assert.deepEqual(tripTimeRequest({ timing: 'now' }, now), { departure: now.getTime() });
+  // "Simdi" dakikaya asagi yuvarlanir: ayni dakikadaki istekler ayni onbellek anahtarini kullanir.
+  assert.deepEqual(tripTimeRequest({ timing: 'now' }, new Date(2026, 11, 15, 19, 52, 41, 500)), {
+    departure: now.getTime(),
+  });
+  assert.deepEqual(tripTimeRequest({ timing: 'depart', date: new Date(2026, 11, 15, 19, 0) }, new Date(2026, 11, 15, 19, 52, 59)), {
+    departure: now.getTime(),
+  });
   const later = new Date(2026, 11, 16, 8, 0);
   assert.deepEqual(tripTimeRequest({ timing: 'depart', date: later }, now), { departure: later.getTime() });
   // Secici acik kalirken saat gectiyse kalkis simdi olur.

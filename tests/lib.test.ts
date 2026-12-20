@@ -7,7 +7,8 @@ import { visibleMarkers } from '../src/lib/markers.ts';
 import { putShared, takeShared } from '../src/lib/shared-inbox.ts';
 import { STRINGS } from '../src/lib/strings.ts';
 import { clearRouteCache, setAppleRouter } from '../src/lib/routing.ts';
-import { routeArrivingBy, type TripPoint } from '../src/lib/trip.ts';
+import { estimateDuration } from '../src/lib/route-estimate.ts';
+import { planTrip, routeArrivingBy, type TripPoint } from '../src/lib/trip.ts';
 import { shareMessage } from '../src/lib/trip-text.ts';
 import { fetchWeather, severityOf, weatherAt, type Weather } from '../src/lib/weather.ts';
 import { EMPTY_WIDGET, widgetTimeline } from '../src/lib/widget-data.ts';
@@ -234,6 +235,38 @@ test('varisa gore kalkis: sure cikarilir, trafikli serviste kalkis saatiyle yeni
     const tooLate = await routeArrivingBy(stops, new Date(2026, 11, 15, 10, 0).getTime(), [], now);
     assert.equal(tooLate.departure, now);
     assert.equal(tooLate.late, true);
+  } finally {
+    setAppleRouter(null);
+  }
+});
+
+test('plan bolumu ve sonuc ayni anda sorarsa rota bir kez istenir (varista iki kez)', async () => {
+  const origin = { name: 'A', latitude: 0, longitude: 0 };
+  const destination = { name: 'B', latitude: 1, longitude: 1 };
+  // Tahmin araligi disinda: hava durumu istegi atilmaz, yalnizca rota sayilir.
+  const at = new Date(Date.now() + 30 * 86_400_000);
+  at.setSeconds(0, 0);
+  let asked = 0;
+  setAppleRouter({
+    route: async () => {
+      asked++;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return { distance: 1000, duration: 3600, steps: [{ points: [[0, 0], [1, 1]], distance: 1000, duration: 3600 }] };
+    },
+  });
+  try {
+    const request = { origin, destination, via: [], departure: at.getTime() };
+    const stops = [origin, destination];
+    await Promise.all([estimateDuration(stops, [], { mode: 'depart', date: at }), planTrip(request)]);
+    assert.equal(asked, 1);
+
+    clearRouteCache();
+    asked = 0;
+    await Promise.all([
+      estimateDuration(stops, [], { mode: 'arrive', date: at }),
+      planTrip({ ...request, arrival: at.getTime() }),
+    ]);
+    assert.equal(asked, 2);
   } finally {
     setAppleRouter(null);
   }

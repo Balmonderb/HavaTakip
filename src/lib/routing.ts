@@ -207,22 +207,37 @@ export async function fetchRoute(
 /** Plan bolumu, oneri ve sonuc ekrani ayni rotayi ayni saat icin bir kez sorsun diye paylasilir. */
 const routeCache = new RouteCache<Route>(hasTrafficRouter);
 
-/** `fetchRoute` ile ayni, ama ayni rota ve saat icin onbellekteki sonucu dondurur. */
-export async function fetchRouteCached(
-  stops: RouteStop[],
-  departure: Date,
-  avoid: Avoid[] = []
-): Promise<Route> {
+/** Suren istekler (`rota|saat`): ayni istek bitmeden yeniden sorulursa ayni cevap beklenir. */
+const pending = new Map<string, Promise<Route>>();
+
+/**
+ * `fetchRoute` ile ayni, ama ayni rota ve saat icin onbellekteki sonucu dondurur. Ayni istek hala
+ * suruyorsa yenisi atilmaz, ona katilinir. Istek bitince (basari ya da hata) bekleyenlerden
+ * silinir; hatalar saklanmaz, sonraki cagri yeniden sorar.
+ */
+export function fetchRouteCached(stops: RouteStop[], departure: Date, avoid: Avoid[] = []): Promise<Route> {
   const key = JSON.stringify([stops, avoid]);
   const time = String(departure.getTime());
   const cached = routeCache.get(key, time);
-  if (cached) return cached;
-  const route = await fetchRoute(stops, departure, avoid);
-  routeCache.set(key, time, route);
-  return route;
+  if (cached) return Promise.resolve(cached);
+  const id = `${key}|${time}`;
+  const inFlight = pending.get(id);
+  if (inFlight) return inFlight;
+  const request = fetchRoute(stops, departure, avoid)
+    .then((route) => {
+      // Bu arada onbellek bosaltildiysa (clearRouteCache) eski sonuc yazilmaz.
+      if (pending.get(id) === request) routeCache.set(key, time, route);
+      return route;
+    })
+    .finally(() => {
+      if (pending.get(id) === request) pending.delete(id);
+    });
+  pending.set(id, request);
+  return request;
 }
 
-/** Testler icin: paylasilan rota onbellegini bosaltir. */
+/** Testler icin: paylasilan rota onbellegini ve suren istekleri bosaltir. */
 export function clearRouteCache() {
   routeCache.clear();
+  pending.clear();
 }
