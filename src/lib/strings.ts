@@ -1,25 +1,18 @@
-import ar from './locales/ar.ts';
-import es from './locales/es.ts';
-import fr from './locales/fr.ts';
-import hi from './locales/hi.ts';
-import zh from './locales/zh.ts';
-
-/** Secilebilen diller; listedeki sira menudeki siradir. Adlar kendi dillerinde yazilir, bayrak
- * dilin en bilinen ulkesini gosterir. */
+/** Secilebilen diller; listedeki sira ustteki EN | TR dugmesindeki siradir. Adlar kendi dillerinde
+ * yazilir ve ekran okuyucuya okunur. */
 export const LANGUAGES = [
-  { code: 'tr', flag: '🇹🇷', name: 'Türkçe' },
-  { code: 'en', flag: '🇬🇧', name: 'English' },
-  { code: 'es', flag: '🇪🇸', name: 'Español' },
-  { code: 'fr', flag: '🇫🇷', name: 'Français' },
-  { code: 'ar', flag: '🇸🇦', name: 'العربية' },
-  { code: 'hi', flag: '🇮🇳', name: 'हिन्दी' },
-  { code: 'zh', flag: '🇨🇳', name: '中文' },
+  { code: 'en', name: 'English' },
+  { code: 'tr', name: 'Türkçe' },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]['code'];
 
 export const isLanguage = (value: unknown): value is Language =>
   LANGUAGES.some((language) => language.code === value);
+
+/** Verilen kodlardan ilk desteklenen dil; hicbiri yoksa Ingilizce. Telefonun dil sirasi ya da eski
+ * bir surumden kalan kayitli tercih (ör. 'fr') desteklenmeyen bir dil icerse de guvenle dusulur. */
+export const pickLanguage = (codes: readonly unknown[]): Language => codes.find(isLanguage) ?? 'en';
 
 const tr = {
   locale: {
@@ -344,4 +337,4 @@ const en: Strings = {
   },
 };
 
-export const STRINGS: Record<Language, Strings> = { tr, en, es, fr, ar, hi, zh };
+export const STRINGS: Record<Language, Strings> = { tr, en };

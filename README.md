@@ -84,12 +84,10 @@ Android development build'de harita için `GOOGLE_MAPS_ANDROID_API_KEY` gerekir.
 
 ## Dil
 
-Türkçe, İngilizce, İspanyolca, Fransızca, Arapça, Hintçe ve Çince. İlk açılışta telefonun dil
-sırasındaki ilk desteklenen dil, hiçbiri yoksa İngilizce kullanılır. Üstteki dil düğmesinden
-(**TR ▾**) değişir ve seçim hatırlanır. Metinler `src/lib/strings.ts` (Türkçe, İngilizce) ve
-`src/lib/locales/` altındadır; yeni bir metin eklenince her dil dosyasına da eklenmelidir
-(TypeScript eksik olanı gösterir). Arapça metinler sağdan sola yazılır ama ekran düzeni henüz
-aynalanmıyor.
+İngilizce ve Türkçe. İlk açılışta telefonun dil sırasındaki ilk desteklenen dil, hiçbiri yoksa
+İngilizce kullanılır. Üstteki **EN | TR** anahtarından değişir ve seçim hatırlanır; eski bir
+sürümden kalan desteklenmeyen bir dil tercihi yok sayılır. Metinler `src/lib/strings.ts`
+altındadır; yeni bir metin eklenince iki dile de eklenmelidir (TypeScript eksik olanı gösterir).
 
 ## Son aramalar
 

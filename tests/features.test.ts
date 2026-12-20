@@ -5,7 +5,7 @@ import { nextQuarter, tripTimeRequest } from '../src/lib/departure.ts';
 import { parseFeedbackForm, sendFeedback } from '../src/lib/feedback.ts';
 import { formatDay } from '../src/lib/format.ts';
 import { addRecent, parseRecent, type RecentTrip } from '../src/lib/history.ts';
-import { LANGUAGES, STRINGS } from '../src/lib/strings.ts';
+import { isLanguage, LANGUAGES, pickLanguage, STRINGS } from '../src/lib/strings.ts';
 import { suggestDeparture } from '../src/lib/suggest.ts';
 import type { Trip } from '../src/lib/trip.ts';
 import type { Hourly } from '../src/lib/weather.ts';
@@ -54,19 +54,19 @@ test('geri bildirim formu onceden doldurulmus linkten cozulur ve arka planda gon
 });
 
 test('tum diller tam ve kendi tarih bicimini kullanir', () => {
-  assert.equal(LANGUAGES.length, 7);
+  assert.deepEqual(LANGUAGES.map((l) => l.code), ['en', 'tr']);
   const monday = new Date(2026, 11, 14, 9, 0);
   for (const { code } of LANGUAGES) {
     const t = STRINGS[code];
     assert.equal(typeof t.result.suggest('09:00'), 'string', code);
     assert.ok(t.result.suggest('09:00').includes('09:00'), code);
-    // Arapcada 2 tek kelimeyle (ikil) yazilir, rakam gecmeyebilir.
     assert.ok(t.form.recentVia(5).length > 0, code);
     assert.ok(formatDay(monday, t).includes('14'), code);
     assert.equal(t.locale.days.length, 7, code);
     assert.equal(t.locale.months.length, 12, code);
   }
-  assert.equal(formatDay(monday, STRINGS.zh), '12月14日 周一');
+  assert.equal(formatDay(monday, STRINGS.tr), 'Pzt 14 Ara');
+  assert.deepEqual(Object.keys(STRINGS).sort(), ['en', 'tr']);
 });
 
 test('daha iyi kalkis saati onerir, iyilesme yoksa onermez', () => {
@@ -126,8 +126,17 @@ test('yolculuk zamani: simdi, kalkis, varis', () => {
   });
 });
 
-test('dil listesinde her dilin bayragi var', () => {
-  for (const { code, flag } of LANGUAGES) assert.match(flag, /^\p{Regional_Indicator}{2}$/u, code);
+test('yalnizca EN ve TR desteklenir, digerleri guvenle Ingilizceye duser', () => {
+  assert.ok(isLanguage('en'));
+  assert.ok(isLanguage('tr'));
+  // Eski surumlerden kayitli kalmis olabilecek diller artik gecersiz.
+  for (const old of ['es', 'fr', 'ar', 'hi', 'zh', 'EN', '', null, undefined, 42]) {
+    assert.equal(isLanguage(old), false, String(old));
+  }
+  assert.equal(pickLanguage(['de', 'tr', 'en']), 'tr');
+  assert.equal(pickLanguage(['fr', null, 'en']), 'en');
+  assert.equal(pickLanguage(['zh', 'ar']), 'en');
+  assert.equal(pickLanguage([]), 'en');
 });
 
 test('rehber: her dilde ayni adimlar, bos metin yok', () => {

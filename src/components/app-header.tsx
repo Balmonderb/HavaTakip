@@ -1,6 +1,5 @@
 import { usePathname, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -18,7 +17,6 @@ export function AppHeader() {
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { language, setLanguage, t, ready } = useLanguage();
-  const [menuOpen, setMenuOpen] = useState(false);
   const tutorial = useTutorial(ready);
 
   return (
@@ -61,53 +59,34 @@ export function AppHeader() {
         ]}>
         <ThemedText type="smallBold">?</ThemedText>
       </Pressable>
-      <Pressable
+      {/* Iki dil var: acilir liste yerine EN | TR anahtari; secili olan vurgulanir. */}
+      <View
         accessibilityLabel={t.switchLanguage}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: menuOpen }}
-        onPress={() => setMenuOpen(true)}
-        style={({ pressed }) => [
-          styles.languageButton,
-          { backgroundColor: theme.backgroundElement },
-          pressed && { opacity: 0.7 },
-        ]}>
-        <ThemedText>{LANGUAGES.find((item) => item.code === language)?.flag}</ThemedText>
-        <ThemedText type="smallBold">{language.toUpperCase()}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          ▾
-        </ThemedText>
-      </Pressable>
-
-      <Modal transparent visible={menuOpen} animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-        {/* Menunun disina dokununca kapanir. */}
-        <Pressable accessibilityLabel={t.feedback.close} style={styles.backdrop} onPress={() => setMenuOpen(false)}>
-          <View
-            accessibilityRole="menu"
-            style={[
-              styles.menu,
-              { top: insets.top + 52, backgroundColor: theme.background, borderColor: theme.backgroundSelected },
-            ]}>
-            {LANGUAGES.map(({ code, flag, name }) => (
-              <Pressable
-                key={code}
-                accessibilityRole="menuitem"
-                accessibilityState={{ selected: code === language }}
-                onPress={() => {
-                  setLanguage(code);
-                  setMenuOpen(false);
-                }}
-                style={({ pressed }) => [
-                  styles.menuItem,
-                  (pressed || code === language) && { backgroundColor: theme.backgroundSelected },
-                ]}>
-                <ThemedText style={styles.flag}>{flag}</ThemedText>
-                <ThemedText style={styles.menuName}>{name}</ThemedText>
-                {code === language && <ThemedText themeColor="accent">✓</ThemedText>}
-              </Pressable>
-            ))}
-          </View>
-        </Pressable>
-      </Modal>
+        accessibilityRole="radiogroup"
+        style={[styles.languageToggle, { backgroundColor: theme.backgroundElement }]}>
+        {LANGUAGES.map(({ code, name }) => {
+          const selected = code === language;
+          return (
+            <Pressable
+              key={code}
+              accessibilityLabel={name}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: selected }}
+              onPress={() => {
+                if (!selected) setLanguage(code);
+              }}
+              style={({ pressed }) => [
+                styles.languageOption,
+                selected && { backgroundColor: theme.accent },
+                pressed && !selected && { opacity: 0.7 },
+              ]}>
+              <ThemedText type="smallBold" style={selected && { color: theme.background }}>
+                {code.toUpperCase()}
+              </ThemedText>
+            </Pressable>
+          );
+        })}
+      </View>
       <Tutorial visible={tutorial.open} onClose={tutorial.close} />
     </View>
   );
@@ -126,29 +105,7 @@ const styles = StyleSheet.create({
   logo: { width: 36, height: 36, marginVertical: Spacing.two },
   name: { flex: 1, fontSize: 20, fontWeight: 700 },
   helpButton: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  languageButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 36,
-    paddingHorizontal: 12,
-    borderRadius: 18,
-  },
-  backdrop: { flex: 1 },
-  menu: {
-    position: 'absolute',
-    right: Spacing.three,
-    minWidth: 180,
-    borderRadius: 12,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingVertical: Spacing.one,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
-  },
-  menuItem: { flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingHorizontal: Spacing.three },
-  flag: { fontSize: 22, lineHeight: 28, marginRight: 12 },
-  menuName: { flex: 1 },
+  languageToggle: { flexDirection: 'row', borderRadius: 22 },
+  // 44pt dokunma alani (iOS/Android erisilebilirlik onerisi).
+  languageOption: { minWidth: 48, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });
