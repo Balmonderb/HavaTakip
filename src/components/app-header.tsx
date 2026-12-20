@@ -1,5 +1,5 @@
 import { usePathname, useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -10,6 +10,9 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTutorial } from '@/hooks/use-tutorial';
 import { LANGUAGES } from '@/lib/strings';
 
+/** Bu genisligin (dp) altinda baslik sikistirilir; 320dp'de geri tusuyla birlikte de sigar. */
+const COMPACT_WIDTH = 380;
+
 /** Tum ekranlarin ustunde sabit duran logo, geri tusu ve dil secimi. */
 export function AppHeader() {
   const theme = useTheme();
@@ -18,11 +21,13 @@ export function AppHeader() {
   const insets = useSafeAreaInsets();
   const { language, setLanguage, t, ready } = useLanguage();
   const tutorial = useTutorial(ready);
+  const compact = useWindowDimensions().width < COMPACT_WIDTH;
 
   return (
     <View
       style={[
         styles.header,
+        compact && styles.headerCompact,
         {
           paddingTop: insets.top,
           backgroundColor: theme.background,
@@ -43,9 +48,15 @@ export function AppHeader() {
       <Image
         accessibilityIgnoresInvertColors
         source={require('@/assets/images/logo.png')}
-        style={styles.logo}
+        style={[styles.logo, compact && styles.logoCompact]}
       />
-      <ThemedText accessibilityRole="header" style={styles.name}>
+      {/* Ad hic iki satira bolunmez: sigmazsa biraz kuculur (iOS/Android), web'de ... ile kesilir. */}
+      <ThemedText
+        accessibilityRole="header"
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        numberOfLines={1}
+        style={styles.name}>
         HavaTakip
       </ThemedText>
       <Pressable
@@ -77,6 +88,7 @@ export function AppHeader() {
               }}
               style={({ pressed }) => [
                 styles.languageOption,
+                compact && styles.languageOptionCompact,
                 selected && { backgroundColor: theme.accent },
                 pressed && !selected && { opacity: 0.7 },
               ]}>
@@ -100,12 +112,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
+  headerCompact: { gap: 6 },
   back: { width: 44, height: 52, marginLeft: -Spacing.three, alignItems: 'center', justifyContent: 'center' },
   backIcon: { fontSize: 38, lineHeight: 42 },
   logo: { width: 36, height: 36, marginVertical: Spacing.two },
+  // Kenar boslugu buyur, baslik yuksekligi (52) degismez.
+  logoCompact: { width: 28, height: 28, marginVertical: 12 },
   name: { flex: 1, fontSize: 20, fontWeight: 700 },
   helpButton: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   languageToggle: { flexDirection: 'row', borderRadius: 22 },
   // 44pt dokunma alani (iOS/Android erisilebilirlik onerisi).
   languageOption: { minWidth: 48, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  languageOptionCompact: { minWidth: 44 },
 });
