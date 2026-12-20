@@ -193,7 +193,7 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
           accessible
           accessibilityRole="adjustable"
           accessibilityLabel={plan.mode === 'depart' ? t.planner.departMode : t.planner.arriveMode}
-          accessibilityValue={{ text: timeLabel }}
+          accessibilityValue={{ text: announcement }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={onTimeAction}
           style={styles.time}>
@@ -335,17 +335,20 @@ function StepButton(props: {
 }) {
   const theme = useTheme();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Basili tutma gercekten basladi mi: kisa dokunmanin birakilmasi basili tutmayi bitirmez.
+  const held = useRef(false);
   const latest = useRef(props);
   useEffect(() => {
     latest.current = props;
   });
 
   const stop = () => {
-    if (timer.current) {
-      clearTimeout(timer.current);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (held.current) {
+      held.current = false;
       latest.current.onHoldChange(false);
     }
-    timer.current = null;
   };
   useEffect(() => stop, []);
 
@@ -358,6 +361,7 @@ function StepButton(props: {
       timer.current = setTimeout(repeat, HOLD_REPEAT_MS);
     };
     timer.current = setTimeout(() => {
+      held.current = true;
       latest.current.onHoldChange(true);
       repeat();
     }, HOLD_DELAY_MS);
