@@ -65,6 +65,12 @@ feribot kullanma" tercihleri bulunur; yol HavaTakip'te yeniden hesaplanır:
 - **Android, Expo Go ve web (OSRM):** duraklardan geçilir ama aradaki yol farklı olabilir. OSRM'in
   ücretsiz sunucusu kaçınma tercihlerini desteklemez.
 
+Sıra her zaman Apple → Google → OSRM'dir; bunun iki yan etkisi var. iPhone'da Google anahtarı
+da varsa, gerçekten yol olmayan bir rotada (ör. denizle ayrılmış iki nokta) hata saklanmadığı
+için kullanıcı plan bölümünde her yeni çeyrek saate geçtiğinde bir Apple, bir ücretli Google ve
+bir OSRM isteği atılır. Linkten gelen "feribot kullanma" tercihi Apple'da uygulanamaz ve düşer;
+arayüz bunu zaten gösterir. Android ve web etkilenmez: anahtar varsa Google, yoksa OSRM kullanılır.
+
 Haritalar'da seçilen alternatif yol linkte geçiş noktası olarak yer almıyorsa yine farklı bir
 yol çıkabilir; aynı yolu istiyorsanız yolu sürükleyerek bir geçiş noktası ekleyin.
 
