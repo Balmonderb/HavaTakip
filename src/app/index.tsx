@@ -195,6 +195,8 @@ export default function TripForm() {
         <Button large title={t.planner.leaveNow} onPress={() => submit({ timing: 'now' })} />
         <Pressable
           accessibilityRole="button"
+          // Sondaki › yalnizca gorsel; ekran okuyucu onu okumasin.
+          accessibilityLabel={(planOpen ? t.planner.closePlan : t.planner.planLater).replace(/\s*›$/, '')}
           accessibilityState={{ expanded: planOpen }}
           onPress={togglePlan}
           style={({ pressed }) => [styles.planLink, pressed && { opacity: 0.6 }]}>
@@ -253,7 +255,9 @@ export default function TripForm() {
         build={() => buildRequest()}
         formKey={formKey}
         onApply={(date) => {
-          setPlan({ mode: 'depart', date });
+          // Oneri bir sure acik kaldiysa saati gecmis olabilir; plan bolumunun en erken saatine alinir.
+          const earliest = nextQuarter();
+          setPlan({ mode: 'depart', date: date < earliest ? earliest : date });
           setPlanOpen(true);
         }}
       />

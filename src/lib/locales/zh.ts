@@ -99,6 +99,7 @@ const zh: Strings = {
     durationLoading: '正在计算车程…',
     durationNeedsPlaces: '选择出发地和目的地即可查看车程。',
     durationFailed: '无法获取车程，但仍可查看规划。',
+    limitNote: (when: string) => `最晚可选：${when}。天气预报到此为止。`,
     suggestOpen: '查找天气最好的出发时间',
     needPlaces: '请先选择起点和终点。',
     checking: '正在查找最佳时间…',

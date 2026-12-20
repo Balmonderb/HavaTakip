@@ -14,7 +14,7 @@ import {
 import { parseFeedbackForm, sendFeedback } from '../src/lib/feedback.ts';
 import { formatDay, whenLabel } from '../src/lib/format.ts';
 import { UserError } from '../src/lib/http.ts';
-import { EstimateCache, estimateDuration, isPermanentRouteError } from '../src/lib/route-estimate.ts';
+import { EstimateCache, estimateDuration, FALLBACK_TTL_MS, isPermanentRouteError } from '../src/lib/route-estimate.ts';
 import type { Route } from '../src/lib/routing.ts';
 import { addRecent, parseRecent, type RecentTrip } from '../src/lib/history.ts';
 import { LANGUAGES, STRINGS } from '../src/lib/strings.ts';
@@ -120,9 +120,13 @@ test('daha iyi kalkis saati onerir, iyilesme yoksa onermez', () => {
   allGood.points = allGood.points.map((p) => ({ ...p, severity: 'good' }));
   assert.equal(suggestDeparture(allGood, start - H), null);
   assert.equal(suggestDeparture({ ...make(start + 2 * H), forecast: undefined }), null);
-  // Ust sinirdan sonraki saat onerilmez: en iyi saat 1,5 sa sonra, sinir 1 sa sonra.
+  // Ust sinirdan sonraki saat onerilmez: en iyi saat 1,5 sa sonra, sinir 1 sa sonra. Sinir icinde
+  // 0,5 sa sonra cikan ikinci noktada yagmuru kacirir (1 sa ile esit, secilene daha yakin).
   const bounded = suggestDeparture(make(start + 2 * H), start - H, start + H);
-  assert.ok(!bounded || bounded.departure.getTime() <= start + H);
+  assert.equal(bounded?.departure.getTime(), start + 0.5 * H);
+  // Alt sinirdan (plan bolumunun en erken saati) once de onerilmez: 1,5 sa elenir, 2 sa sonrasi acik.
+  const late = suggestDeparture(make(start + 2 * H), start + 1.5 * H + 1, start + 3 * H);
+  assert.equal(late?.departure.getTime(), start + 2 * H);
 });
 
 test('yolculuk zamani: simdi, kalkis, varis', () => {
@@ -254,6 +258,11 @@ test('whenLabel gun hesabini dayIndex ile yapar', () => {
   const now = new Date(2026, 11, 18, 23, 50);
   assert.equal(whenLabel(new Date(2026, 11, 18, 23, 55), t, now), `${t.form.today} 23:55`);
   assert.equal(whenLabel(new Date(2026, 11, 19, 0, 5), t, now), `${t.form.tomorrow} 00:05`);
+  // 2+ gun sonrasi gun adiyla yazilir.
+  const later = new Date(2026, 11, 20, 0, 5);
+  assert.equal(whenLabel(later, t, now), `${formatDay(later, t)} 00:05`);
+  const far = new Date(2026, 11, 30, 14, 15);
+  assert.equal(whenLabel(far, t, now), `${formatDay(far, t)} 14:15`);
 });
 
 const route = (duration: number, source: Route['source']): Route => ({ steps: [], distance: 1, duration, source });
@@ -290,7 +299,24 @@ test('plan bolumundeki sure secilen saatteki trafikle sorulur', async () => {
   assert.deepEqual(asked, [now]);
 });
 
-test('sure onbellegi: OSRM saatten bagimsiz, trafikli servis saate gore; hata saklanmaz', () => {
+test('sure onbellegi: trafikli servis varken OSRM yedegi saate bagli ve kisa sureli', () => {
+  let clock = 1_000_000;
+  const cache = new EstimateCache(() => true, () => clock);
+  // Google hata verip OSRM'e dusuldu: yalnizca o saat icin tutulur.
+  cache.set('A', 'depart|1', { seconds: 100, source: 'osrm' });
+  assert.deepEqual(cache.get('A', 'depart|1'), { seconds: 100, source: 'osrm' });
+  assert.equal(cache.get('A', 'depart|2'), undefined);
+  assert.equal(cache.get('A', 'arrive|1'), undefined);
+  // Suresi dolunca yeniden sorulur.
+  clock += FALLBACK_TTL_MS;
+  assert.equal(cache.get('A', 'depart|1'), undefined);
+  // Trafikli sonuc suresiz tutulur.
+  cache.set('A', 'depart|1', { seconds: 150, source: 'google' });
+  clock += 10 * FALLBACK_TTL_MS;
+  assert.deepEqual(cache.get('A', 'depart|1'), { seconds: 150, source: 'google' });
+});
+
+test('sure onbellegi: yalnizca OSRM varken saatten bagimsiz, trafikli servis saate gore; hata saklanmaz', () => {
   const cache = new EstimateCache();
   cache.set('A', 'depart|1', { seconds: 100, source: 'osrm' });
   assert.deepEqual(cache.get('A', 'arrive|999'), { seconds: 100, source: 'osrm' });

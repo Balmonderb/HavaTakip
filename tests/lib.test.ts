@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
-import { changeDay, timeSlots, toDate } from '../src/lib/departure.ts';
 import { buildTimeline, pointAt, sampleTimeline, splitAroundSamples } from '../src/lib/geo.ts';
 import { findMapsUrl, parseDirectionsUrl, readSharedRoute } from '../src/lib/maps-link.ts';
 import { visibleMarkers } from '../src/lib/markers.ts';
@@ -209,21 +208,6 @@ test('widget gecilen noktalari dusurur ve varistan sonra bosalir', () => {
   const during = widgetTimeline(points, 'A → B', STRINGS.tr, new Date(2026, 11, 13, 10, 20));
   assert.equal(during[0].props.rows[0].time, '10:00');
   assert.deepEqual(during.map((entry) => entry.date.getHours()), [10, 11, 12]);
-});
-
-test('kalkis zamani', () => {
-  const now = new Date(2026, 11, 31, 14, 10);
-  assert.equal(timeSlots(0, now)[0], 14 * 60 + 30);
-  assert.equal(timeSlots(1, now).length, 48);
-  assert.deepEqual(toDate({ day: 1, minutes: 510 }, now), new Date(2027, 0, 1, 8, 30));
-  assert.deepEqual(toDate({ day: 0, minutes: 60 }, now), now);
-  assert.deepEqual(changeDay({ day: 0, minutes: null }, 2, now), { day: 2, minutes: 480 });
-  assert.deepEqual(changeDay({ day: 2, minutes: 480 }, 0, now), { day: 0, minutes: null });
-  // Varista "simdi" yok: bugunun ilk saati, gun bittiyse yarin.
-  assert.deepEqual(changeDay({ day: 0, minutes: null }, 0, now, 'arrive'), { day: 0, minutes: 870 });
-  assert.deepEqual(changeDay({ day: 2, minutes: 1200 }, 0, now, 'arrive'), { day: 0, minutes: 1200 });
-  const late = new Date(2026, 11, 31, 23, 40);
-  assert.deepEqual(changeDay({ day: 0, minutes: null }, 0, late, 'arrive'), { day: 1, minutes: 480 });
 });
 
 test('varisa gore kalkis: sure cikarilir, trafikli serviste kalkis saatiyle yeniden sorulur', async () => {

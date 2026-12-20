@@ -125,6 +125,7 @@ const ar: Strings = {
     durationLoading: 'جارٍ حساب مدة الرحلة…',
     durationNeedsPlaces: 'اختر نقطة البداية والوجهة لمعرفة مدة الرحلة.',
     durationFailed: 'تعذّر الحصول على مدة الرحلة، لكن يمكنك عرض الخطة.',
+    limitNote: (when: string) => `آخر وقت متاح: ${when}. تنتهي التوقعات هنا.`,
     suggestOpen: 'ابحث عن أفضل وقت من حيث الطقس',
     needPlaces: 'اختر نقطة الانطلاق والوجهة أولًا.',
     checking: 'جارٍ البحث عن أفضل وقت…',

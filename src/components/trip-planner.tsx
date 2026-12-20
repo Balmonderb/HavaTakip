@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   Pressable,
   ScrollView,
@@ -71,6 +72,15 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
   const { min, max } = planLimits(FORECAST_DAYS, now);
   const day = dayIndex(plan.date, now);
   const liveRegion = holding ? 'none' : 'polite';
+  const timeLabel = whenLabel(plan.date, t, now);
+
+  // Basili tutarken saat okunmaz; birakilinca metin degismedigi icin canli bolge de okumaz.
+  // Durulan saat bir kez duyurulur.
+  const wasHolding = useRef(false);
+  useEffect(() => {
+    if (wasHolding.current && !holding) AccessibilityInfo.announceForAccessibility(timeLabel);
+    wasHolding.current = holding;
+  }, [holding, timeLabel]);
 
   const modes: { key: Timing; label: string }[] = [
     { key: 'depart', label: t.planner.departMode },
@@ -155,7 +165,7 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
           accessible
           accessibilityRole="adjustable"
           accessibilityLabel={plan.mode === 'depart' ? t.planner.departMode : t.planner.arriveMode}
-          accessibilityValue={{ text: whenLabel(plan.date, t, now) }}
+          accessibilityValue={{ text: timeLabel }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={onTimeAction}
           accessibilityLiveRegion={liveRegion}
@@ -170,6 +180,16 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
           onHoldChange={setHolding}
         />
       </View>
+      {plan.date >= max && (
+        // Son gunde saat tahminin bittigi saate cekilir; sessizce kaymasin diye nedeni yazilir.
+        <ThemedText
+          type="small"
+          themeColor="textSecondary"
+          accessibilityLiveRegion={liveRegion}
+          style={styles.center}>
+          {t.planner.limitNote(whenLabel(max, t, now))}
+        </ThemedText>
+      )}
 
       <DurationInfo plan={plan} duration={duration} now={now} liveRegion={liveRegion} />
 
@@ -228,7 +248,7 @@ function DurationInfo({
   if (plan.mode === 'depart') {
     const arrival = new Date(estimatedArrival(plan.date.getTime(), duration.seconds));
     return (
-      <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+      <ThemedText type="small" themeColor="textSecondary" accessibilityLiveRegion={liveRegion} style={styles.center}>
         {t.planner.estimatedArrival(whenLabel(arrival, t, now), travel)}
       </ThemedText>
     );

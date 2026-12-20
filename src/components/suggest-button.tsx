@@ -46,8 +46,10 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
     const id = ++latest.current;
     setResult({ kind: 'checking', for: key });
     try {
-      // Oneri plan bolumunun ust sinirini asmasin; yoksa − ile saatler geri ziplar.
-      const suggestion = suggestDeparture(await planTrip(request), Date.now(), planLimits(FORECAST_DAYS).max.getTime());
+      // Oneri plan bolumunun sinirlari icinde kalsin: en erken saatten once olursa plan onu
+      // kendiliginden ileri alir, ust siniri asarsa − ile saatler geri ziplar.
+      const limits = planLimits(FORECAST_DAYS);
+      const suggestion = suggestDeparture(await planTrip(request), limits.min.getTime(), limits.max.getTime());
       if (id !== latest.current) return;
       setResult(suggestion ? { kind: 'found', suggestion, for: key } : { kind: 'none', for: key });
     } catch (error) {

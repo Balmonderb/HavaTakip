@@ -37,6 +37,11 @@ export function setAppleRouter(router: AppleRouter | null) {
 
 const GOOGLE_KEY = process.env.EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY;
 
+/** Trafigi bilen bir servis (Google ya da Apple) ayarli mi; degilse her rota OSRM'den gelir. */
+export function hasTrafficRouter(): boolean {
+  return Boolean(GOOGLE_KEY) || appleRouter !== null;
+}
+
 /** Bu cihazdaki rota servisinin uygulayabildigi kacinma tercihleri. */
 export function supportedAvoid(): Avoid[] {
   if (GOOGLE_KEY) return ['tolls', 'highways', 'ferries'];

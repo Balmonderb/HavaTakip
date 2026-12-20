@@ -104,6 +104,7 @@ const fr: Strings = {
     durationLoading: 'Calcul de la durée du trajet…',
     durationNeedsPlaces: 'Choisissez un départ et une destination pour voir la durée.',
     durationFailed: 'Impossible d’obtenir la durée du trajet. Vous pouvez quand même voir le plan.',
+    limitNote: (when: string) => `Heure la plus tardive : ${when}. La prévision s’arrête ici.`,
     suggestOpen: 'Trouver l’heure avec la meilleure météo',
     needPlaces: 'Choisissez d’abord un départ et une destination.',
     checking: 'Recherche de la meilleure heure…',

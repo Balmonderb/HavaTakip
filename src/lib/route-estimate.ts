@@ -25,22 +25,46 @@ export async function estimateDuration(
 }
 
 const MAX_ENTRIES = 100;
+/** Trafikli servis hata verip OSRM'e dusulduyse o sonuc kisa sure tutulur, sonra yeniden sorulur. */
+export const FALLBACK_TTL_MS = 5 * 60_000;
+
+type Entry = { estimate: Estimate; expires: number };
 
 /**
  * Basarili tahminlerin onbellegi; plan kapatilip acilinca ya da saat geri alininca yeniden
- * (ucretli olabilen) rota istegi atilmaz. OSRM trafigi bilmez, suresi saate bagli degildir:
- * tek kayit o rotanin butun saatlerine yeter. Hatalar saklanmaz, sonraki denemede yeniden sorulur.
+ * (ucretli olabilen) rota istegi atilmaz. Yalnizca OSRM ayarliysa sure saate bagli degildir: tek
+ * kayit o rotanin butun saatlerine yeter. Google / Apple ayarliyken gelen OSRM sonucu bir hatadan
+ * sonraki yedektir: yalnizca o saat icin ve `FALLBACK_TTL_MS` boyunca tutulur ki servis duzelince
+ * trafikli sure yeniden sorulsun. Hatalar saklanmaz.
  */
 export class EstimateCache {
-  private entries = new Map<string, Estimate>();
+  private entries = new Map<string, Entry>();
+  private hasTrafficRouter: () => boolean;
+  private clock: () => number;
+
+  constructor(hasTrafficRouter: () => boolean = () => false, clock: () => number = Date.now) {
+    this.hasTrafficRouter = hasTrafficRouter;
+    this.clock = clock;
+  }
 
   get(route: string, time: string): Estimate | undefined {
-    return this.entries.get(route) ?? this.entries.get(`${route}|${time}`);
+    for (const key of [route, `${route}|${time}`]) {
+      const entry = this.entries.get(key);
+      if (!entry) continue;
+      if (entry.expires > this.clock()) return entry.estimate;
+      this.entries.delete(key);
+    }
+    return undefined;
   }
 
   set(route: string, time: string, estimate: Estimate) {
-    if (this.entries.size >= MAX_ENTRIES) this.entries.delete(this.entries.keys().next().value!);
-    this.entries.set(estimate.source === 'osrm' ? route : `${route}|${time}`, estimate);
+    const osrm = estimate.source === 'osrm';
+    const fallback = osrm && this.hasTrafficRouter();
+    const key = osrm && !fallback ? route : `${route}|${time}`;
+    if (this.entries.size >= MAX_ENTRIES && !this.entries.has(key)) {
+      this.entries.delete(this.entries.keys().next().value!);
+    }
+    this.entries.set(key, { estimate, expires: fallback ? this.clock() + FALLBACK_TTL_MS : Infinity });
   }
 }
 

@@ -105,6 +105,7 @@ const es: Strings = {
     durationLoading: 'Calculando el tiempo de viaje…',
     durationNeedsPlaces: 'Elige un origen y un destino para ver el tiempo de viaje.',
     durationFailed: 'No se pudo obtener el tiempo de viaje. Aun así puedes ver el plan.',
+    limitNote: (when: string) => `Hora más tardía: ${when}. Aquí termina el pronóstico.`,
     suggestOpen: 'Buscar la hora con mejor tiempo',
     needPlaces: 'Primero elige un origen y un destino.',
     checking: 'Buscando la mejor hora…',

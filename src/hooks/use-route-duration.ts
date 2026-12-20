@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type { Plan } from '@/lib/departure';
 import { EstimateCache, estimateDuration } from '@/lib/route-estimate';
-import type { Avoid, RouteStop } from '@/lib/routing';
+import { hasTrafficRouter, type Avoid, type RouteStop } from '@/lib/routing';
 
 export type RouteDuration =
   | { status: 'idle' }
@@ -11,15 +11,16 @@ export type RouteDuration =
   | { status: 'failed'; error: unknown; retry: () => void };
 
 /** Uygulama boyunca paylasilir: plan kapatilip acilinca ayni rota yeniden sorulmaz. */
-const cache = new EstimateCache();
+const cache = new EstimateCache(hasTrafficRouter);
 
 /** − / + basili tutulurken her adimda istek atilmasin diye saat oturunca sorulur. */
 const DEBOUNCE_MS = 500;
 
 /**
  * Plan bolumunde tahmini varisi / gereken cikisi gostermek icin rota suresi (sn), secilen saatteki
- * trafikle. Sonuclar onbellekte tutulur; hata onbellege girmez, `retry` ya da bolumu yeniden
- * acmak (bileseni yeniden kurmak) yeniden sorar.
+ * trafikle. Sonuclar onbellekte tutulur; hata onbellege girmez. Hata veren saate geri donulunce
+ * kendiliginden yeniden sorulmaz, hata ve Yeniden dene gosterilir: `retry` ya da bolumu yeniden
+ * acmak (bileseni yeniden kurmak) yeniden sorar. Boylece "hata" gorunurken arkada istek olmaz.
  */
 export function useRouteDuration(stops: RouteStop[] | null, avoid: Avoid[], plan: Plan): RouteDuration {
   const route = stops ? JSON.stringify([stops, avoid]) : null;
@@ -29,9 +30,11 @@ export function useRouteDuration(stops: RouteStop[] | null, avoid: Avoid[], plan
   // Basarili sonuc onbellege yazilir; yeniden cizim icin sayac yeterli.
   const [, setLoaded] = useState(0);
   const cached = route ? cache.get(route, time) : undefined;
+  const failed =
+    failure && failure.route === route && failure.time === time && failure.attempt === attempt ? failure : null;
 
   useEffect(() => {
-    if (route === null || cached) return;
+    if (route === null || cached || failed) return;
     let current = true;
     const timer = setTimeout(() => {
       const [routeStops, routeAvoid] = JSON.parse(route) as [RouteStop[], Avoid[]];
@@ -48,12 +51,12 @@ export function useRouteDuration(stops: RouteStop[] | null, avoid: Avoid[], plan
       current = false;
       clearTimeout(timer);
     };
-  }, [route, time, cached, attempt]);
+  }, [route, time, cached, attempt, failed]);
 
   if (route === null) return { status: 'idle' };
   if (cached) return { status: 'ready', seconds: cached.seconds };
-  if (failure && failure.route === route && failure.time === time && failure.attempt === attempt) {
-    return { status: 'failed', error: failure.error, retry: () => setAttempt((n) => n + 1) };
+  if (failed) {
+    return { status: 'failed', error: failed.error, retry: () => setAttempt((n) => n + 1) };
   }
   return { status: 'loading' };
 }
