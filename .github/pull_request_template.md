@@ -2,7 +2,11 @@
 
 <!-- Short summary and why. -->
 
+Task record: <!-- docs/sdlc/tasks/<task-id>/ (SDLC workflow), or "none" -->
+
 ## Checks
+
+<!-- `/quality-gates` runs all three; paste its summary line or link checks.md. -->
 
 - [ ] `npm run lint`
 - [ ] `npm run typecheck`

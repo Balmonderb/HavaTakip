@@ -156,6 +156,14 @@ Widget ve paylaş menüsü için uygulamanın Expo Go yerine doğrudan telefona 
 
 Kaynak `assets/logo/pin.svg`; `assets/images/` altındaki ikonlar bundan üretilmiştir.
 
+## Geliştirme süreci
+
+Koddaki, ayarlardaki ve belgelerdeki her değişiklik Claude Code ile tek bir geliştirme sürecinden
+geçer: `/sdlc <istek>` yazın; yönetici oturum isteği gereksinim, tasarım, geliştirme, test, inceleme
+ve belge aşamalarından uzman ajanlarla geçirir ve her aşamayı bir kalite kapısıyla denetler.
+Kullanım: [docs/sdlc/README.md](docs/sdlc/README.md), kurallar: [docs/sdlc/workflow.md](docs/sdlc/workflow.md),
+proje bilgisi: `docs/knowledge/`.
+
 ## Klasörler
 
 - `src/app/`: ekranlar (Expo Router; her dosya bir ekran)
@@ -166,3 +174,5 @@ Kaynak `assets/logo/pin.svg`; `assets/images/` altındaki ikonlar bundan üretil
 - `assets/`: ikon ve görseller
 - `tests/`: testler
 - `app.json`, `app.config.js`: uygulama ayarları
+- `docs/`: ürün belgeleri, proje bilgisi (`docs/knowledge/`) ve geliştirme süreci (`docs/sdlc/`)
+- `.claude/`: Claude Code ajanları, becerileri ve kancaları
