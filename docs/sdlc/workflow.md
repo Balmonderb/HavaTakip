@@ -105,7 +105,7 @@ When asking, the manager gives the issue, the options with their advantages and 
 
 - Stakeholders: **Baran** and **balmonderb**. Requests and feedback from either are evaluated the same way. The manager records who asked for what in task.md.
 - Every request or feedback item is evaluated for: technical feasibility, fit with requirements and recorded decisions, architectural consistency, security, performance and maintainability, complexity, benefits and drawbacks.
-- Reasonable and low-risk: incorporate it and route it to the earliest affected stage.
+- Reasonable and low-risk: incorporate it. A small item (copy, a one-line fix, a value) takes the track S path inside the task: the manager updates the ACs; then developer, checks and a review of the delta. Anything larger goes back to the earliest affected stage.
 - Conflicts with standards, decisions or other requirements: neither ignored nor silently built. The manager explains the issue, the advantages, the drawbacks and risks, and a recommended alternative, then waits.
 - If the two stakeholders disagree, the manager does not pick a side on product questions: it records both positions and asks them to agree.
 - Lasting decisions go into `docs/knowledge/decisions.md` (D-nnn: context, decision, alternatives, consequences, who decided, date). Task-only decisions stay in task.md.
@@ -125,7 +125,7 @@ The manager is the only one who changes git state. Agents only read it (status, 
 
 1. **Start clean and safe.** At intake run `git status`. If there are uncommitted changes the task did not make, do not stash, reset, discard or commit them: ask the stakeholder how to proceed.
 2. **One branch per task**, from an up-to-date `main` (`git fetch` first) unless a stakeholder names another base: `feature/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>`.
-3. **Commit at gates**: after G4 passes for implementation and tests, and after documentation. Stage files by path (`git add <paths>`), never `git add -A` or `git add .`, so unrelated work and secrets stay out. Commit messages: short English imperative title, like the existing history.
+3. **Commit at gates**: when G3 passes with the developer's checks green (so QA and review work against a fixed commit), after each rework round, when G4–G6 pass (QA's tests), and at G8 (docs and the final record). Stage files by path (`git add <paths>`), never `git add -A` or `git add .`, so unrelated work and secrets stay out. Commit messages: short English imperative title, like the existing history.
 4. **Never**: force-push, rewrite pushed history, push to or commit on `main`, `reset --hard`, `clean -f`, `checkout -- <path>`, `restore <path>`, `stash drop/clear`, `branch -D`, or `eas build/submit/update`. `.claude/hooks/git-guard.ts` blocks these for every Claude session in this repo. A stakeholder who decides one is needed runs it in their own terminal.
 5. **Push and pull requests** are outward-facing: only when a stakeholder says so in the current session.
 6. **Merging into main** is for people, after the iOS and Android checks (AGENTS.md rule 7).

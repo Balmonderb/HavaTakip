@@ -53,17 +53,19 @@ After each call: read the artifact, check its status and the gate, update task.m
 ## Stage 5: Implementation (G3)
 - Delegate the plan tasks to `software-developer`, normally in one call. Split into several calls only when the plan says so. Run parallel calls only for tasks the plan marks independent, each with `isolation: "worktree"`, then merge them yourself.
 - G3: read implementation.md and run `git diff --stat`. Files outside the plan need a reported, sound deviation. Behavior changes need tests.
+- **Commit** when G3 passes and the developer's checks pass: code and tests by path, plus the task folder. QA and review then work against that commit, and any re-review diffs from it. Use a short imperative English title and the attribution line the environment asks for.
 
 ## Stage 6–7: Testing and review in parallel (G4, G5, G6)
-- Start `qa-engineer` and `code-reviewer` in the same message. Give the reviewer the base (`main` or the task's base) so it reviews the whole branch diff.
+- Start `qa-engineer` and `code-reviewer` in the same message. Give the reviewer the range `<base>..HEAD` so it reviews the whole branch.
 - G4: the `checks.md` that QA produced must show Overall PASS on the current tree. If in doubt, run the script yourself.
 - G5: read test-report.md and QA's test diff. Every `auto` AC has a passing test; every `manual-*` AC has device steps.
 - G6: verdict APPROVE, or route the BLOCKER/MAJOR findings back.
-- **Rework**: give the developer the exact findings and failing tests. Then rerun the checks, and have the reviewer re-review only those findings since the last commit. After 2 failed loops at one gate, escalate to the stakeholders.
-- **Commit** when G4–G6 pass: code and tests by path, plus the task folder. Use a short imperative English title and the attribution line the environment asks for.
+- **Cross-check**: QA ran without review.md. Compare the reviewer's test-gap findings with QA's tests; if one is not covered, send QA one focused follow-up.
+- **Rework**: give the developer the exact findings and failing tests, and commit the fix. Then rerun the checks, and have the reviewer re-review only those findings in `<previous commit>..HEAD`. After 2 failed loops at one gate, escalate to the stakeholders.
+- **Commit** QA's tests and the artifacts when G4–G6 pass.
 
 ## Stage 8–9: Documentation and readiness (G7, G8)
-- Delegate to `docs-release-engineer` with the whole task folder. List the "Knowledge updates proposed" items you accept, and those you reject with the reason.
+- Delegate to `docs-release-engineer` with the whole task folder. Build the list of "Knowledge updates proposed" from **every** artifact, test-report.md and review.md included. Say which items you accept, and which you reject with the reason.
 - G7: read the docs diff; check it is correct and not duplicated.
 - G8: final `checks.md` on the committed code; G1–G7 PASS or waived (recorded); PR text and manual checklist in release.md. Commit the docs and task folder.
 - Set the status to `ready-for-review`, fill the retrospective, and report to the stakeholders: what was built and why, the evidence, the remaining manual steps. Offer to push and open the PR; never do it unasked.
@@ -80,7 +82,10 @@ Then wait for the answer. Reasonable, low-risk requests go straight into the wor
 ## Stakeholder feedback
 1. Log it verbatim in task.md (who, when).
 2. Evaluate it (workflow §6). If it conflicts, use [Evaluating a request](#evaluating-a-request).
-3. If accepted, route it to the earliest stage it affects: a requirement change goes to stage 2 (update ACs, then re-check the downstream gates); a design change to 3; a bug or polish item to 5. Invalidate only the artifacts it really changes.
+3. If accepted, size it first, like a new request (workflow §2):
+   - **Small** (copy, a one-line fix, a value; no new behavior, no design question): use the track S path inside the existing task. Update the affected ACs in requirements.md yourself. Then the developer, the checks, and a reviewer re-review of the delta. Call QA only if tests must change beyond the developer's own, and the docs agent only if docs or release text change.
+   - **Otherwise**, route it to the earliest stage it affects: a requirement change goes to stage 2 (update ACs, then re-check the downstream gates); a design change to 3; a bug or polish item to 5.
+   - Either way, invalidate only the artifacts it really changes.
 4. If it records a lasting decision, have it added to decisions.md (stage 8) or add it now if the task is done.
 5. If the two stakeholders disagree, record both positions and ask them to agree; don't pick.
 

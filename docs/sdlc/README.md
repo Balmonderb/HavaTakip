@@ -101,9 +101,11 @@ At the end of each task the manager writes a short retrospective in the task rec
 ## Limitations
 
 - **Requirements**: Node.js 22.18+ on the PATH (hooks and scripts are TypeScript run by Node), and Claude Code 2.1.277+ (reading AGENTS.md); built and tested on 2.1.353. Accept the folder-trust prompt, or the agents' write limits do not run.
+- **New or changed agents** load when a session starts. After pulling changes to `.claude/agents/`, start a new session (or open `/agents`) if an agent is reported as not found. Skills and AGENTS.md are picked up without a restart.
+- **Headless runs** (`claude -p`) from Windows PowerShell 5.1 cut a prompt at its first double quote. Pipe the prompt in instead: `$prompt | claude -p …`.
 - **No device testing by agents.** UI, maps, share sheet, widget and screen readers are checked by you; agents write the checklist and never mark it passed.
 - **The write limits are not a sandbox.** path-guard checks the Write and Edit tools; an agent could still write through a shell command. The role instructions are the main control and the hook is a backstop. git-guard reads commands and could miss an unusual form.
-- **Cost and time**: a track M task makes about 6–8 agent calls. All agents use the session's model; to save cost, give an agent a cheaper model with `model: sonnet` in its frontmatter.
+- **Cost and time**: the validation task (track M, 16 acceptance criteria) took 7 agent calls, about 20 minutes and about $11 of API usage; a small feedback round about $8 before IMP-003. All agents use the session's model; to save cost, give an agent a cheaper model with `model: sonnet` in its frontmatter.
 - **The manager's context** grows over a long task. If a session runs out, a new session continues with `/sdlc resume <task-id>` from the task record.
 - **GitHub**: the `gh` CLI is not installed on the Windows machine, so the manager cannot read PR comments or open PRs itself; paste comments in, and open PRs on github.com (or install `gh`).
 - **Product docs** (PRD, UX spec) are older than some decisions; see KI-1 and KI-2 in known-issues.
