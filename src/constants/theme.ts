@@ -67,6 +67,9 @@ export const Spacing = {
 
 export const MaxContentWidth = 800;
 
+/** Ana ekranin altinda yuzen balonlarin (oneri, geri bildirim) yuksekligi. */
+export const FloatingButtonSize = 56;
+
 /** Harita cizgisi, isaretciler ve listede ortak kullanilan renkler. */
 export const SeverityColors = {
   good: '#2E8B57',
