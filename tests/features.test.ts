@@ -429,6 +429,13 @@ test('plan suresi durumu: bos, hazir, hata (Yeniden dene ile tekrar), yukleniyor
   assert.deepEqual(durationStatus('R', 'depart|1', 1, undefined, failure), { status: 'loading', fetch: true });
   assert.deepEqual(durationStatus('R', 'depart|2', 0, undefined, failure), { status: 'loading', fetch: true });
   assert.deepEqual(durationStatus('S', 'depart|1', 0, undefined, failure), { status: 'loading', fetch: true });
+  // Suresi dolan kayit: eski sure gosterilir, arkada sorulur; baska saatte gosterilmez.
+  const last = { route: 'R', time: 'depart|1', seconds: 600 };
+  assert.deepEqual(durationStatus('R', 'depart|1', 0, undefined, null, last), { status: 'ready', seconds: 600, fetch: true });
+  assert.deepEqual(durationStatus('R', 'depart|2', 0, undefined, null, last), { status: 'loading', fetch: true });
+  // Yenileme hata verdiyse eski sure degil hata; Yeniden dene'den sonra yukleniyor.
+  assert.equal(durationStatus('R', 'depart|1', 0, undefined, failure, last).status, 'failed');
+  assert.deepEqual(durationStatus('R', 'depart|1', 1, undefined, failure, last), { status: 'loading', fetch: true });
 });
 
 test('gecerli plan: secim saklanir, saat her seferinde araliga cekilir', () => {

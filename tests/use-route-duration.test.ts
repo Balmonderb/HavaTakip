@@ -136,3 +136,71 @@ test('hata gorunurken istek tekrarlanmaz, Yeniden dene bir kez sorar', async (t)
   assert.equal(service.asked.length, 2);
   await hook.unmount();
 });
+
+const EXPIRY = 30 * 60_000;
+
+test('kaydin suresi dolunca eski sure gorunur kalir, bir kez yenilenir', async (t) => {
+  const { service, wait } = setup(t);
+  const hook = await renderHook(useDuration, { plan: depart(10) });
+  await wait(DEBOUNCE);
+  const shown = hook.renders.length;
+  service.respond = async () => 4200;
+  await wait(EXPIRY);
+  await hook.rerender({ plan: depart(10) });
+  assert.deepEqual(hook.last(), { status: 'ready', seconds: 3600 });
+  await wait(DEBOUNCE);
+  assert.deepEqual(hook.last(), { status: 'ready', seconds: 4200 });
+  assert.ok(hook.renders.slice(shown).every(({ status }) => status === 'ready'));
+  assert.equal(service.asked.length, 2);
+  await hook.unmount();
+});
+
+test('varis seciliyken yenilemenin iki istegi arasinda da eski sure gorunur', async (t) => {
+  const { service, wait } = setup(t);
+  const plan: Plan = { mode: 'arrive', date: depart(14).date };
+  const hook = await renderHook(useDuration, { plan });
+  await wait(DEBOUNCE);
+  const shown = hook.renders.length;
+  // Yeni sure farkli: ikinci istegin saati de degisir.
+  service.respond = async () => 4200;
+  await wait(EXPIRY);
+  await hook.rerender({ plan });
+  await wait(DEBOUNCE);
+  assert.deepEqual(hook.last(), { status: 'ready', seconds: 4200 });
+  assert.ok(hook.renders.slice(shown).every(({ status }) => status === 'ready'));
+  assert.equal(service.asked.length, 4);
+  await hook.unmount();
+});
+
+test('saat degisince eski sure gosterilmez', async (t) => {
+  const { wait } = setup(t);
+  const hook = await renderHook(useDuration, { plan: depart(10) });
+  await wait(DEBOUNCE);
+  await hook.rerender({ plan: depart(11) });
+  assert.deepEqual(hook.last(), { status: 'loading' });
+  await hook.unmount();
+});
+
+test('yenileme basarisizsa hata gorunur; duzelince sonraki yenilemede eski hata donmez', async (t) => {
+  const { service, wait } = setup(t);
+  const hook = await renderHook(useDuration, { plan: depart(10) });
+  await wait(DEBOUNCE);
+  service.respond = async () => Promise.reject(new Error('offline'));
+  await wait(EXPIRY);
+  await hook.rerender({ plan: depart(10) });
+  await wait(DEBOUNCE);
+  assert.equal(hook.last().status, 'failed');
+  await wait(60_000);
+  assert.equal(service.asked.length, 2);
+
+  // Sure baska yerden (oneri) gelir: hata kalkar.
+  service.respond = async () => 3600;
+  await act(async () => void (await fetchRouteCached(STOPS, depart(10).date)));
+  assert.deepEqual(hook.last(), { status: 'ready', seconds: 3600 });
+  await wait(EXPIRY);
+  await hook.rerender({ plan: depart(10) });
+  assert.deepEqual(hook.last(), { status: 'ready', seconds: 3600 });
+  await wait(DEBOUNCE);
+  assert.equal(service.asked.length, 4);
+  await hook.unmount();
+});

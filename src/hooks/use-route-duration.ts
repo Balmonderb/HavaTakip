@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import type { Plan } from '@/lib/departure';
-import { cachedEstimate, durationStatus, estimateDuration, type DurationFailure, type DurationStatus } from '@/lib/route-estimate';
+import { cachedEstimate, durationStatus, estimateDuration, type DurationFailure, type DurationStatus, type LastDuration } from '@/lib/route-estimate';
 import { subscribeRoutes, type Avoid, type RouteStop } from '@/lib/routing';
 
 export type RouteDuration =
@@ -27,7 +27,15 @@ export function useRouteDuration(stops: RouteStop[] | null, avoid: Avoid[], plan
   // Yalnizca sayi (sn) okunur: onbellege baska bir rota yazilinca bu bolum bosuna cizilmez.
   const readCached = () => (stops ? cachedEstimate(stops, avoid, plan, now.getTime())?.seconds : undefined);
   const cached = useSyncExternalStore(subscribeRoutes, readCached, readCached);
-  const status = durationStatus(route, time, attempt, cached, failure);
+  // Kaydin suresi dolunca yenisi gelene kadar gosterilecek sure. Onbellekte degil burada tutulur:
+  // varis secildiyse yenileme iki istektir, ikincisinin saati ilkinin sonucuna gore degisir.
+  const [last, setLast] = useState<LastDuration | null>(null);
+  if (route !== null && cached !== undefined) {
+    if (last?.route !== route || last.time !== time || last.seconds !== cached) setLast({ route, time, seconds: cached });
+    // Sure geldi: bu saatin eski hatasi, kaydin suresi dolunca yeniden gorunmesin.
+    if (failure?.route === route && failure.time === time) setFailure(null);
+  }
+  const status = durationStatus(route, time, attempt, cached, failure, last);
 
   // Istek, anahtarlari (route, time) degil o anki degerleri kullanir.
   const input = useRef({ stops, avoid, plan, now });
