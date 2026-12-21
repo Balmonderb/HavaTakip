@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import type { Plan } from '@/lib/departure';
 import { cachedEstimate, durationStatus, estimateDuration, type DurationFailure, type DurationStatus } from '@/lib/route-estimate';
-import type { Avoid, RouteStop } from '@/lib/routing';
+import { subscribeRoutes, type Avoid, type RouteStop } from '@/lib/routing';
 
 export type RouteDuration =
   | Exclude<DurationStatus, { status: 'failed' }>
@@ -15,20 +15,18 @@ const DEBOUNCE_MS = 500;
  * Plan bolumunde tahmini varisi / gereken cikisi gostermek icin rota suresi (sn), secilen saatteki
  * trafikle. Sure sonuc ekraniyla paylasilan rota onbelleginden okunur (`cachedEstimate`): plan
  * kapatilip acilinca ya da saat geri alininca hemen gosterilir, tek bir sure / silme kurali vardir.
+ * Onbellege baska yer (oneri, sonuc ekrani) yazinca da guncellenir.
  * Ne gosterilecegine ve istek gerekip gerekmedigine `durationStatus` karar verir. `now`, plan
  * bolumunun saati: cizim ve istek ayni anla ayni sorgulara karar verir.
  */
 export function useRouteDuration(stops: RouteStop[] | null, avoid: Avoid[], plan: Plan, now: Date): RouteDuration {
-  // Cizim sirasinda degisebilen modul onbellegi (rota onbellegi) okunur; React Compiler bunu
-  // girdilere bakip ezberlerse istek bitince sure gorunmez. Bu yuzden bu hook derlenmez.
-  'use no memo';
   const route = stops ? JSON.stringify([stops, avoid]) : null;
   const time = `${plan.mode}|${plan.date.getTime()}`;
   const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState<DurationFailure | null>(null);
-  // Basarili sonuc onbellege yazilir; yeniden cizim icin sayac yeterli.
-  const [, setLoaded] = useState(0);
-  const cached = stops ? cachedEstimate(stops, avoid, plan, now.getTime()) : undefined;
+  // Yalnizca sayi (sn) okunur: onbellege baska bir rota yazilinca bu bolum bosuna cizilmez.
+  const readCached = () => (stops ? cachedEstimate(stops, avoid, plan, now.getTime())?.seconds : undefined);
+  const cached = useSyncExternalStore(subscribeRoutes, readCached, readCached);
   const status = durationStatus(route, time, attempt, cached, failure);
 
   // Istek, anahtarlari (route, time) degil o anki degerleri kullanir.
@@ -44,9 +42,8 @@ export function useRouteDuration(stops: RouteStop[] | null, avoid: Avoid[], plan
     const timer = setTimeout(() => {
       const { stops: routeStops, avoid: routeAvoid, plan: routePlan, now: routeNow } = input.current;
       if (!routeStops) return;
-      // Sonuc rota onbellegine `fetchRouteCached` yazar; burada yalnizca yeniden cizilir.
-      estimateDuration(routeStops, routeAvoid, routePlan, routeNow.getTime()).then(
-        () => current && setLoaded((n) => n + 1),
+      // Basarili sonucu `fetchRouteCached` onbellege yazar, cizimi `subscribeRoutes` tetikler.
+      estimateDuration(routeStops, routeAvoid, routePlan, routeNow.getTime()).catch(
         (error: unknown) => current && setFailure({ route, time, attempt, error })
       );
     }, DEBOUNCE_MS);

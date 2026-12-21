@@ -207,6 +207,9 @@ export async function fetchRoute(
 /** Plan bolumu, oneri ve sonuc ekrani ayni rotayi ayni saat icin bir kez sorsun diye paylasilir. */
 const routeCache = new RouteCache<Route>(hasTrafficRouter);
 
+/** Paylasilan rota onbellegi degisince haber verir (`useSyncExternalStore` icin). */
+export const subscribeRoutes = (listener: () => void) => routeCache.subscribe(listener);
+
 /** Suren istekler (`rota|saat`): ayni istek bitmeden yeniden sorulursa ayni cevap beklenir. */
 const pending = new Map<string, Promise<Route>>();
 

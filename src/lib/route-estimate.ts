@@ -64,19 +64,19 @@ export type DurationStatus =
 export type DurationFailure = { route: string; time: string; attempt: number; error: unknown };
 
 /**
- * Plan bolumundeki surenin durumu ve yeni istek gerekip gerekmedigi. Duraklar yoksa bos; onbellekte
- * varsa hazir; bu rota, saat ve denemede hata alindiysa hata (Yeniden dene `attempt`i artirana
+ * Plan bolumundeki surenin durumu ve yeni istek gerekip gerekmedigi. `cached`: onbellekteki sure
+ * (sn). Duraklar yoksa bos; onbellekte varsa hazir; bu rota, saat ve denemede hata alindiysa hata (Yeniden dene `attempt`i artirana
  * kadar yeniden sorulmaz, hata gorunurken arkada istek olmaz); yoksa yukleniyor ve istek atilir.
  */
 export function durationStatus(
   route: string | null,
   time: string,
   attempt: number,
-  cached: Estimate | undefined,
+  cached: number | undefined,
   failure: DurationFailure | null
 ): DurationStatus & { fetch: boolean } {
   if (route === null) return { status: 'idle', fetch: false };
-  if (cached) return { status: 'ready', seconds: cached.seconds, fetch: false };
+  if (cached !== undefined) return { status: 'ready', seconds: cached, fetch: false };
   if (failure && failure.route === route && failure.time === time && failure.attempt === attempt) {
     return { status: 'failed', error: failure.error, fetch: false };
   }

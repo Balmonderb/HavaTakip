@@ -400,11 +400,25 @@ test('rota onbellegi: en fazla MAX_ENTRIES kayit, dolunca en eskisi silinir', ()
   assert.equal(cache.get('A', 'new')?.duration, 500);
 });
 
+test('rota onbellegi yazma ve bosaltmada haber verir, birakilinca vermez', () => {
+  const cache = new RouteCache<Route>();
+  let calls = 0;
+  const unsubscribe = cache.subscribe(() => calls++);
+  cache.set('A', '1', route(600, 'google'));
+  assert.equal(calls, 1);
+  cache.get('A', '1');
+  assert.equal(calls, 1);
+  cache.clear();
+  assert.equal(calls, 2);
+  unsubscribe();
+  cache.set('A', '1', route(600, 'google'));
+  assert.equal(calls, 2);
+});
+
 test('plan suresi durumu: bos, hazir, hata (Yeniden dene ile tekrar), yukleniyor', () => {
-  const estimate: Estimate = { seconds: 600, source: 'apple' };
   const failure = { route: 'R', time: 'depart|1', attempt: 0, error: new Error('x') };
   assert.deepEqual(durationStatus(null, 'depart|1', 0, undefined, null), { status: 'idle', fetch: false });
-  assert.deepEqual(durationStatus('R', 'depart|1', 0, estimate, failure), { status: 'ready', seconds: 600, fetch: false });
+  assert.deepEqual(durationStatus('R', 'depart|1', 0, 600, failure), { status: 'ready', seconds: 600, fetch: false });
   // Hata veren saatte arkada istek atilmaz.
   assert.deepEqual(durationStatus('R', 'depart|1', 0, undefined, failure), {
     status: 'failed',
