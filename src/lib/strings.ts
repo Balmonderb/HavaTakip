@@ -58,7 +58,9 @@ const tr = {
     listening: 'Dinleniyor… Yeri söyleyin.',
     denied: 'Mikrofon izni verilmedi. Cihaz ya da tarayıcı ayarlarından izin verebilir veya yazabilirsiniz.',
     noMatch: 'Anlaşılamadı. Tekrar deneyin ya da yazın.',
-    unavailable: 'Sesli giriş bu cihazda şu anda kullanılamıyor. Yeri yazın.',
+    unavailable:
+      'Sesli giriş bu cihazda şu anda kullanılamıyor. Ayarlar’da dikte ya da konuşma tanımanın açık olduğunu kontrol edin veya yeri yazın.',
+    offline: 'Sesli giriş için internet bağlantısı gerekiyor. Bağlantınızı kontrol edin ya da yeri yazın.',
     failed: 'Sesli giriş çalışmadı. Tekrar deneyin ya da yazın.',
   },
   result: {
@@ -233,7 +235,9 @@ const en: Strings = {
     listening: 'Listening… Say the place.',
     denied: 'Microphone access wasn’t allowed. Allow it in your device or browser settings, or type instead.',
     noMatch: 'Didn’t catch that. Try again or type it.',
-    unavailable: 'Voice input isn’t available on this device right now. Type the place.',
+    unavailable:
+      'Voice input isn’t available on this device right now. Check that dictation or speech recognition is on in Settings, or type the place.',
+    offline: 'Voice input needs an internet connection. Check your connection or type the place.',
     failed: 'Voice input didn’t work. Try again or type it.',
   },
   result: {

@@ -102,13 +102,18 @@ altındadır; yeni bir metin eklenince iki dile de eklenmelidir (TypeScript eksi
 Başlangıç ve varış kutularının sağ ucundaki mikrofon simgesine dokunup yeri söyleyebilirsiniz; söylenen
 metin kutuya yazılır ve arama, yazılmış gibi çalışır (listeden yine yer seçilir). Tekrar dokununca
 dinleme durur; aynı anda yalnızca bir kutu dinler. Tanıma dili uygulama dilini izler
-(Türkçe: `tr-TR`, İngilizce: `en-US`).
+(Türkçe: `tr-TR`, İngilizce: `en-US`); dinlerken dil değişirse, listeden ya da son aramalardan
+bir yer seçilirse veya sonuç ekranına geçilirse dinleme kesilir.
 
 - **İzinler:** mikrofon (iOS ve Android) ve iOS'ta konuşma tanıma. İzin yalnızca mikrofona ilk
   dokunuşta istenir; reddedilirse kutuya yazmaya devam edilir, izin telefonun Ayarlar'ından verilir.
-  İzin açıklamaları `app.json` içindeki `expo-speech-recognition` eklentisindedir.
-- **Gizlilik:** ses, telefonun tanıma servisine (iOS: Apple, Android: genellikle Google) gider ve
-  internet üzerinden işlenebilir; uygulama sesi kaydetmez.
+  iOS izin açıklamaları `languages/en.json` ve `languages/tr.json` içindedir (telefonun diline göre
+  gösterilir); `app.json` içindeki `expo-speech-recognition` eklentisindeki İngilizce metin
+  varsayılandır. Değişiklikten sonra yeni bir development build gerekir.
+- **Gizlilik:** ses, telefonun tanıma servisine (iOS: Apple, Android: genellikle Google; web'de
+  tarayıcının servisine, ör. Chrome'da Google) gider ve internet üzerinden işlenebilir; uygulama
+  sesi kaydetmez. Yayından önce App Store gizlilik etiketi ve Play veri güvenliği formu buna göre
+  doldurulmalıdır.
 - **Nerede çalışır:** paket yerel kod içerir; Expo Go'da yoktur, development build gerekir
   (`npx expo run:ios|android` ya da `eas build --profile development`). Expo Go'da, tanıma
   servisi olmayan Android cihazlarda (ör. Google uygulaması olmayan emülatör) ve Web Speech

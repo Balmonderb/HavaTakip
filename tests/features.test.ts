@@ -198,11 +198,14 @@ test('sesli giris: tanima dili uygulama dilini izler', () => {
 test('sesli giris: hata kodlari kullanici mesajina cevrilir, durdurma hata sayilmaz', () => {
   assert.equal(voiceError('aborted'), null);
   assert.equal(voiceError('not-allowed'), 'denied');
+  // Izin verilmisken gelen `not-allowed` (ör. iOS'ta Siri ve Dikte kapali) izin hatasi degildir.
+  assert.equal(voiceError('not-allowed', true), 'unavailable');
+  assert.equal(voiceError('aborted', true), null);
   assert.equal(voiceError('no-speech'), 'noMatch');
   assert.equal(voiceError('speech-timeout'), 'noMatch');
   assert.equal(voiceError('service-not-allowed'), 'unavailable');
   assert.equal(voiceError('language-not-supported'), 'unavailable');
-  assert.equal(voiceError('network'), 'failed');
+  assert.equal(voiceError('network'), 'offline');
   assert.equal(voiceError('bilinmeyen'), 'failed');
   for (const code of ['not-allowed', 'no-speech', 'service-not-allowed', 'network']) {
     const key = voiceError(code);
@@ -239,8 +242,8 @@ test('sesli giris: her hata ve durum metni iki dilde de var', () => {
   const codes = ['aborted', 'audio-capture', 'interrupted', 'bad-grammar', 'language-not-supported',
     'network', 'no-speech', 'not-allowed', 'service-not-allowed', 'busy', 'client',
     'speech-timeout', 'too-many-requests', 'unknown'];
-  const keys = new Set(codes.map(voiceError).filter((key) => key !== null));
-  assert.deepEqual([...keys].sort(), ['denied', 'failed', 'noMatch', 'unavailable']);
+  const keys = new Set(codes.flatMap((code) => [voiceError(code), voiceError(code, true)]).filter((key) => key !== null));
+  assert.deepEqual([...keys].sort(), ['denied', 'failed', 'noMatch', 'offline', 'unavailable']);
   for (const language of ['tr', 'en'] as const) {
     const voice = STRINGS[language].voice;
     for (const key of keys) assert.ok(voice[key].length > 0, `${language}.${key}`);

@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "The microphone lets you say your start and destination.",
+    "NSSpeechRecognitionUsageDescription": "Speech recognition turns the place you say into text."
+  }
+}

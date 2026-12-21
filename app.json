@@ -8,7 +8,14 @@
     "scheme": "havatakip",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.havatakip.app"
+      "bundleIdentifier": "com.havatakip.app",
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
+    },
+    "locales": {
+      "en": "./languages/en.json",
+      "tr": "./languages/tr.json"
     },
     "android": {
       "adaptiveIcon": {
@@ -55,8 +62,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Başlangıç ve varış yerini sesle söyleyebilmeniz için mikrofon kullanılır. / The microphone lets you say your start and destination.",
-          "speechRecognitionPermission": "Söylediğiniz yer adı yazıya çevrilir. / Speech recognition turns the place you say into text."
+          "microphonePermission": "The microphone lets you say your start and destination.",
+          "speechRecognitionPermission": "Speech recognition turns the place you say into text."
         }
       ],
       [

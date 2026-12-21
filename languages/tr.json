@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSMicrophoneUsageDescription": "Başlangıç ve varış yerini sesle söyleyebilmeniz için mikrofon kullanılır.",
+    "NSSpeechRecognitionUsageDescription": "Söylediğiniz yer adı yazıya çevrilir."
+  }
+}

@@ -6,22 +6,28 @@ const SPEECH_LOCALES: Record<Language, string> = { tr: 'tr-TR', en: 'en-US' };
 export const speechLocale = (language: Language): string => SPEECH_LOCALES[language];
 
 /** Kullaniciya gosterilen sesli giris hatalari; metinleri `strings.ts` altinda `voice` icindedir. */
-export type VoiceError = 'denied' | 'noMatch' | 'unavailable' | 'failed';
+export type VoiceError = 'denied' | 'noMatch' | 'unavailable' | 'offline' | 'failed';
 
-/** Tanima servisinin hata kodunu kullaniciya gosterilecek hataya cevirir. Kullanici durdurduysa
- * (`aborted`) hata gosterilmez. */
-export function voiceError(code: string): VoiceError | null {
+/**
+ * Tanima servisinin hata kodunu kullaniciya gosterilecek hataya cevirir. Kullanici durdurduysa
+ * (`aborted`) hata gosterilmez. `permissionGranted`: izin baslamadan once soruldu ve verildi
+ * (iOS/Android). O durumda `not-allowed` izinden degil, ör. iOS'ta Siri ve Dikte kapali
+ * oldugundan gelir; "izin verilmedi" denmez.
+ */
+export function voiceError(code: string, permissionGranted = false): VoiceError | null {
   switch (code) {
     case 'aborted':
       return null;
     case 'not-allowed':
-      return 'denied';
+      return permissionGranted ? 'unavailable' : 'denied';
     case 'no-speech':
     case 'speech-timeout':
       return 'noMatch';
     case 'service-not-allowed':
     case 'language-not-supported':
       return 'unavailable';
+    case 'network':
+      return 'offline';
     default:
       return 'failed';
   }

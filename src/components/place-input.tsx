@@ -46,6 +46,17 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
     if (voice.error) announceVoiceError(voice.error);
   }, [voice.error]);
 
+  // Sesle gelen metin hic yer secmez; secili bir yer gelirse kutunun disindan (son aramalar, link
+  // aktarimi) ya da listeden secilmistir. Dinleme kesilir ki gec gelen bir sonuc onu silmesin
+  // (ve ara noktalari temizlemesin); eski sesli giris hatasi da kaldirilir.
+  const placeChosen = useEffectEvent(() => {
+    voice.cancel();
+    voice.clearError();
+  });
+  useEffect(() => {
+    if (value.place) placeChosen();
+  }, [value.place]);
+
   useEffect(() => {
     if (!searching) return;
     const controller = new AbortController();
@@ -83,8 +94,8 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
         <TextInput
           accessibilityLabel={label}
           autoCorrect={false}
-          onBlur={() => setFocused(false)}
-          onFocus={() => setFocused(true)}
+          onBlur={webFocusRing ? () => setFocused(false) : undefined}
+          onFocus={webFocusRing ? () => setFocused(true) : undefined}
           onChangeText={(text) => {
             // Yazmaya baslayinca dinleme kesilir; gec gelen bir sonuc yazilani ezmesin.
             voice.cancel();
@@ -104,7 +115,7 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
         />
         {voice.available && (
           <Pressable
-            accessibilityLabel={voice.listening ? t.voice.stop : t.voice.start(label)}
+            accessibilityLabel={voice.active ? t.voice.stop : t.voice.start(label)}
             accessibilityRole="button"
             accessibilityState={{ disabled: voice.busy }}
             disabled={voice.busy}
@@ -115,8 +126,8 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
               pressed && { opacity: 0.6 },
             ]}>
             <MicIcon
-              color={voice.listening ? theme.accent : theme.textSecondary}
-              filled={voice.listening}
+              color={voice.active ? theme.accent : theme.textSecondary}
+              filled={voice.active}
             />
           </Pressable>
         )}
@@ -146,7 +157,7 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
           accessibilityRole="button"
           key={i}
           onPress={() => {
-            // Dinleme suruyorsa kesilir; gec gelen bir sonuc secilen yeri silmesin.
+            // Dinleme hemen kesilir; gec gelen bir sonuc secilen yeri silmesin.
             voice.cancel();
             onChange({ text: place.name, place });
           }}
