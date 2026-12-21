@@ -1,6 +1,7 @@
+import { departureForArrival } from './departure.ts';
 import { buildTimeline, sampleTimeline, splitAroundSamples, type LatLon } from './geo.ts';
 import type { Place } from './places.ts';
-import { fetchRoute, type Avoid, type Route } from './routing.ts';
+import { fetchRouteCached, type Avoid, type Route, type RouteStop } from './routing.ts';
 import { fetchHourly, severityOf, weatherAt, type Hourly, type Severity, type Weather } from './weather.ts';
 
 /** Form ekranindan sonuc ekranina JSON olarak gecer. */
@@ -45,20 +46,29 @@ export type Trip = {
 export const SUGGEST_WINDOW_MS = 3 * 3_600_000;
 
 /**
- * Hedef varisa gore kalkis: once rota suresi ogrenilir, kalkis = varis - sure. Trafigi hesaba
- * katan servislerde (Google, Apple) sure kalkis saatine baglidir; bulunan kalkisla bir kez
- * daha sorulur.
+ * Varis saatiyle gelen rotadan sonra ikinci sorgunun saati: trafikli serviste (Google, Apple) sure
+ * kalkis saatine baglidir, bulunan kalkis gelecekteyse o saatle yeniden sorulur. Gerekmiyorsa null.
  */
-export async function routeArrivingBy(stops: Parameters<typeof fetchRoute>[0], arrival: number, avoid?: Avoid[], now = Date.now()) {
-  let route = await fetchRoute(stops, new Date(arrival), avoid);
-  let departure = arrival - route.duration * 1000;
-  if (route.source !== 'osrm' && departure > now) {
-    route = await fetchRoute(stops, new Date(departure), avoid);
-    departure = arrival - route.duration * 1000;
-  }
-  // Dakikaya asagi yuvarlanir: gosterilen "en gec cikis" varisi kacirtmasin.
-  departure = Math.floor(departure / 60_000) * 60_000;
-  return departure < now ? { route, departure: now, late: true } : { route, departure, late: false };
+export function arrivalRequeryTime(route: Route, arrival: number, now: number): number | null {
+  const firstGuess = arrival - route.duration * 1000;
+  return route.source !== 'osrm' && firstGuess > now ? firstGuess : null;
+}
+
+/**
+ * Hedef varisa gore kalkis: once rota suresi ogrenilir, kalkis = varis - sure. Gerekirse bulunan
+ * kalkisla bir kez daha sorulur (bkz. `arrivalRequeryTime`).
+ */
+export async function routeArrivingBy(
+  stops: RouteStop[],
+  arrival: number,
+  avoid?: Avoid[],
+  now = Date.now(),
+  fetch = fetchRouteCached
+) {
+  let route = await fetch(stops, new Date(arrival), avoid);
+  const requery = arrivalRequeryTime(route, arrival, now);
+  if (requery !== null) route = await fetch(stops, new Date(requery), avoid);
+  return { route, ...departureForArrival(arrival, route.duration, now) };
 }
 
 export async function planTrip(request: TripRequest, now = Date.now()): Promise<Trip> {
@@ -67,7 +77,7 @@ export async function planTrip(request: TripRequest, now = Date.now()): Promise<
   const { route, departure, late } =
     arrival !== undefined
       ? await routeArrivingBy(stops, arrival, avoid, now)
-      : { route: await fetchRoute(stops, new Date(request.departure), avoid), departure: request.departure, late: false };
+      : { route: await fetchRouteCached(stops, new Date(request.departure), avoid), departure: request.departure, late: false };
   const timeline = buildTimeline(route.steps, route.duration);
   const samples = sampleTimeline(timeline).map((sample) => ({
     ...sample,

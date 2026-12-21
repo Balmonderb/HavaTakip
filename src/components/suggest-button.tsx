@@ -1,23 +1,27 @@
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
-import { whenLabel } from '@/components/trip-time';
-import { Spacing } from '@/constants/theme';
+import { FloatingButtonSize, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
+import { planLimits } from '@/lib/departure';
+import { whenLabel } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
-import { suggestDeparture, type Suggestion } from '@/lib/suggest';
+import { suggestDeparture, suggestionExpired, type Suggestion } from '@/lib/suggest';
 import { planTrip, type TripRequest } from '@/lib/trip';
 import { summarize } from '@/lib/trip-text';
+import { FORECAST_DAYS } from '@/lib/weather';
 
 type Result =
   | { kind: 'needPlaces' }
   | { kind: 'checking' }
   | { kind: 'none' }
   | { kind: 'found'; suggestion: Suggestion }
+  /** Uygula'ya basildiginda onerilen saat gecmisti; yeniden aranmasi istenir. */
+  | { kind: 'expired' }
   | { kind: 'error'; error: unknown };
 
 type Props = {
@@ -44,12 +48,26 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
     const id = ++latest.current;
     setResult({ kind: 'checking', for: key });
     try {
-      const suggestion = suggestDeparture(await planTrip(request));
+      // Oneri plan bolumunun sinirlari icinde kalsin: en erken saatten once olursa plan onu
+      // kendiliginden ileri alir, ust siniri asarsa − ile saatler geri ziplar.
+      const limits = planLimits(FORECAST_DAYS);
+      const suggestion = suggestDeparture(await planTrip(request), limits.min.getTime(), limits.max.getTime());
       if (id !== latest.current) return;
       setResult(suggestion ? { kind: 'found', suggestion, for: key } : { kind: 'none', for: key });
     } catch (error) {
       if (id === latest.current) setResult({ kind: 'error', error, for: key });
     }
+  }
+
+  function apply(suggestion: Suggestion) {
+    if (suggestionExpired(suggestion.departure, FORECAST_DAYS)) {
+      setResult({ kind: 'expired', for: key });
+      // Android'de kartin canli bolgesi okur; iOS'ta (VoiceOver) ayrica duyurulur.
+      if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t.planner.suggestExpired);
+      return;
+    }
+    onApply(suggestion.departure);
+    setResult(null);
   }
 
   const bottom = insets.bottom + Spacing.three;
@@ -58,7 +76,7 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
       {shown && (
         <View
           accessibilityLiveRegion="polite"
-          style={[styles.card, { bottom: bottom + 64, backgroundColor: theme.background, borderColor: theme.accent }]}>
+          style={[styles.card, { bottom: bottom + FloatingButtonSize + Spacing.two, backgroundColor: theme.background, borderColor: theme.accent }]}>
           <View style={styles.cardRow}>
             <View style={styles.grow}>
               {shown.kind === 'checking' && (
@@ -69,6 +87,7 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
               )}
               {shown.kind === 'needPlaces' && <ThemedText type="small">{t.planner.needPlaces}</ThemedText>}
               {shown.kind === 'none' && <ThemedText type="small">{t.planner.none}</ThemedText>}
+              {shown.kind === 'expired' && <ThemedText type="small">{t.planner.suggestExpired}</ThemedText>}
               {shown.kind === 'error' && (
                 <ThemedText type="small" themeColor="error">
                   {errorMessage(shown.error, t)}
@@ -92,14 +111,9 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
             </Pressable>
           </View>
           {shown.kind === 'found' && (
-            <Button
-              title={t.planner.apply}
-              onPress={() => {
-                onApply(shown.suggestion.departure);
-                setResult(null);
-              }}
-            />
+            <Button title={t.planner.apply} onPress={() => apply(shown.suggestion)} />
           )}
+          {shown.kind === 'expired' && <Button title={t.planner.checkAgain} onPress={check} />}
         </View>
       )}
 
@@ -135,12 +149,12 @@ const styles = StyleSheet.create({
     left: Spacing.three,
     // Sagdaki geri bildirim balonuna yer birakir.
     maxWidth: '70%',
-    height: 56,
+    height: FloatingButtonSize,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
     paddingHorizontal: Spacing.three,
-    borderRadius: 28,
+    borderRadius: FloatingButtonSize / 2,
     borderWidth: 1.5,
     ...shadow,
   },

@@ -1,5 +1,6 @@
 import type { LatLon, RouteStep } from './geo.ts';
 import { request, UserError } from './http.ts';
+import { RouteCache } from './route-cache.ts';
 
 /** Haritalar'da secilen kacinma tercihleri. Google hepsini, Apple ucretli yol ve otoyolu
  * uygular; OSRM'in ucretsiz sunucusu `exclude` desteklemiyor. */
@@ -37,10 +38,15 @@ export function setAppleRouter(router: AppleRouter | null) {
 
 const GOOGLE_KEY = process.env.EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY;
 
-/** Bu cihazdaki rota servisinin uygulayabildigi kacinma tercihleri. */
+/** Trafigi bilen bir servis (Google ya da Apple) ayarli mi; degilse her rota OSRM'den gelir. */
+export function hasTrafficRouter(): boolean {
+  return Boolean(GOOGLE_KEY) || appleRouter !== null;
+}
+
+/** Bu cihazdaki ilk rota servisinin uygulayabildigi kacinma tercihleri (Apple once gelir). */
 export function supportedAvoid(): Avoid[] {
-  if (GOOGLE_KEY) return ['tolls', 'highways', 'ferries'];
-  return appleRouter ? ['tolls', 'highways'] : [];
+  if (appleRouter) return ['tolls', 'highways'];
+  return GOOGLE_KEY ? ['tolls', 'highways', 'ferries'] : [];
 }
 const GOOGLE_FIELDS = [
   'routes.distanceMeters',
@@ -169,28 +175,76 @@ async function osrmRoute(stops: LatLon[]): Promise<Route> {
   };
 }
 
-/** Sirayla Google (anahtar varsa), Apple Haritalar (iPhone) ve OSRM denenir. */
+/**
+ * Sirayla Apple Haritalar (iPhone, ucretsiz), Google (anahtar varsa, ucretli) ve OSRM denenir.
+ * Apple once gelir ki iPhone'da ucretli Google istegi yalnizca Apple rota veremezse atilsin.
+ */
 export async function fetchRoute(
   stops: RouteStop[],
   departure: Date,
   avoid: Avoid[] = []
 ): Promise<Route> {
   let route: Route | undefined;
-  if (GOOGLE_KEY) {
+  if (appleRouter) {
+    try {
+      route = await appleRoute(appleRouter, stops, departure, avoid);
+    } catch (error) {
+      console.warn('Apple rotası alınamadı, Google deneniyor:', error);
+    }
+  }
+  if (!route && GOOGLE_KEY) {
     try {
       route = await googleRoute(stops, departure, avoid, GOOGLE_KEY);
     } catch (error) {
       console.warn('Google rotası alınamadı, OSRM deneniyor:', error);
     }
   }
-  if (!route && appleRouter) {
-    try {
-      route = await appleRoute(appleRouter, stops, departure, avoid);
-    } catch (error) {
-      console.warn('Apple rotası alınamadı, OSRM deneniyor:', error);
-    }
-  }
   route ??= await osrmRoute(stops);
   if (!(route.duration > 0)) throw new UserError('samePlace');
   return route;
+}
+
+/** Plan bolumu, oneri ve sonuc ekrani ayni rotayi ayni saat icin bir kez sorsun diye paylasilir. */
+const routeCache = new RouteCache<Route>(hasTrafficRouter);
+
+/** Suren istekler (`rota|saat`): ayni istek bitmeden yeniden sorulursa ayni cevap beklenir. */
+const pending = new Map<string, Promise<Route>>();
+
+/**
+ * `fetchRoute` ile ayni, ama ayni rota ve saat icin onbellekteki sonucu dondurur. Ayni istek hala
+ * suruyorsa yenisi atilmaz, ona katilinir. Istek bitince (basari ya da hata) bekleyenlerden
+ * silinir; hatalar saklanmaz, sonraki cagri yeniden sorar.
+ */
+const cacheKey = (stops: RouteStop[], departure: Date, avoid: Avoid[]) =>
+  [JSON.stringify([stops, avoid]), String(departure.getTime())] as const;
+
+/** Onbellekteki rota (varsa); hic istek atmaz. Plan bolumu sureyi cizerken buna bakar. */
+export function peekRoute(stops: RouteStop[], departure: Date, avoid: Avoid[] = []): Route | undefined {
+  return routeCache.get(...cacheKey(stops, departure, avoid));
+}
+
+export function fetchRouteCached(stops: RouteStop[], departure: Date, avoid: Avoid[] = []): Promise<Route> {
+  const [key, time] = cacheKey(stops, departure, avoid);
+  const cached = routeCache.get(key, time);
+  if (cached) return Promise.resolve(cached);
+  const id = `${key}|${time}`;
+  const inFlight = pending.get(id);
+  if (inFlight) return inFlight;
+  const request = fetchRoute(stops, departure, avoid)
+    .then((route) => {
+      // Bu arada onbellek bosaltildiysa (clearRouteCache) eski sonuc yazilmaz.
+      if (pending.get(id) === request) routeCache.set(key, time, route);
+      return route;
+    })
+    .finally(() => {
+      if (pending.get(id) === request) pending.delete(id);
+    });
+  pending.set(id, request);
+  return request;
+}
+
+/** Testler icin: paylasilan rota onbellegini ve suren istekleri bosaltir. */
+export function clearRouteCache() {
+  routeCache.clear();
+  pending.clear();
 }

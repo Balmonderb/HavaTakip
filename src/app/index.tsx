@@ -8,12 +8,12 @@ import { FeedbackButton } from '@/components/feedback-button';
 import { PlaceInput, type PlaceField } from '@/components/place-input';
 import { SuggestButton } from '@/components/suggest-button';
 import { ThemedText } from '@/components/themed-text';
-import { TripTimeButton } from '@/components/trip-time';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { TripPlanner } from '@/components/trip-planner';
+import { FloatingButtonSize, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useRecentTrips } from '@/hooks/use-recent-trips';
 import { useTheme } from '@/hooks/use-theme';
-import { tripTimeRequest, type TripTime } from '@/lib/departure';
+import { effectivePlan, nextQuarter, tripTimeRequest, type Plan, type TripTime } from '@/lib/departure';
 import type { LatLon } from '@/lib/geo';
 import type { RecentTrip } from '@/lib/history';
 import { errorMessage, UserError } from '@/lib/http';
@@ -23,6 +23,7 @@ import { searchPlaces, type Place } from '@/lib/places';
 import { takeShared } from '@/lib/shared-inbox';
 import type { Language } from '@/lib/strings';
 import type { TripRequest } from '@/lib/trip';
+import { FORECAST_DAYS } from '@/lib/weather';
 
 const EMPTY: PlaceField = { text: '', place: null };
 
@@ -47,7 +48,11 @@ export default function TripForm() {
   const [destination, setDestination] = useState(EMPTY);
   const [via, setVia] = useState<(LatLon & { query?: string })[]>([]);
   const [avoid, setAvoid] = useState<Avoid[]>([]);
-  const [time, setTime] = useState<TripTime>({ timing: 'now' });
+  const [planOpen, setPlanOpen] = useState(false);
+  const [plan, setPlan] = useState<Plan>(() => ({ mode: 'depart', date: nextQuarter() }));
+  // Plan bolumu kapaliyken yolculuk "hemen" baslar. Saat, gonderildigi anda gecerli araliga cekilir.
+  const timeAt = (now = new Date()): TripTime =>
+    planOpen ? { timing: plan.mode, date: effectivePlan(plan, FORECAST_DAYS, now).date } : { timing: 'now' };
   const { recent, remember } = useRecentTrips();
   const [link, setLink] = useState('');
   const [importing, setImporting] = useState(false);
@@ -103,6 +108,11 @@ export default function TripForm() {
     };
   }
 
+  /** Plan bolumunu acar / kapatir; gecmiste kalan secim `effectivePlan` ile one alinir. */
+  function togglePlan() {
+    setPlanOpen(!planOpen);
+  }
+
   /** Son aramalardan birini forma yazar; kalkis zamani oldugu gibi kalir. */
   function pickRecent(trip: RecentTrip) {
     latestImport.current++; // devam eden bir link aktarimi formu ezmesin
@@ -115,15 +125,18 @@ export default function TripForm() {
     setError(null);
   }
 
-  /** Formdaki yolculuk; baslangic ya da varis secilmemisse null. */
-  function buildRequest(): TripRequest | null {
-    if (!origin.place || !destination.place) return null;
-    return { origin: origin.place, destination: destination.place, via, avoid, ...tripTimeRequest(time) };
-  }
-  const formKey = JSON.stringify([origin.place, destination.place, via, avoid, time]);
+  const stops = origin.place && destination.place ? [origin.place, ...via, destination.place] : null;
 
-  function submit() {
-    const trip = buildRequest();
+  /** Formdaki yolculuk; baslangic ya da varis secilmemisse null. */
+  function buildRequest(when: TripTime = timeAt()): TripRequest | null {
+    if (!origin.place || !destination.place) return null;
+    return { origin: origin.place, destination: destination.place, via, avoid, ...tripTimeRequest(when) };
+  }
+  // Kullanicinin secimiyle kurulur; zaman ilerleyince degismez, acik oneri gizlenmez.
+  const formKey = JSON.stringify([origin.place, destination.place, via, avoid, planOpen && plan]);
+
+  function submit(when: TripTime) {
+    const trip = buildRequest(when);
     if (!trip || !origin.place || !destination.place) {
       setError(new UserError('pickPlaces'));
       return;
@@ -137,8 +150,11 @@ export default function TripForm() {
     <View style={styles.screen}>
       <ScrollView
         automaticallyAdjustKeyboardInsets
-        // Alttaki balonlar son satirlari ortmesin.
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
+        // Alttaki balonlar son satirlari ortmesin: balonun alt boslugu + yuksekligi + ara bosluk.
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + Spacing.three + FloatingButtonSize + Spacing.four },
+        ]}
         keyboardShouldPersistTaps="handled">
         <PlaceInput
           label={t.form.origin}
@@ -161,8 +177,6 @@ export default function TripForm() {
           </View>
         )}
 
-        <TripTimeButton value={time} onChange={setTime} />
-
         {notice && (
           <ThemedText type="small">
             {notice.hasOrigin ? t.form.imported : t.form.importedNoOrigin}
@@ -180,7 +194,20 @@ export default function TripForm() {
             {errorMessage(error, t)}
           </ThemedText>
         )}
-        <Button title={t.form.submit} onPress={submit} />
+        <Button large title={t.planner.leaveNow} onPress={() => submit({ timing: 'now' })} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={planOpen ? t.planner.closePlan : t.planner.planLater}
+          accessibilityState={{ expanded: planOpen }}
+          onPress={togglePlan}
+          style={({ pressed }) => [styles.planLink, pressed && { opacity: 0.6 }]}>
+          <ThemedText type="small" themeColor="accent" style={styles.planLinkText}>
+            {planOpen ? t.planner.closePlan : `${t.planner.planLater} ›`}
+          </ThemedText>
+        </Pressable>
+        {planOpen && (
+          <TripPlanner plan={plan} setPlan={setPlan} stops={stops} avoid={avoid} onSubmit={() => submit(timeAt())} />
+        )}
 
         {recent.length > 0 && (
           <View style={styles.recent}>
@@ -226,9 +253,13 @@ export default function TripForm() {
         </View>
       </ScrollView>
       <SuggestButton
-        build={buildRequest}
+        build={() => buildRequest()}
         formKey={formKey}
-        onApply={(date) => setTime({ timing: 'depart', date })}
+        onApply={(date) => {
+          // Gecmis oneri buraya gelmez: SuggestButton uygulamadan once kontrol eder, yeniden aratir.
+          setPlan({ mode: 'depart', date });
+          setPlanOpen(true);
+        }}
       />
       <FeedbackButton />
     </View>
@@ -246,6 +277,8 @@ const styles = StyleSheet.create({
   },
   via: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   grow: { flex: 1 },
+  planLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: -Spacing.two },
+  planLinkText: { fontWeight: 600 },
   recent: { gap: Spacing.two },
   recentRow: { minHeight: 48, justifyContent: 'center', borderRadius: 10, paddingHorizontal: 12, paddingVertical: Spacing.two },
   link: { gap: Spacing.two, borderTopWidth: 1, paddingTop: Spacing.three, marginTop: Spacing.two },

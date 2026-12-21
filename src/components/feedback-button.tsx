@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { FloatingButtonSize, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import { FEEDBACK_FORM, sendFeedback, type FeedbackType } from '@/lib/feedback';
@@ -136,9 +136,9 @@ const styles = StyleSheet.create({
   balloon: {
     position: 'absolute',
     right: Spacing.three,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: FloatingButtonSize,
+    height: FloatingButtonSize,
+    borderRadius: FloatingButtonSize / 2,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
