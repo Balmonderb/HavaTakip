@@ -2,7 +2,7 @@ This is an Expo/React Native mobile application. Prioritize mobile-first pattern
 
 ## Development workflow (mandatory)
 
-Every request to change code, configuration, tests or documentation follows the SDLC workflow in `docs/sdlc/workflow.md`, run by the main session with the `sdlc` skill (`/sdlc <request>`). It covers specialist agents, task records in `docs/sdlc/tasks/`, quality gates and git rules. Questions, explanations and read-only investigation don't need it. A stage may be skipped only as the workflow's tracks allow or when a stakeholder explicitly waives it; record the reason in the task record.
+Every request to change code, configuration, tests or documentation follows the SDLC workflow in `docs/sdlc/workflow.md`, run by the main session with the `sdlc` skill (`/sdlc <request>`). It covers specialist agents, task records in `docs/sdlc/tasks/`, quality gates and git rules. Questions, explanations and read-only investigation don't need it. A stage may be skipped only as the workflow's tracks allow or when a stakeholder explicitly waives it; record the reason in the task record. The light lane (workflow §2) has no task record: its reason goes in the pull request.
 
 Project knowledge to read before changing things: `docs/knowledge/` (architecture, testing, decisions, known issues). Stakeholder guide: `docs/sdlc/README.md`. Do not add a `CLAUDE.md`: Claude Code reads this file only while no CLAUDE.md exists.
 

@@ -71,7 +71,7 @@ const hasLong = (args: string[], ...names: string[]) =>
   args.some((arg) => names.some((name) => arg === name || arg.startsWith(`${name}=`)));
 
 /** Global git options whose value is the next token (`--git-dir=x` is one token and needs no skip). */
-const VALUE_OPTIONS = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env']);
+const VALUE_OPTIONS = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env', '--attr-source']);
 
 /** `git [-C dir] [--git-dir d] [-c k=v] <sub> args...` → sub and args. */
 function gitCall(tokens: string[]): { sub: string; args: string[] } | null {

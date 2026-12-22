@@ -30,18 +30,18 @@ The manager picks a track at intake and records why. When in doubt, take the lar
 | **L** large or risky | new dependency or native code, `app.json`/permissions/privacy change, data leaving the device, a new service or key, a change to a recorded decision, cross-cutting refactor | all stages, plus stakeholder approval at G1 and G2 |
 | **D** docs or process only | no code or config change | 1, 8, 9; G4 still runs |
 
-Code review (G6) and the automated checks (G4) are never skipped for a code change, on any track, except in the light lane below.
+The automated checks (G4) are never skipped. Code review (G6) is never skipped for a code change, on any track; the only exception is the light lane below, where the stakeholder's pull request review takes its place.
 
 ### Light lane
 
 For changes too small to need a task record (D-011). A change qualifies only if it is one of:
 
-- tests only (new or changed tests in `tests/`, no app code);
+- tests only: new tests, or stronger assertions in existing ones, in `tests/` (no app code);
 - comments only;
 - a typo or copy fix in docs, or in a string with no change to its meaning or length class (a wording change that might wrap or truncate on a device is not light);
-- a one-line config change with no behavior change (a lint rule severity, an editor setting, a script alias).
+- a one-line config change with no behavior change and no effect on the checks (an editor setting, a new script alias).
 
-It never qualifies when it touches `.claude/` (agents, skills, hooks, settings: these change how every session works), app logic, a dependency or the lockfile, `app.json`/`app.config.js`, permissions or privacy, or more than one of the kinds above. When in doubt, use track S.
+It never qualifies when it touches `.claude/` (agents, skills, hooks, settings: these change how every session works), app logic, a dependency or the lockfile, `app.json`/`app.config.js`, permissions or privacy, or more than one of the kinds above. It also never qualifies when it could weaken the checks: deleting, skipping or loosening a test; changing test infrastructure (`tests/render-hook.ts`, `tests/sdlc-tooling.test.ts`); turning a lint rule down or off; or changing the `lint`, `typecheck` or `test` scripts, `eslint.config.js` or `tsconfig.json`. When in doubt, use track S.
 
 In the light lane:
 

@@ -58,7 +58,7 @@ After merging `origin/main` (#8) into the branch and installing the dev dependen
 | G3 Implementation complete | PASS | diff: 2 hooks, 1 agent file, tests, 4 docs; no app code | 2026-12-22 |
 | G4 Automated checks pass | PASS | checks.md: lint, typecheck, 77 tests pass (first run FAIL: `path.PlatformPath` missing from @types/node; changed to `typeof path`) | 2026-12-22 |
 | G5 Acceptance verified | PASS | AC-2: test "path-guard: Windows ta baska surucuye yazmak engellenir"; AC-3: four new blocked cases in the git-guard test; AC-1, AC-4: diff read; AC-5: checks.md | 2026-12-22 |
-| G6 Review clear | – | | |
+| G6 Review clear | PASS (pending re-review of the fixes) | review.md: APPROVE at 06edcee, 0 BLOCKER, 0 MAJOR, 4 MINOR, 2 NIT; all six fixed | 2026-12-22 |
 | G7 Docs updated | – | | |
 | G8 Ready for review | – | | |
 
@@ -77,6 +77,8 @@ After merging `origin/main` (#8) into the branch and installing the dev dependen
 ## Activity log
 - 2026-12-22 manager: merged `origin/main` (#8) into the branch; installed the missing #8 dev dependencies; baseline PASS (76 tests). Task created (track S).
 - 2026-12-22 manager: path-guard checks the target against the repo and temp with `path.relative` (absolute result = other drive = outside); confirmed the old code returned null for `D:\Other\notes.txt`. git-guard skips the values of git's value options. testing.md, qa-engineer step 3, light lane (workflow §2, README, D-011), README limitations (nested shells; `main` has no branch protection, checked through the GitHub API). Checks PASS, 77 tests.
+- 2026-12-22 code-reviewer: APPROVE at 06edcee with 4 MINOR (`--attr-source` not skipped; workflow sentence read as if G4 could be skipped; light lane allowed changes that weaken the checks; light lane not wired into AGENTS.md, the sdlc skill and the PR template) and 2 NIT (`await renderHook`; allowed-case tests for value options).
+- 2026-12-22 manager: fixed all six; checks PASS (77 tests, new cases inside existing tests).
 
 ## Remaining manual steps
 - [ ] Update the PR #9 description (test count) on GitHub

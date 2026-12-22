@@ -74,5 +74,5 @@ Active · 2026-12-21 · Claude as manager · Claude Code memory docs
 Active · 2026-12-22 · proposed by balmonderb (PR #9 review), agreed by Baran · [workflow §2](../sdlc/workflow.md#light-lane)
 
 - **Context**: track S still takes a task record and an agent review; for a test-only or comment-only change that cost more than the change.
-- **Decision**: tests-only, comment-only, typo/copy and one-line no-behavior config changes may skip the task record and G6; the automated checks still run, the PR states why the change qualifies, and the stakeholder's PR review replaces G6. Changes to `.claude/`, app logic, dependencies, `app.json`, permissions or privacy never qualify.
+- **Decision**: tests-only, comment-only, typo/copy and one-line no-behavior config changes may skip the task record and G6; the automated checks still run, the PR states why the change qualifies, and the stakeholder's PR review replaces G6. Changes to `.claude/`, app logic, dependencies, `app.json`, permissions or privacy never qualify, nor anything that could weaken the checks (removing or loosening tests, test infrastructure, lint, typecheck or test configuration).
 - **Alternatives**: always track S (rejected: overhead for trivial work); stakeholder waivers case by case (rejected: the rule would be applied unevenly).

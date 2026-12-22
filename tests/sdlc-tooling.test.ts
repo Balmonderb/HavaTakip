@@ -41,6 +41,7 @@ test('git-guard: zorla push, main e push, is kaybettiren komutlar ve yayin engel
     '& "C:\\Program Files\\Git\\cmd\\git.exe" push -f origin feature/x',
     'git push origin main 2>&1',
     'git --git-dir .git push --force',
+    'git --attr-source HEAD push --force',
     'git --git-dir=.git push --force',
     'git --work-tree . reset --hard',
     'git --git-dir .git --work-tree . clean -fd',
@@ -62,6 +63,9 @@ test('git-guard: main uzerinde commit, birlestirme ve dogrudan push engellenir',
 
 test('git-guard: olagan komutlara ve mesaj icindeki metne izin verilir', () => {
   const allowed = [
+    'git --git-dir .git status',
+    'git --git-dir=.git log --oneline',
+    'git -c core.pager=cat log',
     'git status',
     'git diff --stat main...HEAD',
     'git log --oneline -5',

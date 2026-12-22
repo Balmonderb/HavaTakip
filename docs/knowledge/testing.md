@@ -32,7 +32,7 @@ Hooks can be tested (see below), but there is no component or screen test setup 
 Hooks in `src/hooks/` are tested with real React in `node:test`; `tests/use-route-duration.test.ts` is the example.
 
 - Import `tests/render-hook.ts` first, then load the hook and anything that uses `@/` paths with `await import(...)`. `render-hook.ts` registers the `@/` resolver, compiles `src/hooks/*` with the React Compiler (as the app does, `app.json` `reactCompiler`), and sets up a happy-dom `window`. A static import would load the hook before that.
-- `renderHook(hook, props)` returns `renders` (every value the hook returned), `last()`, `rerender(props)` and `unmount()`. Wrap anything that updates state in `act`.
+- `await renderHook(hook, props)` (it is async) returns `renders` (every value the hook returned), `last()`, `rerender(props)` and `unmount()`. Wrap anything that updates state in `act`.
 - Time: `t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now })`, then advance with `act(async () => t.mock.timers.tick(ms))`. This covers debounces and "now" ticks without real waiting.
 - If the React Compiler cannot compile a hook, the loader throws ("React Compiler … dosyasini derlemedi") instead of silently testing uncompiled code. Fix the hook (the app would run it uncompiled too) rather than the loader.
 - Dependencies for this setup (`happy-dom`, `@babel/core`, `babel-plugin-react-compiler`, `@types/react-dom`) are dev dependencies; after pulling a change to them, run `npm install`, or typecheck and tests fail with "Cannot find module 'happy-dom'".
