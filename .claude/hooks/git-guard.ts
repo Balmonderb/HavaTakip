@@ -70,13 +70,16 @@ const hasShort = (args: string[], letter: string) =>
 const hasLong = (args: string[], ...names: string[]) =>
   args.some((arg) => names.some((name) => arg === name || arg.startsWith(`${name}=`)));
 
-/** `git [-C dir] [-c k=v] <sub> args...` → sub and args. */
+/** Global git options whose value is the next token (`--git-dir=x` is one token and needs no skip). */
+const VALUE_OPTIONS = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env']);
+
+/** `git [-C dir] [--git-dir d] [-c k=v] <sub> args...` → sub and args. */
 function gitCall(tokens: string[]): { sub: string; args: string[] } | null {
   const start = tokens.findIndex(isGit);
   if (start < 0) return null;
   let i = start + 1;
   while (i < tokens.length && tokens[i].startsWith('-')) {
-    i += tokens[i] === '-C' || tokens[i] === '-c' ? 2 : 1;
+    i += VALUE_OPTIONS.has(tokens[i]) ? 2 : 1;
   }
   if (i >= tokens.length) return null;
   return { sub: tokens[i], args: tokens.slice(i + 1) };

@@ -69,3 +69,10 @@ Active (pending stakeholder review) · 2026-12-21 · Claude as manager, for Bara
 Active · 2026-12-21 · Claude as manager · Claude Code memory docs
 
 - **Reason**: Claude Code reads `AGENTS.md` only when there is no `CLAUDE.md`. One file also serves other AI tools. Adding a CLAUDE.md would silently drop AGENTS.md unless it imports it (`@AGENTS.md`).
+
+### D-011 Light lane for trivial changes
+Active · 2026-12-22 · proposed by balmonderb (PR #9 review), agreed by Baran · [workflow §2](../sdlc/workflow.md#light-lane)
+
+- **Context**: track S still takes a task record and an agent review; for a test-only or comment-only change that cost more than the change.
+- **Decision**: tests-only, comment-only, typo/copy and one-line no-behavior config changes may skip the task record and G6; the automated checks still run, the PR states why the change qualifies, and the stakeholder's PR review replaces G6. Changes to `.claude/`, app logic, dependencies, `app.json`, permissions or privacy never qualify.
+- **Alternatives**: always track S (rejected: overhead for trivial work); stakeholder waivers case by case (rejected: the rule would be applied unevenly).

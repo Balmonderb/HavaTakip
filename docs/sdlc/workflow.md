@@ -30,7 +30,25 @@ The manager picks a track at intake and records why. When in doubt, take the lar
 | **L** large or risky | new dependency or native code, `app.json`/permissions/privacy change, data leaving the device, a new service or key, a change to a recorded decision, cross-cutting refactor | all stages, plus stakeholder approval at G1 and G2 |
 | **D** docs or process only | no code or config change | 1, 8, 9; G4 still runs |
 
-Code review (G6) and the automated checks (G4) are never skipped for a code change, on any track.
+Code review (G6) and the automated checks (G4) are never skipped for a code change, on any track, except in the light lane below.
+
+### Light lane
+
+For changes too small to need a task record (D-011). A change qualifies only if it is one of:
+
+- tests only (new or changed tests in `tests/`, no app code);
+- comments only;
+- a typo or copy fix in docs, or in a string with no change to its meaning or length class (a wording change that might wrap or truncate on a device is not light);
+- a one-line config change with no behavior change (a lint rule severity, an editor setting, a script alias).
+
+It never qualifies when it touches `.claude/` (agents, skills, hooks, settings: these change how every session works), app logic, a dependency or the lockfile, `app.json`/`app.config.js`, permissions or privacy, or more than one of the kinds above. When in doubt, use track S.
+
+In the light lane:
+
+1. No task folder; the branch rules of section 8 still apply.
+2. The automated checks still run (`/quality-gates` without `--out`), and their summary line goes in the pull request.
+3. The pull request says "Light lane: <which kind above> — <why it qualifies>".
+4. The stakeholder's review of the pull request takes the place of G6. If they disagree that it qualifies, it goes back through track S.
 
 ## 3. Stages
 

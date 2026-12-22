@@ -40,6 +40,10 @@ test('git-guard: zorla push, main e push, is kaybettiren komutlar ve yayin engel
     'eas build --profile production',
     '& "C:\\Program Files\\Git\\cmd\\git.exe" push -f origin feature/x',
     'git push origin main 2>&1',
+    'git --git-dir .git push --force',
+    'git --git-dir=.git push --force',
+    'git --work-tree . reset --hard',
+    'git --git-dir .git --work-tree . clean -fd',
   ];
   for (const command of blocked) {
     assert.ok(checkCommand(command, 'feature/x'), `engellenmeli: ${command}`);
@@ -93,6 +97,21 @@ test('path-guard: ajan yalnizca kendi alanina ve gecici klasore yazabilir', () =
   assert.ok(checkWrite(path.join(root, '..', 'elsewhere.txt'), root, allowed));
   const temp = path.join(os.tmpdir(), 'probe.txt');
   assert.equal(checkWrite(temp, root, allowed, os.tmpdir()), null);
+});
+
+test('path-guard: Windows ta baska surucuye yazmak engellenir (path.win32, her isletim sisteminde)', () => {
+  const win = path.win32;
+  const root = 'C:\\Users\\x\\HavaTakip';
+  const temp = 'C:\\Users\\x\\AppData\\Local\\Temp';
+  const allowed = ['tests/', 'docs/sdlc/tasks/'];
+  const check = (file: string) => checkWrite(file, root, allowed, temp, win);
+  assert.ok(check('D:\\Other\\notes.txt'), 'baska surucu');
+  assert.ok(check('D:\\Users\\x\\AppData\\Local\\Temp\\probe.txt'), 'baska surucude ayni yol');
+  assert.ok(check('C:\\Users\\x\\AppData\\Local\\Tempx\\probe.txt'), 'gecici klasor adiyla baslayan baska klasor');
+  assert.ok(check('C:\\Users\\x\\HavaTakip\\src\\lib\\trip.ts'));
+  assert.equal(check('C:\\Users\\x\\AppData\\Local\\Temp\\claude\\probe.txt'), null);
+  assert.equal(check('c:\\users\\x\\havatakip\\tests\\lib.test.ts'), null, 'surucu ve klasor harfleri buyuk-kucuk farkli');
+  assert.equal(check('docs\\sdlc\\tasks\\2026-12-22-x\\review.md'), null);
 });
 
 test('run-gates: node:test ve ESLint ozetlerini okur', () => {

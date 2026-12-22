@@ -10,15 +10,31 @@ import { fileURLToPath } from 'node:url';
 
 const normalize = (value: string) => value.replace(/\\/g, '/').replace(/\/+$/, '');
 
-/** Returns why writing `file` is blocked, or null when it is allowed. */
-export function checkWrite(file: string, root: string, allowed: string[], tempDir = os.tmpdir()): string | null {
-  const absolute = path.resolve(root, file);
-  const relative = normalize(path.relative(root, absolute));
-  const outside = relative.startsWith('../') || relative === '..' || path.isAbsolute(relative);
-  if (outside) {
-    const inTemp = !normalize(path.relative(tempDir, absolute)).startsWith('..');
-    return inTemp ? null : `${normalize(absolute)} is outside the repository`;
+/**
+ * True when `target` is `base` or inside it. On Windows `relative` returns an absolute path for
+ * another drive (`D:\x` from `C:\`), which does not start with `..` but is still outside.
+ */
+function isInside(base: string, target: string, p: typeof path): boolean {
+  const relative = p.relative(base, target);
+  return !p.isAbsolute(relative) && relative !== '..' && !relative.startsWith(`..${p.sep}`);
+}
+
+/**
+ * Returns why writing `file` is blocked, or null when it is allowed. `p` is the path flavor
+ * (`path.win32` / `path.posix`); tests pass it so Windows rules run on every OS.
+ */
+export function checkWrite(
+  file: string,
+  root: string,
+  allowed: string[],
+  tempDir = os.tmpdir(),
+  p: typeof path = path
+): string | null {
+  const absolute = p.resolve(root, file);
+  if (!isInside(root, absolute, p)) {
+    return isInside(tempDir, absolute, p) ? null : `${normalize(absolute)} is outside the repository`;
   }
+  const relative = normalize(p.relative(root, absolute));
   const ok = allowed.some((entry) => {
     const prefix = normalize(entry);
     return entry.endsWith('/') ? relative === prefix || relative.startsWith(`${prefix}/`) : relative === prefix;

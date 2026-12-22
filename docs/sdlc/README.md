@@ -55,7 +55,7 @@ In Claude Code, in this repository:
 
 Writing the request in plain words ("fix the arrival note when the trip crosses midnight") works too: AGENTS.md makes the session use the workflow for any change. Questions and explanations don't start a task.
 
-The manager answers with the task id (for example `2026-12-21-widget-distance`), the track it chose and why, and the branch. Small changes take a short path (track S). Risky ones (new dependency, native code, permissions, privacy) take track L and need your approval of the requirements and the design.
+The manager answers with the task id (for example `2026-12-21-widget-distance`), the track it chose and why, and the branch. Small changes take a short path (track S). Tests-only, comment-only, typo and one-line config changes with no behavior change can skip the task record in the light lane (workflow §2): the checks still run, the pull request says why it qualifies, and your review of the pull request replaces the agent review. Risky ones (new dependency, native code, permissions, privacy) take track L and need your approval of the requirements and the design.
 
 ## While it runs
 
@@ -104,8 +104,8 @@ At the end of each task the manager writes a short retrospective in the task rec
 - **New or changed agents** load when a session starts. After pulling changes to `.claude/agents/`, start a new session (or open `/agents`) if an agent is reported as not found. Skills and AGENTS.md are picked up without a restart.
 - **Headless runs** (`claude -p`) from Windows PowerShell 5.1 cut a prompt at its first double quote. Pipe the prompt in instead: `$prompt | claude -p …`.
 - **No device testing by agents.** UI, maps, share sheet, widget and screen readers are checked by you; agents write the checklist and never mark it passed.
-- **The write limits are not a sandbox.** path-guard checks the Write and Edit tools; an agent could still write through a shell command. The role instructions are the main control and the hook is a backstop. git-guard reads commands and could miss an unusual form.
+- **The write limits are not a sandbox.** path-guard checks the Write and Edit tools; an agent could still write through a shell command. The role instructions are the main control and the hook is a backstop. git-guard reads the command text: it handles chains (`&&`, `;`, `|`), quoting and git's global options (`-C`, `-c`, `--git-dir`, `--work-tree`), but not a git command hidden inside another shell (`bash -c '…'`, `sh -c`, `pwsh -Command`), command substitution (`` `…` ``, `$(…)`), `eval`, aliases or scripts. These are not used in normal work. `main` has no branch protection on GitHub (checked 2026-12-22); turning it on (require a pull request) would make pushes to `main` impossible from any tool, not only from Claude.
 - **Cost and time**: the validation task (track M, 16 acceptance criteria) took 7 agent calls, about 20 minutes and about $11 of API usage; a small feedback round about $8 before IMP-003. All agents use the session's model; to save cost, give an agent a cheaper model with `model: sonnet` in its frontmatter.
 - **The manager's context** grows over a long task. If a session runs out, a new session continues with `/sdlc resume <task-id>` from the task record.
-- **GitHub**: the `gh` CLI is not installed on the Windows machine, so the manager cannot read PR comments or open PRs itself; paste comments in, and open PRs on github.com (or install `gh`).
+- **GitHub**: the `gh` CLI is not installed on the Windows machine, so the manager reads public PR reviews through the GitHub REST API with `curl` and cannot comment or open PRs itself; open PRs on github.com (or install `gh`).
 - **Product docs** (PRD, UX spec) are older than some decisions; see KI-1 and KI-2 in known-issues.
