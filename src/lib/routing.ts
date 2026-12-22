@@ -207,14 +207,13 @@ export async function fetchRoute(
 /** Plan bolumu, oneri ve sonuc ekrani ayni rotayi ayni saat icin bir kez sorsun diye paylasilir. */
 const routeCache = new RouteCache<Route>(hasTrafficRouter);
 
+/** Paylasilan rota onbellegi degisince haber verir (`useSyncExternalStore` icin). */
+export const subscribeRoutes = (listener: () => void) => routeCache.subscribe(listener);
+
 /** Suren istekler (`rota|saat`): ayni istek bitmeden yeniden sorulursa ayni cevap beklenir. */
 const pending = new Map<string, Promise<Route>>();
 
-/**
- * `fetchRoute` ile ayni, ama ayni rota ve saat icin onbellekteki sonucu dondurur. Ayni istek hala
- * suruyorsa yenisi atilmaz, ona katilinir. Istek bitince (basari ya da hata) bekleyenlerden
- * silinir; hatalar saklanmaz, sonraki cagri yeniden sorar.
- */
+/** Onbellek anahtari: [duraklar + kacinma tercihleri, saat]. */
 const cacheKey = (stops: RouteStop[], departure: Date, avoid: Avoid[]) =>
   [JSON.stringify([stops, avoid]), String(departure.getTime())] as const;
 
@@ -223,6 +222,11 @@ export function peekRoute(stops: RouteStop[], departure: Date, avoid: Avoid[] = 
   return routeCache.get(...cacheKey(stops, departure, avoid));
 }
 
+/**
+ * `fetchRoute` ile ayni, ama ayni rota ve saat icin onbellekteki sonucu dondurur. Ayni istek hala
+ * suruyorsa yenisi atilmaz, ona katilinir. Istek bitince (basari ya da hata) bekleyenlerden
+ * silinir; hatalar saklanmaz, sonraki cagri yeniden sorar.
+ */
 export function fetchRouteCached(stops: RouteStop[], departure: Date, avoid: Avoid[] = []): Promise<Route> {
   const [key, time] = cacheKey(stops, departure, avoid);
   const cached = routeCache.get(key, time);

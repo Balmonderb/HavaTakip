@@ -63,22 +63,31 @@ export type DurationStatus =
 /** Son hata: hangi rota, hangi saat, kacinci denemede. */
 export type DurationFailure = { route: string; time: string; attempt: number; error: unknown };
 
+/** En son gosterilen sure (sn) ve hangi rota, hangi saat icin oldugu. */
+export type LastDuration = { route: string; time: string; seconds: number };
+
 /**
- * Plan bolumundeki surenin durumu ve yeni istek gerekip gerekmedigi. Duraklar yoksa bos; onbellekte
- * varsa hazir; bu rota, saat ve denemede hata alindiysa hata (Yeniden dene `attempt`i artirana
- * kadar yeniden sorulmaz, hata gorunurken arkada istek olmaz); yoksa yukleniyor ve istek atilir.
+ * Plan bolumundeki surenin durumu ve yeni istek gerekip gerekmedigi. `cached`: onbellekteki sure
+ * (sn). Duraklar yoksa bos; onbellekte varsa hazir; bu rota, saat ve denemede hata alindiysa hata
+ * (Yeniden dene `attempt`i artirana kadar yeniden sorulmaz, hata gorunurken arkada istek olmaz);
+ * yoksa yukleniyor ve istek atilir.
+ * Kaydin suresi dolduysa (`last` ayni rota ve saat icinse) yenisi gelene kadar eski sure gosterilir;
+ * yenileme hata verirse hata gosterilir ve eski sureye donulmez.
  */
 export function durationStatus(
   route: string | null,
   time: string,
   attempt: number,
-  cached: Estimate | undefined,
-  failure: DurationFailure | null
+  cached: number | undefined,
+  failure: DurationFailure | null,
+  last: LastDuration | null = null
 ): DurationStatus & { fetch: boolean } {
   if (route === null) return { status: 'idle', fetch: false };
-  if (cached) return { status: 'ready', seconds: cached.seconds, fetch: false };
-  if (failure && failure.route === route && failure.time === time && failure.attempt === attempt) {
-    return { status: 'failed', error: failure.error, fetch: false };
+  if (cached !== undefined) return { status: 'ready', seconds: cached, fetch: false };
+  const failed = failure !== null && failure.route === route && failure.time === time;
+  if (failed && failure.attempt === attempt) return { status: 'failed', error: failure.error, fetch: false };
+  if (!failed && last !== null && last.route === route && last.time === time) {
+    return { status: 'ready', seconds: last.seconds, fetch: true };
   }
   return { status: 'loading', fetch: true };
 }

@@ -17,7 +17,7 @@ import { parseFeedbackForm, sendFeedback } from '../src/lib/feedback.ts';
 import { formatDay, whenLabel } from '../src/lib/format.ts';
 import { UserError } from '../src/lib/http.ts';
 import { FALLBACK_TTL_MS, MAX_ENTRIES, RouteCache, TRAFFIC_TTL_MS } from '../src/lib/route-cache.ts';
-import { cachedEstimate, durationStatus, estimateDuration, isPermanentRouteError, type Estimate } from '../src/lib/route-estimate.ts';
+import { cachedEstimate, durationStatus, estimateDuration, isPermanentRouteError } from '../src/lib/route-estimate.ts';
 import type { Route } from '../src/lib/routing.ts';
 import { addRecent, parseRecent, type RecentTrip } from '../src/lib/history.ts';
 import { isLanguage, LANGUAGES, STRINGS } from '../src/lib/strings.ts';
@@ -400,11 +400,25 @@ test('rota onbellegi: en fazla MAX_ENTRIES kayit, dolunca en eskisi silinir', ()
   assert.equal(cache.get('A', 'new')?.duration, 500);
 });
 
+test('rota onbellegi yazma ve bosaltmada haber verir, birakilinca vermez', () => {
+  const cache = new RouteCache<Route>();
+  let calls = 0;
+  const unsubscribe = cache.subscribe(() => calls++);
+  cache.set('A', '1', route(600, 'google'));
+  assert.equal(calls, 1);
+  cache.get('A', '1');
+  assert.equal(calls, 1);
+  cache.clear();
+  assert.equal(calls, 2);
+  unsubscribe();
+  cache.set('A', '1', route(600, 'google'));
+  assert.equal(calls, 2);
+});
+
 test('plan suresi durumu: bos, hazir, hata (Yeniden dene ile tekrar), yukleniyor', () => {
-  const estimate: Estimate = { seconds: 600, source: 'apple' };
   const failure = { route: 'R', time: 'depart|1', attempt: 0, error: new Error('x') };
   assert.deepEqual(durationStatus(null, 'depart|1', 0, undefined, null), { status: 'idle', fetch: false });
-  assert.deepEqual(durationStatus('R', 'depart|1', 0, estimate, failure), { status: 'ready', seconds: 600, fetch: false });
+  assert.deepEqual(durationStatus('R', 'depart|1', 0, 600, failure), { status: 'ready', seconds: 600, fetch: false });
   // Hata veren saatte arkada istek atilmaz.
   assert.deepEqual(durationStatus('R', 'depart|1', 0, undefined, failure), {
     status: 'failed',
@@ -415,6 +429,13 @@ test('plan suresi durumu: bos, hazir, hata (Yeniden dene ile tekrar), yukleniyor
   assert.deepEqual(durationStatus('R', 'depart|1', 1, undefined, failure), { status: 'loading', fetch: true });
   assert.deepEqual(durationStatus('R', 'depart|2', 0, undefined, failure), { status: 'loading', fetch: true });
   assert.deepEqual(durationStatus('S', 'depart|1', 0, undefined, failure), { status: 'loading', fetch: true });
+  // Suresi dolan kayit: eski sure gosterilir, arkada sorulur; baska saatte gosterilmez.
+  const last = { route: 'R', time: 'depart|1', seconds: 600 };
+  assert.deepEqual(durationStatus('R', 'depart|1', 0, undefined, null, last), { status: 'ready', seconds: 600, fetch: true });
+  assert.deepEqual(durationStatus('R', 'depart|2', 0, undefined, null, last), { status: 'loading', fetch: true });
+  // Yenileme hata verdiyse eski sure degil hata; Yeniden dene'den sonra yukleniyor.
+  assert.equal(durationStatus('R', 'depart|1', 0, undefined, failure, last).status, 'failed');
+  assert.deepEqual(durationStatus('R', 'depart|1', 1, undefined, failure, last), { status: 'loading', fetch: true });
 });
 
 test('gecerli plan: secim saklanir, saat her seferinde araliga cekilir', () => {

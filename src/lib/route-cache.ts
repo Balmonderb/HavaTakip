@@ -22,6 +22,7 @@ type Entry<T> = { value: T; expires: number };
  */
 export class RouteCache<T extends { source: Source }> {
   private entries = new Map<string, Entry<T>>();
+  private listeners = new Set<() => void>();
   private hasTrafficRouter: () => boolean;
   private clock: () => number;
 
@@ -50,9 +51,26 @@ export class RouteCache<T extends { source: Source }> {
       this.entries.delete(this.entries.keys().next().value!);
     }
     this.entries.set(key, { value, expires: this.clock() + ttl });
+    this.notify();
   }
 
   clear() {
     this.entries.clear();
+    this.notify();
+  }
+
+  /**
+   * Onbellege yazilinca ya da onbellek bosaltilinca cagrilir; donen fonksiyon dinlemeyi birakir.
+   * Suresi dolan kayit haber vermez, sonraki `get` gormez.
+   */
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notify() {
+    for (const listener of this.listeners) listener();
   }
 }

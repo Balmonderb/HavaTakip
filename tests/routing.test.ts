@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 // Anahtar modul yuklenirken okundugu icin once tanimlanir.
 process.env.EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY = 'test-key';
-const { clearRouteCache, fetchRoute, fetchRouteCached, setAppleRouter, supportedAvoid } = await import(
+const { clearRouteCache, fetchRoute, fetchRouteCached, peekRoute, setAppleRouter, supportedAvoid } = await import(
   '../src/lib/routing.ts'
 );
 
@@ -153,6 +153,30 @@ test('ayni rota ve saat icin suren istege katilinir, hata saklanmaz', async (t) 
   // Bitti ve onbellege yazildi.
   assert.equal(await fetchRouteCached(STOPS, departure), a);
   assert.equal(fetch.mock.callCount(), 3);
+  clearRouteCache();
+});
+
+test('onbellek istek surerken bosaltilirsa geciken sonuc yazilmaz', async (t) => {
+  clearRouteCache();
+  const finish: (() => void)[] = [];
+  const fetch = t.mock.method(globalThis, 'fetch', async () => {
+    await new Promise<void>((resolve) => finish.push(resolve));
+    return Response.json({ routes: [{ distanceMeters: 1, duration: '60s', legs: [{ steps: [] }] }] });
+  });
+  const departure = new Date(Date.now() + 3_600_000);
+
+  const late = fetchRouteCached(STOPS, departure);
+  clearRouteCache();
+  finish[0]();
+  await late;
+  assert.equal(peekRoute(STOPS, departure), undefined);
+
+  // Sonraki cagri yeniden sorar, onun sonucu yazilir.
+  const next = fetchRouteCached(STOPS, departure);
+  assert.equal(fetch.mock.callCount(), 2);
+  finish[1]();
+  const route = await next;
+  assert.equal(peekRoute(STOPS, departure), route);
   clearRouteCache();
 });
 
