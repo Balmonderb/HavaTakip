@@ -21,7 +21,7 @@ Input: `$ARGUMENTS`
 
 ## Stage 1: Intake
 1. Read workflow.md, then skim `docs/knowledge/decisions.md` and `known-issues.md` for anything the request touches. Check `docs/sdlc/tasks/*/task.md` for an active task on the same area; if there is one, ask whether this extends it.
-2. Classify the request (feature, bug, refactor, dependency, config, docs/process) and choose the track (workflow §2). Write one line on why. If the change qualifies for the light lane (workflow §2, read the exclusions), say so: create the branch, make the change, run `/quality-gates` without `--out`, commit, and give the stakeholder the PR line "Light lane: <kind> — <why>" with the checks summary; skip steps 4–5 and the later stages.
+2. Classify the request (feature, bug, refactor, dependency, config, docs/process) and choose the track (workflow §2). Write one line on why. If the change qualifies for the light lane (workflow §2, read the exclusions), say so, do step 3 (git), then make the change, run `/quality-gates` without `--out`, commit, and give the stakeholder the PR line "Light lane: <kind> — <why>" with the checks summary; skip steps 4–5 and the later stages.
 3. Git (workflow §8): `git status`. If the tree has changes this task did not make, stop and ask. Otherwise `git fetch origin`, then create the branch from `origin/main`, or from the base the stakeholder named.
 4. Create `docs/sdlc/tasks/<YYYY-MM-DD>-<slug>/task.md` from [task-template.md](task-template.md). Copy the request verbatim and note who asked.
 5. Record the baseline: run the quality-gates script on the fresh branch and put the summary line in task.md under Baseline. A later failure that is also in the baseline existed before the task.

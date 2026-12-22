@@ -1,8 +1,8 @@
 ## Automated checks
 
-- Commit: `06edcee` on `feature/ai-sdlc-workflow`
-- Uncommitted changes: 8 uncommitted file(s) included: .claude/hooks/git-guard.ts, .claude/skills/sdlc/SKILL.md, .github/pull_request_template.md, AGENTS.md, docs/knowledge/decisions.md, docs/knowledge/testing.md, docs/sdlc/workflow.md, tests/sdlc-tooling.test.ts
-- Run at: 2026-12-22T09:20:14.452Z · node v26.15.0 on win32
+- Commit: `178546f` on `feature/ai-sdlc-workflow`
+- Uncommitted changes: 3 uncommitted file(s) included: .claude/skills/sdlc/SKILL.md, .github/pull_request_template.md, docs/knowledge/testing.md
+- Run at: 2026-12-22T09:22:32.616Z · node v26.15.0 on win32
 - Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
 
 | Check | Command | Result | Exit | Time | Summary |

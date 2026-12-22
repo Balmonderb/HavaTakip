@@ -2,7 +2,7 @@
 
 <!-- Short summary and why. -->
 
-Task record: <!-- docs/sdlc/tasks/<task-id>/ (SDLC workflow), or for the light lane (docs/sdlc/workflow.md §2): "Light lane: <kind> — <why it qualifies>" -->
+Task record: <!-- docs/sdlc/tasks/<task-id>/ (SDLC workflow), for the light lane (docs/sdlc/workflow.md §2) "Light lane: <kind> — <why it qualifies>", or "none" outside the workflow -->
 
 ## Checks
 

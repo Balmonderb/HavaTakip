@@ -79,3 +79,49 @@ Fix: add `'git --git-dir .git status'`, `'git --git-dir=.git log --oneline'` and
 
 ## Handoff notes
 - Every finding is a manager edit (`.claude/hooks/git-guard.ts`, `docs/sdlc/workflow.md`, AGENTS.md, `.claude/skills/sdlc/SKILL.md`, `.github/pull_request_template.md`, `docs/knowledge/testing.md`, `tests/sdlc-tooling.test.ts`). After fixing them, send me the new commit for a re-review of the delta.
+
+## Re-review (178546f)
+- Scope: only the six findings above, in `git diff 06edcee..178546f` (git-guard.ts, SKILL.md, PR template, AGENTS.md, decisions.md, testing.md, workflow.md, sdlc-tooling.test.ts). The rest of the branch was not re-reviewed.
+- Date: 2026-12-22
+
+### Verdict
+APPROVE (no BLOCKER or MAJOR). All four MINOR findings are fixed; one NIT is only partly fixed. Two new NITs came from the fixes themselves. None of them blocks the merge.
+
+### Per finding
+| # | Finding | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | [MINOR] `--attr-source <tree-ish>` hides a force-push | **Fixed** | git-guard.ts:74 now has `--attr-source` in `VALUE_OPTIONS`; tests/sdlc-tooling.test.ts:44 adds the blocked case. Probe (below): `git --attr-source HEAD push --force`, `… push -f origin feature/x`, `… reset --hard` and `git --attr-source HEAD -C . push --force` are now BLOCKED; `git --attr-source HEAD status` / `log --oneline` are still allowed (no false block). |
+| 2 | [MINOR] workflow sentence suggests G4 can be skipped in the light lane | **Fixed** | workflow.md:33 now says G4 is never skipped and limits the light-lane exception to G6. Consistent with workflow.md:31 (track D "G4 still runs"), :48 (light lane step 2), :80 (G4 "nobody can override it") and D-011. |
+| 3 | [MINOR] light lane scope can weaken the gates | **Fixed** | workflow.md:39 limits tests-only to new tests or stronger assertions; :42 excludes changes that affect the checks; :44 adds an explicit list (deleting, skipping or loosening a test; `tests/render-hook.ts`, `tests/sdlc-tooling.test.ts`; lint rule down or off; `lint`/`typecheck`/`test` scripts, `eslint.config.js`, `tsconfig.json`). D-011 (decisions.md:77) says the same. These are the files the gates actually depend on (package.json:53-55, `eslint.config.js` and `tsconfig.json` exist at the root). Matches testing.md §Regression. |
+| 4 | [MINOR] light lane not wired into AGENTS.md, SKILL.md, PR template | **Fixed** (see new NITs A and B) | AGENTS.md:5 says the light lane's reason goes in the PR. SKILL.md:24 gives the light-lane path (branch, change, `/quality-gates` without `--out`, commit, PR line, skip steps 4–5 and later stages). `--out` is optional in run-gates.ts:4/:144, so this works. PR template:5 has the "Light lane: <kind> — <why it qualifies>" form. |
+| 5 | [NIT] `renderHook` is async | **Partly fixed** | testing.md:35 now says `await renderHook(...)` (it is async). It still does not say that `rerender` and `unmount` return promises too (tests/render-hook.ts:57,59). Low impact: both wrap `act`, and the example test awaits them. Optional: add "(`rerender` and `unmount` are async too)". |
+| 6 | [NIT] no allowed-case tests for value options | **Fixed** | tests/sdlc-tooling.test.ts:66-68 adds `git --git-dir .git status`, `git --git-dir=.git log --oneline` and `git -c core.pager=cat log` to the allowed list; all three return null in the probe. |
+
+### New findings introduced by the fixes
+
+**[NIT] .claude/skills/sdlc/SKILL.md:24 - Light lane steps come before the step 3 git checks**
+Problem: Step 2 tells the manager to "create the branch, make the change, … commit" and to skip steps 4–5. Step 3 (`git status`, stop on changes this task did not make, `git fetch origin`, branch from `origin/main`) is not skipped, but a manager reading in order has already branched and changed files by the time it reaches step 3. The dirty-tree check then cannot tell the task's changes from older ones. workflow.md:47 ("branch rules of section 8 still apply") limits the damage, and git-guard still blocks commits on `main`.
+Fix: point the lane at step 3 explicitly.
+```suggestion
+If the change qualifies for the light lane (workflow §2, read the exclusions), say so, do step 3, then make the change, run `/quality-gates` without `--out`, commit, and give the stakeholder the PR line "Light lane: <kind> — <why>" with the checks summary; skip steps 4–6 and the later stages.
+```
+(Whether step 6 still applies is up to the manager; a light-lane change should never conflict with a decision, so skipping it is safe.)
+
+**[NIT] .github/pull_request_template.md:5 - The "none" option was dropped**
+Problem: The old template allowed `"none"`, and my suggested fix kept it. The new text offers only a task record or a light-lane line. A stakeholder opening a PR by hand outside a Claude session (the template applies to every PR in the repo) now has no valid choice. Leaving the line blank would be ambiguous.
+Fix: `Task record: <!-- docs/sdlc/tasks/<task-id>/ (SDLC workflow), "Light lane: <kind> — <why it qualifies>" (docs/sdlc/workflow.md §2), or "none" -->`
+
+No contradictions found between the new light-lane text and the rest of workflow.md (§2 table, §4 G4/G8 rows, §8), SKILL.md, AGENTS.md, D-011 or docs/sdlc/README.md:58. README:58 summarizes the lane without the check-weakening exclusions, but it links to workflow §2, so that is acceptable.
+
+### Checks run (evidence)
+- `git rev-parse --short HEAD` → `178546f`; working tree clean.
+- git-guard probe (scratchpad script importing `checkCommand` from .claude/hooks/git-guard.ts, branch `feature/ai-sdlc-workflow`): BLOCKED `git --attr-source HEAD push --force`, `git --attr-source=HEAD push --force`, `git --attr-source HEAD push -f origin feature/x`, `git --attr-source HEAD reset --hard`, `git --attr-source HEAD -C . push --force`, `git --git-dir .git push --force`, `git --work-tree . reset --hard`. Allowed: `git --attr-source HEAD status`, `git --attr-source HEAD log --oneline`, `git --git-dir .git status`, `git --git-dir=.git log --oneline`, `git -c core.pager=cat log`.
+- Real git still accepts the separate-token form: `git --attr-source HEAD rev-parse --abbrev-ref HEAD` → `feature/ai-sdlc-workflow`.
+- `node --no-warnings --test tests/sdlc-tooling.test.ts` → `ℹ pass 10` / `ℹ fail 0`.
+- `npm test` → `ℹ tests 77` / `ℹ pass 77` / `ℹ fail 0`. Lint and typecheck were not re-run by me; checks.md records lint PASS and typecheck PASS (2026-12-22T09:20:14Z, 06edcee plus these 8 files uncommitted, which is the content of 178546f).
+
+### Security (delta)
+git-guard: the one missed block is closed and no new false blocks were found. The light lane can no longer be used to weaken tests, lint, typecheck or the test runner. No app code, secrets, `EXPO_PUBLIC_*` values, dependencies or `app.json` touched.
+
+### Handoff notes (re-review)
+- G6 can be marked PASS at 178546f. The two new NITs and the rest of NIT 5 are optional one-line manager edits (`.claude/skills/sdlc/SKILL.md`, `.github/pull_request_template.md`, `docs/knowledge/testing.md`). They need no further re-review.
