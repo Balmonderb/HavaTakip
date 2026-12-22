@@ -30,7 +30,6 @@ export type Plan = { mode: Timing; date: Date };
 /** − / + dugmelerinin adimi (dakika). */
 export const STEP_MINUTES = 15;
 
-
 /**
  * Varmak istenen saate gore cikis: varis - rota suresi, dakikaya asagi yuvarlanir ki gosterilen
  * saat varisi kacirtmasin. Gec kalma yuvarlanmamis cikisla olculur: birkac saniye payi varken
