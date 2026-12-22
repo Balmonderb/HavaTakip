@@ -1,5 +1,19 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Development workflow (mandatory)
+
+Every request to change code, configuration, tests or documentation follows the SDLC workflow in `docs/sdlc/workflow.md`, run by the main session with the `sdlc` skill (`/sdlc <request>`). It covers specialist agents, task records in `docs/sdlc/tasks/`, quality gates and git rules. Questions, explanations and read-only investigation don't need it. A stage may be skipped only as the workflow's tracks allow or when a stakeholder explicitly waives it; record the reason in the task record. The light lane (workflow §2) has no task record: its reason goes in the pull request.
+
+Project knowledge to read before changing things: `docs/knowledge/` (architecture, testing, decisions, known issues). Stakeholder guide: `docs/sdlc/README.md`. Do not add a `CLAUDE.md`: Claude Code reads this file only while no CLAUDE.md exists.
+
+## Code conventions
+
+- Code comments and test names are in Turkish without diacritics (ASCII), like the existing code; `README.md` is Turkish with diacritics. Agent, skill and workflow files (`.claude/`, `docs/sdlc/`, `docs/knowledge/`) are in English.
+- `src/lib/` files import each other with relative paths and the `.ts` extension (`./routing.ts`) so `node --test` can run them; app code imports with `@/…` aliases.
+- Every user-visible string goes in `src/lib/strings.ts` (tr, en) and every file in `src/lib/locales/`.
+- Errors shown to users are `UserError` keys from `src/lib/http.ts`, translated by `errorMessage`.
+- Commit titles are short, imperative and in English ("Share in-flight route requests").
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
@@ -21,7 +35,7 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run lint, typecheck and tests before declaring any task done: `/quality-gates` runs all three and records the result.
 
 ## Navigation & Routing
 
