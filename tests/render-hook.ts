@@ -1,16 +1,42 @@
-import { registerHooks } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
 
 import { Window } from 'happy-dom';
 
+const require = createRequire(import.meta.url);
+const { transformSync } = require('@babel/core') as typeof import('@babel/core');
+
+/** Uygulamada React Compiler'dan gecen kod (`app.json` `reactCompiler`): testte de derlenir. */
+const COMPILED = new URL('../src/hooks/', import.meta.url).href;
+
+/** babel-preset-expo'daki ayarlar; derlenemeyen kod testte sessizce atlanmaz, hata verir. */
+function compile(source: string, filename: string) {
+  const result = transformSync(source, {
+    filename,
+    babelrc: false,
+    configFile: false,
+    parserOpts: { plugins: ['typescript', 'jsx'] },
+    plugins: [[require.resolve('babel-plugin-react-compiler'), { target: '19', panicThreshold: 'all_errors' }]],
+  });
+  if (!result?.code?.includes('react/compiler-runtime')) throw new Error(`React Compiler ${filename} dosyasini derlemedi`);
+  return result.code;
+}
+
 /**
- * Hook testleri icin: `src/` icindeki `@/` yollarini Node'a tanitir ve hook'u gercek React ile
- * cizer. Test, hook'u bu dosyadan sonra `await import` ile yuklemelidir.
+ * Hook testleri icin: `src/` icindeki `@/` yollarini Node'a tanitir, `src/hooks/` dosyalarini React
+ * Compiler'dan gecirir ve hook'u gercek React ile cizer. Test, hook'u bu dosyadan sonra
+ * `await import` ile yuklemelidir.
  */
 registerHooks({
   resolve: (specifier, context, next) =>
     specifier.startsWith('@/')
       ? next(new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url).href, context)
       : next(specifier, context),
+  load: (url, context, next) => {
+    const loaded = next(url, context);
+    if (!url.startsWith(COMPILED) || loaded.source == null) return loaded;
+    // Tipler derlemeden sonra Node tarafindan silinir (`module-typescript`).
+    return { ...loaded, format: 'module-typescript', source: compile(String(loaded.source), new URL(url).pathname) };
+  },
 });
 
 const window = new Window();

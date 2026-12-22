@@ -25,6 +25,8 @@ export function useRouteDuration(stops: RouteStop[] | null, avoid: Avoid[], plan
   const [attempt, setAttempt] = useState(0);
   const [failure, setFailure] = useState<DurationFailure | null>(null);
   // Yalnizca sayi (sn) okunur: onbellege baska bir rota yazilinca bu bolum bosuna cizilmez.
+  // Kaydin suresi dolunca bildirim gelmez (`RouteCache.get` `Date.now()` ile bakar): ust bilesen
+  // duzenli yeniden cizmeli (TripPlanner 15 sn'de bir), yoksa eski sure yenilenmeden kalir.
   const readCached = () => (stops ? cachedEstimate(stops, avoid, plan, now.getTime())?.seconds : undefined);
   const cached = useSyncExternalStore(subscribeRoutes, readCached, readCached);
   // Kaydin suresi dolunca yenisi gelene kadar gosterilecek sure. Onbellekte degil burada tutulur:
@@ -37,7 +39,9 @@ export function useRouteDuration(stops: RouteStop[] | null, avoid: Avoid[], plan
   }
   const status = durationStatus(route, time, attempt, cached, failure, last);
 
-  // Istek, anahtarlari (route, time) degil o anki degerleri kullanir.
+  // Istek, anahtarlari (route, time) degil o anki degerleri kullanir. `now` da son cizimden gelir
+  // (saat okunmaz): istegin `now`i cizimdekinden yeni olamaz. Varis seciliyken istek ikinci sorguyu
+  // atlarsa cizim de atlar; tersi olursa cizim ilk sorguyla hemen hazir olur.
   const input = useRef({ stops, avoid, plan, now });
   useEffect(() => {
     input.current = { stops, avoid, plan, now };

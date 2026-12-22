@@ -16,9 +16,10 @@ const START = new Date(2030, 0, 1, 8).getTime();
 const HOUR = 3_600_000;
 const DEBOUNCE = 500;
 
-type Props = { stops?: typeof STOPS | null; plan: Plan };
+type Props = { stops?: typeof STOPS | null; plan: Plan; now?: Date };
 const depart = (hour: number): Plan => ({ mode: 'depart', date: new Date(2030, 0, 1, hour) });
-const useDuration = ({ stops = STOPS, plan }: Props) => useRouteDuration(stops, [], plan, new Date());
+// `now` verilmezse her cizimde sahte saat; verilirse TripPlanner gibi 15 sn'de bir guncellenen saat.
+const useDuration = ({ stops = STOPS, plan, now = new Date() }: Props) => useRouteDuration(stops, [], plan, now);
 
 /** Sahte saat ve rota servisi. `respond`: her istegin suresi (sn) ya da hatasi; istekler `asked`da. */
 function setup(t: TestContext) {
@@ -115,6 +116,50 @@ test('varis secilince iki istek atilir: varis saati, sonra bulunan cikis', async
   await hook.unmount();
 });
 
+// Varis - sure, cizimin saati ile 15 sn sonraki saat arasinda: ikinci sorgu saate gore gerekir ya da gerekmez.
+const ARRIVAL = new Date(START + HOUR + 10_000);
+const arrive: Plan = { mode: 'arrive', date: ARRIVAL };
+
+test('varis: istek saati okumaz, cizimdeki saati kullanir; yukleniyor takili kalmaz', async (t) => {
+  const { service, wait } = setup(t);
+  // Gercek saat ilerledi ama plan bolumunun saati (15 sn'de bir) henuz guncellenmedi.
+  await wait(20_000);
+  const hook = await renderHook(useDuration, { plan: arrive, now: new Date(START) });
+  await wait(DEBOUNCE);
+  // Cizimin saatine gore bulunan cikis gelecekte: istek de ikinci sorguyu atmali.
+  assert.deepEqual(service.asked, [ARRIVAL.getTime(), ARRIVAL.getTime() - HOUR]);
+  assert.deepEqual(hook.last(), { status: 'ready', seconds: 3600 });
+  await hook.unmount();
+});
+
+test('varis: istek beklerken saat ilerlerse istek de yeni saati kullanir', async (t) => {
+  const { service, wait } = setup(t);
+  const hook = await renderHook(useDuration, { plan: arrive, now: new Date(START) });
+  await wait(100);
+  await hook.rerender({ plan: arrive, now: new Date(START + 15_000) });
+  await wait(DEBOUNCE);
+  // Yeni saatte bulunan cikis gecmiste: ikinci sorgu ne istekte ne cizimde var.
+  assert.deepEqual(service.asked, [ARRIVAL.getTime()]);
+  assert.deepEqual(hook.last(), { status: 'ready', seconds: 3600 });
+  await hook.unmount();
+});
+
+test('varis: istek gidince saat ilerlerse istek ikinci sorguyu atar, cizim ilk sonucla hazir olur', async (t) => {
+  const { service, wait } = setup(t);
+  let release = (_seconds: number) => {};
+  const first = new Promise<number>((resolve) => (release = resolve));
+  service.respond = async (departure) => (departure === ARRIVAL.getTime() ? first : 3000);
+  const hook = await renderHook(useDuration, { plan: arrive, now: new Date(START) });
+  await wait(DEBOUNCE);
+  await hook.rerender({ plan: arrive, now: new Date(START + 15_000) });
+  await act(async () => release(3600));
+  await wait(0);
+  // Istek eski saatle karar verdi: bulunan cikisla bir kez daha sordu, cizim yine ilkini gosterir.
+  assert.deepEqual(service.asked, [ARRIVAL.getTime(), ARRIVAL.getTime() - HOUR]);
+  assert.deepEqual(hook.last(), { status: 'ready', seconds: 3600 });
+  await hook.unmount();
+});
+
 test('hata gorunurken istek tekrarlanmaz, Yeniden dene bir kez sorar', async (t) => {
   const { service, wait } = setup(t);
   service.respond = async () => Promise.reject(new Error('offline'));
@@ -190,7 +235,12 @@ test('yenileme basarisizsa hata gorunur; duzelince sonraki yenilemede eski hata 
   await hook.rerender({ plan: depart(10) });
   await wait(DEBOUNCE);
   assert.equal(hook.last().status, 'failed');
-  await wait(60_000);
+  // Plan bolumu 15 sn'de bir cizer: hata gorunurken bu cizimler yeni istek atmamali.
+  for (let i = 0; i < 4; i++) {
+    await wait(15_000);
+    await hook.rerender({ plan: depart(10) });
+  }
+  assert.equal(hook.last().status, 'failed');
   assert.equal(service.asked.length, 2);
 
   // Sure baska yerden (oneri) gelir: hata kalkar.

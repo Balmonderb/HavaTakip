@@ -17,7 +17,7 @@ import { parseFeedbackForm, sendFeedback } from '../src/lib/feedback.ts';
 import { formatDay, whenLabel } from '../src/lib/format.ts';
 import { UserError } from '../src/lib/http.ts';
 import { FALLBACK_TTL_MS, MAX_ENTRIES, RouteCache, TRAFFIC_TTL_MS } from '../src/lib/route-cache.ts';
-import { cachedEstimate, durationStatus, estimateDuration, isPermanentRouteError, type Estimate } from '../src/lib/route-estimate.ts';
+import { cachedEstimate, durationStatus, estimateDuration, isPermanentRouteError } from '../src/lib/route-estimate.ts';
 import type { Route } from '../src/lib/routing.ts';
 import { addRecent, parseRecent, type RecentTrip } from '../src/lib/history.ts';
 import { isLanguage, LANGUAGES, STRINGS } from '../src/lib/strings.ts';
