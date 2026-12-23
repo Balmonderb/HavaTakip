@@ -59,7 +59,7 @@ Policy content and publishing
   - Open-Meteo, weather: route points rounded to about 11 m, and the time window;
   - map display: Apple Maps (iOS), Google Maps (Android), OpenStreetMap tiles (web), which receive the visible map area;
   - Google or Apple: only shortened Maps links the user shares are opened;
-  - Google Forms: only when the user sends feedback, the message, its type, the app version, the OS name and version (pending C-1) and the date;
+  - Google Forms: only when the user sends feedback, the message, its type, the app version, the OS name and version (C-1: disclosed) and the date;
   - the OS share sheet: only to the app the user picks.
 - **FR-4** The "on your device" section lists the last 3 trips (place names, coordinates, stops, avoid options; no times), the language choice, whether the guide was seen, and the widget's last trip (title, time, weather). It says these never leave the device and are not backed up by the app to any server.
 - **FR-5** The policy explains deletion: "Clear history" in the app deletes the recent trips and the widget's trip (FR-15); uninstalling the app deletes everything it stored. It says that feedback already sent cannot be deleted from the app and how to ask for deletion (contact, FR-6).
@@ -142,7 +142,7 @@ Verification "review" means the reviewer or manager checks a document against th
 | Knowledge | `architecture.md` (storage, policy URL), `known-issues.md` (voice follow-up, form setting dependency), `decisions.md` (decisions 1, 5) | update at stage 8 |
 
 ## Conflicts with existing decisions or docs
-- **C-1 (blocking): feedback payload vs. PRD and README.** The PRD (Non-functional, Privacy) and README "Geri bildirim" say feedback sends "message, type, app version, date". The code also sends OS name and version (`feedback-button.tsx:42`). Options:
+- **C-1 (resolved 2026-12-23, balmonderb: option (a), disclose; no code change): feedback payload vs. PRD and README.** The PRD (Non-functional, Privacy) and README "Geri bildirim" say feedback sends "message, type, app version, date". The code also sends OS name and version (`feedback-button.tsx:42`). Options:
   - (a) keep the code; the policy and App Privacy answers disclose "OS name and version"; README updated now, PRD later (KI-1). **Recommended:** no code change, and it helps with bug reports.
   - (b) remove OS info from the payload to match the PRD; the policy lists only the four fields. This is a small code change and a loss of debugging information.
 - **PRD "Searches … stay on the device" (non-blocking, noted).** Stored *recent* searches do stay on the device, but typed search text is sent to Photon. The policy follows the code. The PRD is out of date (KI-1).
@@ -161,7 +161,7 @@ L: it is the app's public data statement and store compliance (privacy), with a 
 - Criteria marked "review" are document checks by the reviewer or manager, since no device or test applies.
 
 ## Risks and open questions
-- **blocking: C-1.** Disclose the OS name and version sent with feedback (recommended), or remove it from the payload?
+- **C-1 resolved:** disclose the OS name and version sent with feedback (balmonderb, 2026-12-23).
 - **non-blocking:** Should the clear control and the privacy link sit where FR-10, FR-13 and FR-14 propose (text button in the "recent" heading with an in-app confirm modal; footer link on the home screen)? These are proposed defaults; stakeholders can change them at G1 without affecting the rest.
 - **non-blocking (stage 3):** where the pages live. Publishing GitHub Pages from `/docs` would also publish `docs/sdlc/` and `docs/knowledge/` as web pages. The repository is public, so nothing secret is exposed, but it is untidy. A dedicated folder or a Pages workflow avoids this.
 - **non-blocking (stage 3):** Apple's definition of "collected" data (real-time requests not retained by the developer) may change whether location is declared at all. Third-party map SDKs (Google Maps on Android) are outside Apple's form but belong in the policy. The iOS privacy manifest for AsyncStorage `UserDefaults` is already a risk in task.md.

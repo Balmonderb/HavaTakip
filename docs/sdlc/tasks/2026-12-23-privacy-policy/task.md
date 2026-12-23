@@ -75,7 +75,7 @@ On the device only: last 3 trips (place names, coordinates, stops, avoid options
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
-| G1 Requirements ready | waiting | requirements.md complete (19 FR, 9 NFR, 18 AC, all testable; manager verified feedback-button.tsx:42 and update.ts:15). Waiting on C-1 and approval from Baran and balmonderb (track L) | 2026-12-23 |
+| G1 Requirements ready | waiting | requirements.md complete (19 FR, 9 NFR, 18 AC, all testable; manager verified feedback-button.tsx:42 and update.ts:15). C-1 answered and requirements approved by balmonderb; waiting on Baran (track L) | 2026-12-23 |
 | G2 Design ready | – | needs approval from Baran and balmonderb (track L) | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
@@ -96,6 +96,8 @@ On the device only: last 3 trips (place names, coordinates, stops, avoid options
 | 3 | Publisher: placeholder `PUBLISHER_TBD` until the app name and Apple Developer account are decided; a release blocker | balmonderb | 2026-12-23 | no (task only) |
 | 4 | Clear history button is in scope of this task | balmonderb | 2026-12-23 | no (task only) |
 | 5 | App Privacy: location = app functionality, not linked to identity, no tracking; feedback = user content, not linked, no tracking. To be confirmed against Apple's current rules at stage 3 | balmonderb | 2026-12-23 | at stage 8 |
+| 7 | C-1: feedback's OS name and version are disclosed in the policy and App Privacy answers; the payload is unchanged | balmonderb | 2026-12-23 | at stage 8 (README "Geri bildirim") |
+| 8 | Defaults accepted: clear button in the "recent" heading with a confirm that works on web; clearing empties the widget and keeps language and tutorial-seen; privacy link at most 2 taps from home; tr → Turkish page, other languages → English | balmonderb | 2026-12-23 | no (task only) |
 | 6 | If voice input (PR #5) returns, the policy and App Privacy answers must be updated | balmonderb | 2026-12-23 | at stage 8 (known-issues or decision) |
 
 ## Risks and blockers
@@ -110,12 +112,13 @@ On the device only: last 3 trips (place names, coordinates, stops, avoid options
 | 2 | Add a clear history button? | yes | 2026-12-23 | yes, in this task (balmonderb) |
 | 3 | Publisher named in the policy | yes | 2026-12-23 | `PUBLISHER_TBD` placeholder (balmonderb) |
 | 4 | App Privacy answers | yes | 2026-12-23 | manager's recommendation, confirm at stage 3 (balmonderb) |
-| C-1 | Feedback also sends the OS name and version (`feedback-button.tsx:42`), which the PRD and README leave out. Disclose it (recommended, no code change) or remove it from the payload? | yes | 2026-12-23 | |
-| 5 | Accept the proposed defaults: clear button in the "recent" heading with an in-app confirm (works on web), privacy link at most 2 taps from home, tr → Turkish page and other languages → English, clearing also empties the widget | no | 2026-12-23 | |
+| C-1 | Feedback also sends the OS name and version (`feedback-button.tsx:42`), which the PRD and README leave out. Disclose it (recommended, no code change) or remove it from the payload? | yes | 2026-12-23 | disclose in the policy and App Privacy answers; no code change (balmonderb, 2026-12-23) |
+| 5 | Accept the proposed defaults: clear button in the "recent" heading with an in-app confirm (works on web), privacy link at most 2 taps from home, tr → Turkish page and other languages → English, clearing also empties the widget | no | 2026-12-23 | accepted as proposed (balmonderb, 2026-12-23) |
 
 ## Stakeholder feedback
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 | balmonderb | "C-1: disclose the OS name and version in the policy; no code change. The defaults are OK: clear-history button in the recent heading with a confirmation that works on web, clearing also empties the widget, language and tutorial are kept, privacy link at most 2 taps away, Turkish page for Turkish and English for the other languages. Yes, push privacy-policy and open a draft PR with a short summary of the requirements, asking Baran to approve G1." | answers recorded; requirements approved by balmonderb | G1 (Baran pending) |
 | 2026-12-23 | balmonderb | see the second quote under Request | all answers reasonable and low risk; placeholders keep the work moving while the app name is open | stage 2 |
 
 ## Activity log
@@ -123,6 +126,7 @@ On the device only: last 3 trips (place names, coordinates, stops, avoid options
 - 2026-12-23 manager: task created on branch `privacy-policy` from `4337b86` (track L); baseline checks PASS.
 - 2026-12-23 requirements-analyst: requirements.md complete. Inventory confirmed with additions: feedback includes OS name and version; the Android widget keeps the last trip indefinitely; Share sends place names through the OS share sheet. Blocking question C-1.
 - 2026-12-23 manager: G1 checked: ACs testable, scope clear. Waiting on C-1 and on approval from Baran and balmonderb.
+- 2026-12-23 balmonderb: answered C-1 (disclose), accepted the defaults, approved the requirements. Manager pushed the branch and opened a draft PR asking Baran to approve G1.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before App Store submission
