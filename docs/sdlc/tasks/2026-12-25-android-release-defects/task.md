@@ -92,6 +92,10 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 ## Activity log
 - 2026-12-25 manager: task created on branch `fix/android-release-defects` (track L).
 - 2026-12-25 manager: G1 PASS. Baran did not review requirements.md itself; the closing report lists its additions (error boundary on the result screen, year 2100 limit).
+- 2026-12-25 manager: G2 and G3 PASS, fixes committed (`726b886`). Review: APPROVE, one optional NIT (review.md), confirmed on the emulator: a new link opened while the error screen shows stays hidden until "Try again".
+- 2026-12-25 manager: emulator, release build, Android 17. Passed: "Skip", status bar icons in the light theme and on the opening screen, place search and forecast for Ankara to Izmir (AC-4), bad link with the app open and closed (AC-10), error screen through a temporary throw in the build copy only (AC-12).
+- 2026-12-25 manager: AC-22 failed first for font size: text inside the Stack kept its old size until something else on the screen changed. Display size was correct. Fixed with the fallback named in design.md section 5, keyed by `fontScale`: `ThemedText` is remounted on Android. After that, all 28 elements of the plan screen match a fresh start for font size, and within 2 px for display size.
+- 2026-12-25 manager: paused because Baran restarts the computer. **Next**: emulator checks of the feedback "Close" button, dark theme, filled form kept (AC-21), shares (AC-24, AC-25) and the result screen; re-review of the `themed-text.tsx` change; docs; G4 to G8. The build copy with the current APK is in `C:\hv`; delete it at the end.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
