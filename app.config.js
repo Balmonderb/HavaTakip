@@ -1,4 +1,4 @@
-const { withXcodeProject } = require('expo/config-plugins');
+const { AndroidConfig, withAndroidManifest, withXcodeProject } = require('expo/config-plugins');
 
 /**
  * `ios.appleTeamId` paylasim eklentisine uygulanmiyor; takim tum hedeflere burada yazilir.
@@ -39,7 +39,19 @@ const withUniqueGroupFiles = (config) =>
     return mod;
   });
 
-// Sabit ayarlar app.json'da; burada yalnizca .env'e bagli olanlar eklenir.
+/**
+ * Yazi ya da ekran boyutu ayari degisince Android etkinligi yeniden baslatip formu siliyordu;
+ * bu iki degisikligi artik React Native kendisi uygular.
+ */
+const withSizeChanges = (config) =>
+  withAndroidManifest(config, (mod) => {
+    const { $: attributes } = AndroidConfig.Manifest.getMainActivityOrThrow(mod.modResults);
+    const current = (attributes['android:configChanges'] ?? '').split('|').filter(Boolean);
+    attributes['android:configChanges'] = [...new Set([...current, 'fontScale', 'density'])].join('|');
+    return mod;
+  });
+
+// Sabit ayarlar app.json'da; burada .env'e bagli olanlar ve hazir eklentisi olmayan yerel ayarlar eklenir.
 module.exports = ({ config }) => {
   const androidGoogleMapsApiKey = process.env.GOOGLE_MAPS_ANDROID_API_KEY;
   const appleTeamId = process.env.APPLE_TEAM_ID;
@@ -49,6 +61,7 @@ module.exports = ({ config }) => {
       withUniqueGroupFiles,
       ...(appleTeamId ? [[withTeamOnAllTargets, appleTeamId]] : []),
       ...config.plugins,
+      withSizeChanges,
       ...(androidGoogleMapsApiKey ? [['react-native-maps', { androidGoogleMapsApiKey }]] : []),
     ],
     extra: { ...config.extra, hasAndroidMapsKey: Boolean(androidGoogleMapsApiKey) },

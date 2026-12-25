@@ -17,6 +17,43 @@ export type TripRequest = {
   avoid?: Avoid[];
 };
 
+const AVOIDS: unknown[] = ['tolls', 'highways', 'ferries'] satisfies Avoid[];
+const MAX_TIME = Date.UTC(2100, 0, 1);
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+const isWithin = (value: unknown, limit: number) => typeof value === 'number' && Math.abs(value) <= limit;
+const isTime = (value: unknown) => typeof value === 'number' && value > 0 && value < MAX_TIME;
+const isPoint = (value: unknown): value is Record<string, unknown> =>
+  isObject(value) &&
+  isWithin(value.latitude, 90) &&
+  isWithin(value.longitude, 180) &&
+  (value.query === undefined || typeof value.query === 'string');
+const isPlace = (value: unknown) => isPoint(value) && typeof value.name === 'string';
+
+/**
+ * Sonuc ekraninin `trip` parametresini dogrular; gecersizse null. Parametre disaridan, herhangi bir
+ * web sayfasindaki linkten gelebilir: `TripRequest`e eklenen her alan burada da denetlenmeli.
+ */
+export function parseTripRequest(param: unknown): TripRequest | null {
+  if (typeof param !== 'string') return null;
+  let trip: unknown;
+  try {
+    trip = JSON.parse(param);
+  } catch {
+    return null;
+  }
+  const valid =
+    isObject(trip) &&
+    isPlace(trip.origin) &&
+    isPlace(trip.destination) &&
+    Array.isArray(trip.via) &&
+    trip.via.every(isPoint) &&
+    isTime(trip.departure) &&
+    (trip.arrival === undefined || isTime(trip.arrival)) &&
+    (trip.avoid === undefined || (Array.isArray(trip.avoid) && trip.avoid.every((item) => AVOIDS.includes(item))));
+  return valid ? (trip as TripRequest) : null;
+}
+
 export type TripPoint = LatLon & {
   eta: Date;
   distance: number;

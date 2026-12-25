@@ -129,6 +129,22 @@ test('paylasilan metin bir kez ve bozulmadan alinir', () => {
   assert.equal(takeShared(), null);
 });
 
+test('bos paylasim yok sayilir, okunamayan ve linksiz paylasim hata verir', async () => {
+  for (const blank of ['', '   ', '\n', ' \t\r\n']) {
+    putShared('onceki');
+    putShared(blank);
+    assert.equal(takeShared(), null, JSON.stringify(blank));
+  }
+  putShared(null);
+  assert.equal(takeShared(), '');
+  await assert.rejects(readSharedRoute(''), { key: 'noMapsLink' });
+
+  putShared('merhaba');
+  const text = takeShared();
+  assert.equal(text, 'merhaba');
+  await assert.rejects(readSharedRoute(text!), { key: 'noMapsLink' });
+});
+
 const STEPS = [
   { points: [{ latitude: 0, longitude: 0 }, { latitude: 0, longitude: 1 }], distance: 100, duration: 1800 },
   { points: [{ latitude: 0, longitude: 1 }, { latitude: 0, longitude: 2 }], distance: 100, duration: 5400 },

@@ -1,15 +1,19 @@
+import Constants from 'expo-constants';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { AppHeader } from '@/components/app-header';
 import { OpeningScreen } from '@/components/opening-screen';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { LanguageProvider, useLanguage } from '@/hooks/use-language';
+import { setUserAgent, userAgentFor } from '@/lib/http';
 import { setAppleRouter } from '@/lib/routing';
 import { AppleRouting } from '../../modules/apple-routing';
 
 setAppleRouter(AppleRouting);
+if (Platform.OS !== 'web') setUserAgent(userAgentFor(Constants.expoConfig?.version));
 
 export default function RootLayout() {
   return (
@@ -34,6 +38,8 @@ function AppShell() {
           <Stack.Screen name="result" options={{ title: t.result.title }} />
           <Stack.Screen name="handle-share" />
         </Stack>
+        {/* Son eklenen gecerlidir: acilis ekrani kendi stilini uygulayabilsin diye ondan once durur. */}
+        {Platform.OS === 'android' && <StatusBar style={dark ? 'light' : 'dark'} />}
         <OpeningScreen ready={ready} />
       </View>
     </ThemeProvider>
