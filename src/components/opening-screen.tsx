@@ -1,4 +1,5 @@
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Animated, Image, Platform, StyleSheet, Text } from 'react-native';
 
@@ -32,6 +33,8 @@ export function OpeningScreen({ ready }: { ready: boolean }) {
     <Animated.View
       onLayout={() => SplashScreen.hide()}
       style={[StyleSheet.absoluteFill, styles.screen, { opacity }]}>
+      {/* Mavi zeminde simgeler her temada acik renk; ekran kalkinca _layout'taki stil geri gelir. */}
+      {Platform.OS === 'android' && <StatusBar style="light" />}
       <Image source={require('@/assets/images/splash-icon.png')} style={styles.logo} />
       <Text style={styles.name}>HavaTakip</Text>
     </Animated.View>

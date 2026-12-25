@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -14,6 +14,7 @@ type Props = { visible: boolean; onClose: () => void };
 export function Tutorial({ visible, onClose }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { scale } = useWindowDimensions();
   const { t } = useLanguage();
   const [step, setStep] = useState(0);
   const steps = t.tutorial.steps;
@@ -26,8 +27,23 @@ export function Tutorial({ visible, onClose }: Props) {
   }
 
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={finish}>
-      <View style={[styles.screen, { backgroundColor: theme.background, paddingBottom: insets.bottom + Spacing.three }]}>
+    <Modal
+      // Android: ekran boyutu ayari degisince acik pencere eski genislikte kalir, yeniden kurulur.
+      key={Platform.OS === 'android' ? scale : undefined}
+      visible={visible}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      onRequestClose={finish}>
+      <View
+        style={[
+          styles.screen,
+          {
+            backgroundColor: theme.background,
+            // pageSheet yalnizca iOS'ta vardir; Android'de pencere durum cubugunun altina uzanir.
+            paddingTop: Platform.OS === 'android' ? insets.top : 0,
+            paddingBottom: insets.bottom + Spacing.three,
+          },
+        ]}>
         <View style={styles.top}>
           <ThemedText type="small" themeColor="textSecondary">
             {t.tutorial.stepOf(step + 1, steps.length)}
