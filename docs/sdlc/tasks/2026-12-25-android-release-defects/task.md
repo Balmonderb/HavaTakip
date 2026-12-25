@@ -3,8 +3,8 @@ id: 2026-12-25-android-release-defects
 title: Fix the Android defects found in the Play readiness assessment
 type: bug
 track: L
-stage: 6 testing
-status: active
+stage: 9 release readiness
+status: ready-for-review
 branch: fix/android-release-defects
 base: main
 requested_by: Baran
@@ -49,10 +49,10 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 | 2 Requirements | requirements-analyst | done | requirements.md |
 | 3–4 Design and plan | mobile-architect | done | design.md |
 | 5 Implementation | software-developer | done | implementation.md |
-| 6 Testing | manager (decision 2) | – | test-report.md, checks.md |
-| 7 Review | code-reviewer | in progress | review.md |
-| 8 Documentation | manager (decision 2) | – | release.md |
-| 9 Release readiness | manager (decision 2) | – | release.md, checks.md |
+| 6 Testing | manager (decision 2) | done | test-report.md, checks.md |
+| 7 Review | code-reviewer | done | review.md |
+| 8 Documentation | manager (decision 2) | done | release.md |
+| 9 Release readiness | manager (decision 2) | done | release.md, checks.md |
 
 ## Quality gates
 | Gate | Result | Evidence | Date |
@@ -60,11 +60,11 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 | G1 Requirements ready | PASS | 25 testable ACs, no blocking question. Baran approved the five defects and the fixes the report describes, before this document was written; it adds nothing beyond them (the error boundary, FR-6, is in the report's actions for A10). | 2026-12-25 |
 | G2 Design ready | PASS | design.md: files, order and verification per task; the native change is the one Baran approved (decision 1) | 2026-12-25 |
 | G3 Implementation complete | PASS | implementation.md; changed files match the plan; 87 of 87 tests | 2026-12-25 |
-| G4 Automated checks pass | – | | |
-| G5 Acceptance verified | – | | |
-| G6 Review clear | – | | |
-| G7 Docs updated | – | | |
-| G8 Ready for review | – | | |
+| G4 Automated checks pass | PASS | checks.md: lint, typecheck, 87 of 87 tests on `e9a9d1a` | 2026-12-25 |
+| G5 Acceptance verified | PASS | test-report.md: every automatic AC has a passing test; manual ACs checked on Android or listed as open device steps | 2026-12-25 |
+| G6 Review clear | PASS | review.md: APPROVE for `726b886`, and for the follow-up `e9a9d1a`; the open MINOR is KI-9, the NIT is KI-10 | 2026-12-25 |
+| G7 Docs updated | PASS | architecture.md, decisions.md (D-012), known-issues.md, testing.md | 2026-12-25 |
+| G8 Ready for review | PASS | release.md; not pushed | 2026-12-25 |
 
 ## File ownership
 | Task | Files | Owner | Status |
@@ -74,7 +74,7 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 ## Decisions
 | # | Decision | By | Date | Recorded in decisions.md? |
 | --- | --- | --- | --- | --- |
-| 1 | Fix these five defects, including the font size problem, whose fix the report describes as `fontScale\|density` in `configChanges` through a config plugin | Baran | 2026-12-25 | no, task only |
+| 1 | Fix these five defects, including the font size problem, whose fix the report describes as `fontScale\|density` in `configChanges` through a config plugin | Baran | 2026-12-25 | D-012 |
 | 2 | Baran asked to optimize the agents ("agentları optimize edip kullan"). The manager does testing and documentation instead of two more agents; design, code and an independent review stay with agents. | Baran (request), manager (split) | 2026-12-25 | no, task only |
 
 ## Risks and blockers
@@ -96,6 +96,8 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 - 2026-12-25 manager: emulator, release build, Android 17. Passed: "Skip", status bar icons in the light theme and on the opening screen, place search and forecast for Ankara to Izmir (AC-4), bad link with the app open and closed (AC-10), error screen through a temporary throw in the build copy only (AC-12).
 - 2026-12-25 manager: AC-22 failed first for font size: text inside the Stack kept its old size until something else on the screen changed. Display size was correct. Fixed with the fallback named in design.md section 5, keyed by `fontScale`: `ThemedText` is remounted on Android. After that, all 28 elements of the plan screen match a fresh start for font size, and within 2 px for display size.
 - 2026-12-25 manager: paused because Baran restarts the computer. **Next**: emulator checks of the feedback "Close" button, dark theme, filled form kept (AC-21), shares (AC-24, AC-25) and the result screen; re-review of the `themed-text.tsx` change; docs; G4 to G8. The build copy with the current APK is in `C:\hv`; delete it at the end.
+- 2026-12-25 manager: resumed after the restart. The remaining emulator checks passed except those listed as open in test-report.md; no crash. Re-review: APPROVE, one MINOR recorded as KI-9. Web export builds. Emulator closed, `C:\hv` deleted.
+- 2026-12-25 manager: the git guard blocked one `git checkout -- .` in the temporary clone; the step was not needed and was dropped. One build failed on the Windows path length limit because `expo prebuild` had removed the setting for it in the clone; it was added again.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
@@ -103,3 +105,5 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
+- Text on screens did not follow the font size although the header did; only the comparison with a fresh start, element by element, showed it. Worth repeating for similar settings.
+- The time estimate given to Baran was too short because it left no room for a failed check.

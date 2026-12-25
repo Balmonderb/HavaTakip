@@ -42,6 +42,21 @@ Not covered by automated tests, only by manual ACs: the User-Agent call in `_lay
 - **Known and out of scope**: a valid link from a web page can still open a forecast, use Google Routes quota and replace the widget's trip.
 - **Secrets, permissions, dependencies**: none added in the reviewed files. No new logging.
 
+## Re-review — `726b886..e9a9d1a`, `src/components/themed-text.tsx`
+**Verdict: APPROVE** (no BLOCKER or MAJOR; 1 MINOR). Read from the code only; nothing was run.
+
+**[MINOR] src/components/route-map.tsx:76 - Verify: map marker labels do not get the fix**
+Problem: the labels use React Native's plain `Text`, not `ThemedText`, and the map is inside the `Stack`. They may therefore keep the old size after a font size change (FR-12) until something else changes. The device comparison covered the plan screen, not the result screen.
+Fix: check the labels with the result open. If they stay old, put the same Android-only `key` on that `Text`. The only other plain `Text` in the app's screens is on the opening screen, which is gone after about 1.5 s.
+
+| Checked | Result |
+| --- | --- |
+| Lost state or focus | None. The key is on the inner `Text`, so only that text is rebuilt; buttons, inputs, lists and modals around it stay mounted. No `ThemedText` contains an input or a component with state. |
+| `...rest` and `ref` | `key` comes before the spread and cannot arrive through `rest`. No caller passes a `ref`; one passed later would still reach the `Text`. |
+| iOS and web | The key is always `undefined`, so nothing is rebuilt and the output is the same. New there: texts re-render when the window size changes. |
+| React Compiler | The hook is called unconditionally and nothing is mutated. |
+| Cost | One `Dimensions` listener per text; the result list has at most 25 rows. Texts are rebuilt only when the font scale changes. Acceptable. |
+
 ## Assumptions
 None.
 ## Risks and open questions

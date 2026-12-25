@@ -76,3 +76,11 @@ Active · 2026-12-22 · proposed by balmonderb (PR #9 review), agreed by Baran �
 - **Context**: track S still takes a task record and an agent review; for a test-only or comment-only change that cost more than the change.
 - **Decision**: tests-only, comment-only, typo/copy and one-line no-behavior config changes may skip the task record and G6; the automated checks still run, the PR states why the change qualifies, and the stakeholder's PR review replaces G6. Changes to `.claude/`, app logic, dependencies, `app.json`, permissions or privacy never qualify, nor anything that could weaken the checks (removing or loosening tests, test infrastructure, lint, typecheck or test configuration).
 - **Alternatives**: always track S (rejected: overhead for trivial work); stakeholder waivers case by case (rejected: the rule would be applied unevenly).
+
+### D-012 Android applies font and display size changes without restarting the activity
+Active · 2026-12-25 · approved by Baran · [task](../sdlc/tasks/2026-12-25-android-release-defects/task.md)
+
+- **Context**: changing the font or display size while the app was open restarted it on the first screen and lost the plan.
+- **Decision**: `withSizeChanges` in `app.config.js` adds `fontScale|density` to the main activity's `configChanges`. React Native does not resize text inside the `Stack` by itself, so `ThemedText` is remounted with `key={fontScale}`, and the tutorial and feedback modals with `key={scale}`, on Android only.
+- **Alternatives**: save and restore the form (rejected: larger, needs new storage).
+- **Consequences**: use `ThemedText` for text on screens; a plain `Text` can keep its old size. A new full-screen modal needs the same `key`. Recheck both settings on a device after React Native upgrades.
