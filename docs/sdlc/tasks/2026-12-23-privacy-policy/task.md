@@ -9,13 +9,13 @@ branch: privacy-policy
 base: main
 requested_by: balmonderb
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-26
 ---
 
 # Privacy policy for the App Store, with an in-app link and clear history
 
 ## Objective
-Publish a public privacy policy (Turkish and English first) that matches what the app really does with data, link to it from inside the app, let users clear their stored trip history, and prepare the Apple App Privacy answers for App Store Connect. Apple requires a privacy policy URL and accurate privacy answers before an App Store submission.
+Publish a public privacy policy (Turkish and English first) that matches what the app really does with data, link to it from inside the app, let users clear their stored trip history, and prepare the Apple App Privacy answers for App Store Connect. Apple requires a privacy policy URL and accurate privacy answers before an App Store submission. Google Play requires the same through its Data safety form (added 2026-12-26 after Baran's review; D-004).
 
 ## Request
 > balmonderb, 2026-12-23:
@@ -60,11 +60,15 @@ Sent off the device (each request also exposes the IP address to that service):
 
 On the device only: last 3 trips (place names, coordinates, stops, avoid options; AsyncStorage `recent-trips`), language (`language`), tutorial seen (`tutorial-seen`), widget snapshot of the current trip (title, weather rows; expo-widgets), shared text held in memory (`src/lib/shared-inbox.ts`). There is no way to clear history today except uninstalling.
 
+Corrections (2026-12-26, PR #10 review; checked in the installed packages and the vendors' documentation):
+- **OS backups.** Android Auto Backup is on (`app.json` does not set `allowBackup`, Expo defaults it to `true`), so AsyncStorage and the widget's SharedPreferences can be copied to the user's Google Drive and come back after a reinstall. On iOS, AsyncStorage excludes itself from backups by default (`RNCAsyncStorage.mm:519-527`); only the widget timeline (App Group UserDefaults) may be included.
+- **Google Maps SDK (Android).** It collects more than the visible map area: device and OS details, crash traces, IP address and a pseudonymous SDK identifier ([Google's disclosure](https://developers.google.com/maps/documentation/android-sdk/play-data-disclosure)). "No analytics or crash reporting" is true of the app's own code only.
+
 ## Stage board
 | Stage | Owner | Status | Artifact |
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
-| 2 Requirements | requirements-analyst | done, awaiting G1 approval | requirements.md |
+| 2 Requirements | requirements-analyst | revised 2026-12-26 after Baran's review, awaiting G1 approval | requirements.md |
 | 3–4 Design and plan | mobile-architect | – | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
@@ -75,7 +79,7 @@ On the device only: last 3 trips (place names, coordinates, stops, avoid options
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
-| G1 Requirements ready | waiting | requirements.md complete (19 FR, 9 NFR, 18 AC, all testable; manager verified feedback-button.tsx:42 and update.ts:15). C-1 answered and requirements approved by balmonderb; waiting on Baran (track L) | 2026-12-23 |
+| G1 Requirements ready | waiting | requirements.md complete (20 FR, 9 NFR, 20 AC after the 2026-12-26 revision, all testable; manager verified feedback-button.tsx:42 and update.ts:15). C-1 answered and requirements approved by balmonderb (2026-12-23). Baran's review found 3 issues; requirements revised. Waiting on Baran's approval and on balmonderb's confirmation of the revision (track L) | 2026-12-26 |
 | G2 Design ready | – | needs approval from Baran and balmonderb (track L) | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
@@ -98,11 +102,14 @@ On the device only: last 3 trips (place names, coordinates, stops, avoid options
 | 5 | App Privacy: location = app functionality, not linked to identity, no tracking; feedback = user content, not linked, no tracking. To be confirmed against Apple's current rules at stage 3 | balmonderb | 2026-12-23 | at stage 8 |
 | 7 | C-1: feedback's OS name and version are disclosed in the policy and App Privacy answers; the payload is unchanged | balmonderb | 2026-12-23 | at stage 8 (README "Geri bildirim") |
 | 8 | Defaults accepted: clear button in the "recent" heading with a confirm that works on web; clearing empties the widget and keeps language and tutorial-seen; privacy link at most 2 taps from home; tr → Turkish page, other languages → English | balmonderb | 2026-12-23 | no (task only) |
+| 9 | Backups: the policy says the data may be in the phone's OS backup; `allowBackup` stays at its default (no `app.json` change) | proposed by manager from Baran's options; confirm at G1 | 2026-12-26 | no (task only) |
+| 10 | Google Play Data safety draft and Play Console steps are in scope | requested by Baran; confirm at G1 | 2026-12-26 | at stage 8 |
 | 6 | If voice input (PR #5) returns, the policy and App Privacy answers must be updated | balmonderb | 2026-12-23 | at stage 8 (known-issues or decision) |
 
 ## Risks and blockers
 - GitHub Pages is not enabled for the repository (API 404 on 2026-12-23). A stakeholder enables it in the repository settings; the repository is public, so the free plan works.
 - The App Privacy answers depend on Apple's current definitions of "collected" data; stage 3 confirms them against Apple's documentation.
+- Google Play's Data safety form counts data sent by SDKs and to third parties as "collected", so its answers can differ from Apple's; stage 3 confirms them against Google's documentation.
 - An iOS privacy manifest may be needed for AsyncStorage's use of `UserDefaults` (required-reason API); stage 3 checks what Expo already provides.
 
 ## Open questions
@@ -120,6 +127,9 @@ On the device only: last 3 trips (place names, coordinates, stops, avoid options
 | --- | --- | --- | --- | --- |
 | 2026-12-23 | balmonderb | "C-1: disclose the OS name and version in the policy; no code change. The defaults are OK: clear-history button in the recent heading with a confirmation that works on web, clearing also empties the widget, language and tutorial are kept, privacy link at most 2 taps away, Turkish page for Turkish and English for the other languages. Yes, push privacy-policy and open a draft PR with a short summary of the requirements, asking Baran to approve G1." | answers recorded; requirements approved by balmonderb | G1 (Baran pending) |
 | 2026-12-23 | balmonderb | see the second quote under Request | all answers reasonable and low risk; placeholders keep the work moving while the app name is open | stage 2 |
+| 2026-12-24 | Baran | PR #10 review, finding 1: "the policy would make two false claims (FR-4, FR-5)": stored data can leave the device in OS backups and come back after a reinstall | valid on Android. On iOS it holds only for the widget data, because AsyncStorage excludes itself from backups. Fixed with accurate wording, Baran's first option; `allowBackup=false` not chosen (an `app.json` change, and some devices still allow device-to-device transfer) | stage 2 |
+| 2026-12-24 | Baran | PR #10 review, finding 2: "Google Play is not in scope": no Data safety answers or Play Console steps | valid (D-004). Also showed that "no analytics, crash reporting" is untrue of Google's map SDK on Android; that wording is corrected too | stage 2 |
+| 2026-12-24 | Baran | PR #10 review, finding 3: "\"Clear history\" can be undone if it runs during the first load" | valid as a requirement on the hook. The example is not reachable as written: the button is hidden until the load fills the list. Cheap to guarantee, so required and tested | stage 2 |
 
 ## Activity log
 - 2026-12-23 manager: data inventory (read-only) shown to balmonderb before any change; plan approved with answers.
@@ -127,15 +137,19 @@ On the device only: last 3 trips (place names, coordinates, stops, avoid options
 - 2026-12-23 requirements-analyst: requirements.md complete. Inventory confirmed with additions: feedback includes OS name and version; the Android widget keeps the last trip indefinitely; Share sends place names through the OS share sheet. Blocking question C-1.
 - 2026-12-23 manager: G1 checked: ACs testable, scope clear. Waiting on C-1 and on approval from Baran and balmonderb.
 - 2026-12-23 balmonderb: answered C-1 (disclose), accepted the defaults, approved the requirements. Manager pushed the branch and opened a draft PR asking Baran to approve G1.
+- 2026-12-24 Baran: reviewed PR #10 (commented, not approved) with 3 findings.
+- 2026-12-26 manager: checked the findings against the code, the installed packages and Google's documentation; all 3 accepted, with corrections (see Stakeholder feedback). Routed to the requirements-analyst.
+- 2026-12-26 requirements-analyst: requirements.md revised (FR-2–FR-5, FR-13, FR-17–FR-19, AC-4, AC-7, AC-15–AC-17; new FR-20, AC-19, AC-20). Manager read the diff and checked it against the findings. No app code changed. G1 needs both stakeholders, including decisions 9 and 10.
 
 ## Remaining manual steps
-- [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before App Store submission
-- [ ] **Release blocker:** set the publisher in place of `PUBLISHER_TBD` before App Store submission
+- [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
+- [ ] **Release blocker:** set the publisher in place of `PUBLISHER_TBD` before submission to the App Store or Google Play
 - [ ] Enable GitHub Pages for the repository (stakeholder, repository settings)
 - [ ] Enter the App Privacy answers and the policy URL in App Store Connect
+- [ ] Enter the Data safety answers and the policy URL in Google Play Console
 - [ ] iOS device checks (test-report.md)
 - [ ] Android device checks (test-report.md)
-- [ ] Push branch and open pull request (stakeholder decides)
+- [x] Push branch and open pull request (draft PR #10, 2026-12-23); later pushes are still the stakeholder's decision
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
