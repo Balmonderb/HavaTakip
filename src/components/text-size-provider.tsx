@@ -7,20 +7,21 @@ import { TextSizeContext, useTextSizeProbe } from '@/hooks/use-text-size';
  * Android: yazi boyutu ayari uygulama acikken degisince React Native, Stack icindeki yazilari eski
  * boyutta birakiyor; Stack disindakileri ise yeniden olcuyor. Buradaki gorunmez yazi Stack disinda
  * durur ve olcusu degisince ekranlardaki yazilar yeniden kurulur (bkz. themed-text, route-map).
+ * Icerigin altinda kalsin diye once cizilir: ustte olsaydi geri dugmesinin dokunuslarini alirdi.
  */
 export function TextSizeProvider({ children }: { children: ReactNode }) {
   const { revision, onLayout } = useTextSizeProbe();
   if (Platform.OS !== 'android') return children;
   return (
     <TextSizeContext value={revision}>
-      {children}
       <Text accessible={false} importantForAccessibility="no" onLayout={onLayout} style={styles.probe}>
         00000000
       </Text>
+      {children}
     </TextSizeContext>
   );
 }
 
 const styles = StyleSheet.create({
-  probe: { position: 'absolute', opacity: 0, pointerEvents: 'none', fontSize: 14 },
+  probe: { position: 'absolute', opacity: 0, fontSize: 14 },
 });
