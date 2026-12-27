@@ -10,8 +10,8 @@ HavaTakip runs entirely on the device: no backend, no accounts. Everything that 
 flowchart TB
   subgraph UI["Screens and UI (React Native, Expo Router)"]
     app["src/app/<br/>index (Plan) · result (Forecast) · handle-share · _layout"]
-    comp["src/components/<br/>trip-planner · place-input · route-map(.web) · suggest-button · feedback-button · app-header · tutorial"]
-    hooks["src/hooks/<br/>use-language · use-recent-trips · use-route-duration · use-tutorial · use-theme"]
+    comp["src/components/<br/>trip-planner · place-input · route-map(.web) · suggest-button · feedback-button · app-header · tutorial · text-size-provider"]
+    hooks["src/hooks/<br/>use-language · use-recent-trips · use-route-duration · use-tutorial · use-theme · use-text-size"]
     widget["src/widgets/<br/>trip-widget.ios (SwiftUI) · trip-widget.android (Compose) · update(.web)"]
   end
   subgraph LIB["src/lib/ (plain TypeScript, no React Native imports)"]
@@ -47,7 +47,7 @@ flowchart TB
 | `/result` | `src/app/result.tsx` | Forecast screen: `planTrip(request)` → map (`RouteMap`), one card per point, share text, widget update. |
 | `/handle-share` | `src/app/handle-share.tsx` | Receives OS share payloads (expo-sharing), stores the text in `shared-inbox`, returns to `/` with `sharedAt`. No UI. |
 | — | `src/app/+native-intent.ts` | Redirects `expo-sharing` launches to `/handle-share`. |
-| — | `src/app/_layout.tsx` | Stack navigator, theme, `LanguageProvider`, header, opening screen; registers the Apple router (`setAppleRouter`). |
+| — | `src/app/_layout.tsx` | Stack navigator, theme, `LanguageProvider`, `TextSizeProvider` (Android font size, D-012), header, opening screen; registers the Apple router (`setAppleRouter`). |
 
 ```mermaid
 sequenceDiagram

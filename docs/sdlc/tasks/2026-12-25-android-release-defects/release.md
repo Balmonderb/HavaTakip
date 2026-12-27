@@ -3,7 +3,7 @@
 - Date: 2026-12-25
 
 ## Documentation
-Updated: architecture.md, decisions.md (D-012), known-issues.md (KI-9, KI-10), testing.md. README: no change, setup and services stay the same.
+Updated: architecture.md, decisions.md (D-012), known-issues.md (KI-10 to KI-13), testing.md. README: no change, setup and services stay the same.
 
 ## Pull request text
 **Fix Android place search, link crash and system bar issues**
@@ -14,6 +14,8 @@ Fixes five defects found in the release build on Android 17:
 - "Skip" and "Close" lay under the status bar.
 - Status bar icons were invisible in the light theme.
 - Changing the font or display size restarted the app and lost the plan.
+
+Text on the screens and on the map now follows the Android font size right away (D-012).
 
 Native change: `fontScale|density` in `configChanges`, through `app.config.js`. A new native build is needed. No new permission, dependency or text.
 

@@ -66,6 +66,16 @@ Fix: check the labels with the result open. If they stay old, put the same Andro
 | Language menu `key` | Resolved. `menuOpen` is outside the modal, so the menu stays open. iOS and web unchanged. |
 | Shares without text | Documented as KI-11; matches FR-13. **[NIT]** "cannot be told apart" was true of `expo-sharing`, not necessarily of the app: remembering a handled share might separate most cases. |
 
+## Re-review — `1b14059..18c246f`, new text size approach (2026-12-27)
+**Verdict: APPROVE** (2 MINOR, both fixed). Written by the manager from the reviewer's report. Read from the code; tests, types and lint were run, nothing was tried on a device by the reviewer.
+
+| Finding | Result |
+| --- | --- |
+| **[MINOR]** `text-size-provider.tsx`: the invisible text lay on top of the screen's top left corner, and `pointerEvents` has no effect on Android `Text`, so it could take touches from the back button | Fixed as proposed in `c2c9998`: drawn before the app content. Checked on the emulator at the largest font size |
+| **[MINOR]** D-012 and architecture.md described the old approach | Fixed |
+
+Checked: order (the measurement already uses the new scale), first and repeated measurements, no loop, no lost state or focus, startup cost, modals through context, iOS and web unchanged, React Compiler.
+
 ## Assumptions
 None.
 ## Risks and open questions
