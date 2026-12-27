@@ -1,0 +1,105 @@
+---
+id: 2026-12-27-sunset-theme
+title: Sunset theme (Gün batımı) and new app icon
+type: feature
+track: L
+stage: 2 requirements
+status: waiting-stakeholder
+branch: feature/sunset-theme
+base: main
+requested_by: balmonderb
+created: 2026-12-27
+updated: 2026-12-27
+---
+
+# Sunset theme (Gün batımı) and new app icon
+
+## Objective
+Give every screen, both widgets, the splash and the app icon one visual identity (theme B, "Gün batımı"), readable in light and dark mode, so the app looks finished for the store and its weather warnings do not depend on color alone.
+
+## Request
+balmonderb, 2026-12-27:
+> I have a thema picture and ıcons for the apps in computer home
+
+> I can choose thema B and edits all error aout thema
+
+> could you set the thema for simiilations?
+
+> and yes you can creat a new brach and write the thema requirements for baran and me
+
+Theme B was chosen from three drawn options (A sky, B sunset, C turquoise), with app icon 2 ("gün batımı yolu") of six.
+
+Reference images, in [reference/](reference/):
+- [design-screens.jpg](reference/design-screens.jpg): the completed design of every screen, light and dark
+- [design-colors-icons.jpg](reference/design-colors-icons.jpg): colors, app icon, splash and weather icons
+- [preview-light-1.jpg](reference/preview-light-1.jpg), [preview-light-2.jpg](reference/preview-light-2.jpg), [preview-dark.jpg](reference/preview-dark.jpg): the preview running in the iPhone simulator (recent searches replaced with sample trips)
+
+## Track
+L — changes `app.json` (icon, adaptive icon, splash), needs a new native build and restyles every screen. Both stakeholders approve G1 and G2.
+
+## Baseline
+Automated checks on the base before any change: lint PASS, typecheck PASS, test PASS (77 tests: 77 pass, 0 fail), overall PASS at `4337b86`.
+
+## Stage board
+| Stage | Owner | Status | Artifact |
+| --- | --- | --- | --- |
+| 1 Intake | manager | done | task.md |
+| 2 Requirements | requirements-analyst | done, waiting for G1 | requirements.md |
+| 3–4 Design and plan | mobile-architect | – | design.md |
+| 5 Implementation | software-developer | – | implementation.md |
+| 6 Testing | qa-engineer | – | test-report.md, checks.md |
+| 7 Review | code-reviewer | – | review.md |
+| 8 Documentation | docs-release-engineer | – | release.md |
+| 9 Release readiness | docs-release-engineer, manager | – | release.md, checks.md |
+
+## Quality gates
+| Gate | Result | Evidence | Date |
+| --- | --- | --- | --- |
+| G1 Requirements ready | waiting for both stakeholders | requirements.md; Q1 and Q2 open | |
+| G2 Design ready | – | | |
+| G3 Implementation complete | – | | |
+| G4 Automated checks pass | – | | |
+| G5 Acceptance verified | – | | |
+| G6 Review clear | – | | |
+| G7 Docs updated | – | | |
+| G8 Ready for review | – | | |
+
+## File ownership
+| Task | Files | Owner | Status |
+| --- | --- | --- | --- |
+
+## Decisions
+| # | Decision | By | Date | Recorded in decisions.md? |
+| --- | --- | --- | --- | --- |
+
+## Risks and blockers
+- **Overlap with PR #11** (`fix/android-release-defects`, open): it changes the same screens. Implementation starts after it is merged.
+- **Overlap with PR #10** (`privacy-policy`, requirements stage): it adds a privacy policy link and "clear history", which must be styled with this theme by whichever task lands second.
+- **Splash color jump, seen in the preview:** on the iPhone simulator the first splash frame is slightly brighter than the app's own opening screen, although both are set to `#7A2F86`. FR-16 and AC-23 cover it; the design stage finds the cause.
+- **Preview code is not the implementation.** The branch `preview/sunset-theme` exists only on balmonderb's Mac, was made to show the theme in the simulator, and has not been through design, QA or review. The design stage may reuse it.
+
+## Open questions
+| # | Question | Blocking? | Asked | Answer |
+| --- | --- | --- | --- | --- |
+| Q1 | Do you both accept theme B and app icon 2? | yes (G1) | 2026-12-27 | balmonderb chose both on 2026-12-27; Baran: – |
+| Q2 | Do you both accept the four behavior changes (language codes, round lamp, three boxes, warning banner)? | yes (G1) | 2026-12-27 | – |
+| Q3 | Who made the icon art, and may we publish it? | no; blocks a store release | 2026-12-27 | – |
+
+Q4 to Q9 are in requirements.md; without an answer, the recommendation there is built.
+
+## Stakeholder feedback
+| Date | From | Feedback (verbatim) | Evaluation | Routed to |
+| --- | --- | --- | --- | --- |
+
+## Activity log
+- 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
+- 2026-12-27 manager: requirements.md saved from the analyst's report (the path guard blocks agents from writing in a worktree outside the main folder). balmonderb asked to push it and open a pull request for Baran; G1 now waits for both.
+
+## Remaining manual steps
+- [ ] iOS device checks (test-report.md)
+- [ ] Android device checks (test-report.md)
+- [ ] Push branch and open pull request (stakeholder decides)
+- [ ] Merge into main (stakeholders, after device checks)
+
+## Retrospective
+Filled in at stage 9: gate failures and their causes, rework loops, misunderstandings, unnecessary agent calls, what to improve.
