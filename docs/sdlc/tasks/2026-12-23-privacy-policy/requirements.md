@@ -11,16 +11,16 @@ Second revision of 2026-12-27, after Baran's review of `c44d310`. They found two
 - **Inventory corrected:** differences 4 and 7 were incomplete or wrong. Differences 13 and 14 are new.
 - **Policy text corrected:** FR-2 to FR-5. New FR-22 covers how long feedback is kept, security and third parties.
 - **Store drafts corrected:** FR-17 and FR-20 now include search history. FR-20 no longer allows "no identifiers".
-- **Also changed:** Scope, FR-14, FR-18, NFR-4, NFR-9, AC-4, AC-7, AC-15, AC-16, AC-18, AC-21. New: AC-22 to AC-29.
+- **Also changed:** Scope, FR-13 (the clear control also shows when only the widget holds a trip), FR-14, FR-18, NFR-4, NFR-9, AC-4, AC-7, AC-15, AC-16, AC-9, AC-18, AC-21. New: AC-22 to AC-29.
 
 ## To decide at G1
-This revision needs approval from both Baran and balmonderb. balmonderb's approval of 2026-12-27 covers the previous version (`c44d310`).
+This revision needs approval from both Baran and balmonderb. balmonderb agreed to every recommendation below on 2026-12-27, including the clear control for a widget-only trip (FR-13). Baran's answers are open.
 
 | # | Question | Recommendation | Who | Blocking? |
 | --- | --- | --- | --- | --- |
-| G1-a | Fix cookies and cache in code (FR-21), or keep the behavior and disclose it? | **Fix in code.** It is a small change in one function and keeps the policy simple. If you choose disclosure, FR-3 to FR-5, FR-17, FR-20 and AC-22 to AC-27 change | both | yes |
-| G1-b | How long is feedback kept, and who can read it? | Delete it **12 months** after it arrives. Only the people who run the app can open the form's answers. Someone must do the deletion, because Google Forms does not do it by itself | both | yes |
-| G1-c | Did anyone outside the team get a build? | Assumed **no**: testers uninstall and reinstall, and no cleanup code is written. If yes, the policy needs a sentence about older versions, or the app needs cleanup code | both | no, but answer before release |
+| G1-a | Fix cookies and cache in code (FR-21), or keep the behavior and disclose it? | **Fix in code.** It is a small change in one function and keeps the policy simple. If you choose disclosure, FR-3 to FR-5, FR-17, FR-20 and AC-22 to AC-27 change | Baran (balmonderb agreed) | yes |
+| G1-b | How long is feedback kept, and who can read it? | Delete it **12 months** after it arrives. Only the people who run the app can open the form's answers. Someone must do the deletion, because Google Forms does not do it by itself | Baran (balmonderb agreed) | yes |
+| G1-c | Did anyone outside the team get a build? | balmonderb says **no**: testers uninstall and reinstall, and no cleanup code is written. If yes, the policy needs a sentence about older versions, or the app needs cleanup code | Baran (balmonderb answered) | no, but answer before release |
 | G1-d | Decision 9: keep Android backups on and explain them in the policy? | **Yes** | Baran (balmonderb confirmed) | yes |
 | G1-e | Decision 10: include the Google Play Data safety answers in this task? | **Yes** | Baran, who asked for it (balmonderb confirmed) | yes |
 
@@ -142,7 +142,7 @@ In-app link
 - **FR-12** If the page cannot be opened (offline, no browser), the user sees a short localized message and the app does not crash.
 
 Clear history
-- **FR-13** A "Clear history" control is shown next to the recent trips on the home screen when at least one recent trip exists. **Proposed default:** a small text button in the "recent" heading row. On activation, it removes AsyncStorage `recent-trips` and empties the recent list on screen immediately, without a restart.
+- **FR-13** A "Clear history" control is shown next to the recent trips on the home screen when at least one recent trip exists, and also when there are no recent trips but the widget holds one (for example after a `havatakip://result?trip=…` link). Stage 3 decides where it sits in that case and how the app knows what the widget holds. **Proposed default:** a small text button in the "recent" heading row. On activation, it removes AsyncStorage `recent-trips` and empties the recent list on screen immediately, without a restart.
   **Clear wins over the first load:** if clear is issued while the first read of `recent-trips` is still running, the late result is discarded, the list stays empty and storage stays cleared. This is a requirement on the hook. In the UI the case is narrow, because the control is hidden until the list has a trip; it is reachable only if a trip is remembered before the load ends.
 - **FR-14 (confirmation, proposed default)** Clearing asks for confirmation first, with "Clear" (destructive) and "Cancel"; Cancel changes nothing. The confirmation must really work on web. Note that React Native's `Alert` with buttons does nothing on react-native-web, so the web path needs its own confirm (for example an in-app modal, which also suits iOS and Android). A full-screen modal needs `key={scale}` on Android (D-012, PR #11). After clearing, the recent section disappears; no extra toast is required.
 - **FR-15 Widget.** Clearing history also sets the home-screen widget to its empty state (`EMPTY_WIDGET`) on iOS and Android, and does nothing on web. Reason: the widget shows the last trip's place names and time; on Android it shows them indefinitely (difference 2), so leaving it would keep "history" visible after the user asked to clear it. The next trip the user plans fills the widget again as today.
@@ -208,7 +208,7 @@ Verification "review" means the reviewer or manager checks a document against th
 | AC-6 | Given all 6 locales, when typecheck and the locale tests run, then every new key (link label, clear label, confirm title, text and buttons, open-failed message, accessibility labels) exists and is non-empty in each | auto | NFR-6 |
 | AC-7 | Given 2 stored recent trips plus `language` and `tutorial-seen`, when history is cleared, then `recent-trips` is gone (or reads as an empty list), the hook returns `[]`, and `language` and `tutorial-seen` are unchanged. Given the first `getItem` is delayed, when clear is called before it resolves with 2 trips, then after it resolves the hook still returns `[]` and `recent-trips` is still cleared. (The HTTP cache and cookies are checked in AC-27) | auto (hook test, `tests/render-hook.ts`) | FR-13, FR-16 |
 | AC-8 | Given the recent list is shown, when the user taps "Clear history" and then Cancel, then the list and storage are unchanged; when they confirm instead, the recent section disappears at once and is still gone after restarting the app | manual-ios, manual-android, manual-web | FR-13, FR-14 |
-| AC-9 | Given no recent trips, when the home screen opens, then no clear control is shown | manual-ios, manual-android | FR-13 |
+| AC-9 | Given no recent trips and no trip on the widget, when the home screen opens, then no clear control is shown. Given no recent trips but a trip on the widget, then the control is shown, and confirming it empties the widget | manual-ios, manual-android | FR-13 |
 | AC-10 | Given a planned trip shown on the home-screen widget, when history is cleared, then the widget shows its empty state ("Plan a trip"); planning a new trip fills it again | manual-ios, manual-android | FR-15 |
 | AC-11 | Given the app in Turkish, when the user opens the privacy link from the home screen (at most 2 taps), then the Turkish page opens; given English, Spanish or Chinese, the English page opens; then the user returns to the app in the same state | manual-ios, manual-android, manual-web | FR-10, FR-11 |
 | AC-12 | Given airplane mode, when the user taps the privacy link, then the app shows a localized message or the browser's offline page and the app does not crash | manual-ios, manual-android | FR-12 |
@@ -270,7 +270,7 @@ L: it is the app's public data statement and compliance for both stores (privacy
 - A Google Routes key may be present in a release build, so the policy describes Google Routes as "if used".
 - A Google Maps Android key will be set for the Android release, so the policy covers Google Maps on Android and what its SDK collects.
 - PR #11 is merged before FR-21 is implemented and before the policy is published. If the header changes, FR-3 and AC-21 follow the code that ships (NFR-9).
-- No one outside the team has a build (G1-c).
+- No one outside the team has a build (G1-c; balmonderb, 2026-12-27).
 - The Android release goes to a Google Play track that requires the Data safety form (closed, open or production), not only internal testing.
 - Android backups stay on (Expo's default); the policy describes them instead of the app turning them off.
 - Clearing history does not need an undo.
@@ -280,7 +280,7 @@ L: it is the app's public data statement and compliance for both stores (privacy
 - **C-1 resolved:** disclose the OS name and version sent with feedback (balmonderb, 2026-12-23).
 - **blocking:** G1-a (fix or disclose), G1-b (feedback retention), G1-d and G1-e (decisions 9 and 10). See "To decide at G1".
 - **non-blocking:** G1-c (outside builds).
-- **non-blocking: a trip that is only on the widget.** A `havatakip://result?trip=…` link fills the widget but adds no recent trip. If there are no recent trips, the clear control is hidden and the user cannot clear that widget trip. **Recommendation:** also show the control when the widget holds a trip; stage 3 finds how the app can know this. The alternative is to accept and record it as a known issue. Until this is decided, FR-13 stays as written.
+- **answered (balmonderb, 2026-12-27; Baran can object at G1): a trip that is only on the widget.** A `havatakip://result?trip=…` link fills the widget but adds no recent trip. The clear control is therefore also shown when the widget holds a trip (FR-13, AC-9).
 - **non-blocking: Android is unverified.** The cookie and cache behavior on Android, before and after FR-21, comes from source code only. AC-25 is the first real check.
 - **non-blocking:** Should the clear control and the privacy link sit where FR-10, FR-13 and FR-14 propose (text button in the "recent" heading with an in-app confirm modal; footer link on the home screen)? These are proposed defaults; stakeholders can change them at G1 without affecting the rest.
 - **non-blocking (stage 3):** where the pages live. Publishing GitHub Pages from `/docs` would also publish `docs/sdlc/` and `docs/knowledge/` as web pages. The repository is public, so nothing secret is exposed, but it is untidy. A dedicated folder or a Pages workflow avoids this.
@@ -298,9 +298,8 @@ L: it is the app's public data statement and compliance for both stores (privacy
 - `decisions.md` (stage 8): decisions 1 and 5 from task.md, "clear history also resets the widget", and, if confirmed at G1, decisions 9 (Android backups stay on and are disclosed) and 10 (Data safety in scope), and "the app's own requests use no cookies and no HTTP cache" (FR-21).
 
 ## Handoff notes
-- G1 needs approval of this revision from both Baran and balmonderb. C-1 is answered.
+- G1 needs Baran's approval of this revision. balmonderb agreed to its decisions on 2026-12-27. C-1 is answered.
 - Counts are now 22 FR, 9 NFR and 29 AC.
-- For the manager: `task.md` still has the old counts, and its data inventory lacks cookies, the HTTP cache and the iOS shared text.
 - For the architect: decide the Pages layout and URL (repository `Balmonderb/HavaTakip`, so `https://balmonderb.github.io/HavaTakip/...`), `expo-web-browser` vs `Linking`, a cross-platform confirm (not `Alert` alone, FR-14), and how the widget is reset (`updateTimeline`/`updateSnapshot` with `EMPTY_WIDGET`). Confirm the App Privacy draft and the privacy manifest against Apple's current documentation, and the Data safety draft against Google's. Design the clear so that it wins over a running first load (FR-13). Keep `src/lib/http.ts` free of React Native imports when separating phone and web (FR-21). Smaller points to check:
   - the Android map toolbar (`toolbarEnabled`) can offer to open Google Maps;
   - the `Accept-Language` header may go with requests;
