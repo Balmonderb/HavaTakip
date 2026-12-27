@@ -64,12 +64,15 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - **OS backups.** Android Auto Backup is on (`app.json` does not set `allowBackup`, Expo defaults it to `true`), so AsyncStorage and the widget's SharedPreferences can be copied to the user's Google Drive and come back after a reinstall. On iOS, AsyncStorage excludes itself from backups by default (`RNCAsyncStorage.mm:519-527`); only the widget timeline (App Group UserDefaults) may be included.
 - **Google Maps SDK (Android).** It collects more than the visible map area: device and OS details, crash traces, IP address and a pseudonymous SDK identifier ([Google's disclosure](https://developers.google.com/maps/documentation/android-sdk/play-data-disclosure)). "No analytics or crash reporting" is true of the app's own code only.
 - **App version (2026-12-27, PR #11).** Once PR #11 is merged, the app's own requests on iOS and Android carry `User-Agent: HavaTakip/<version>`: Photon, Google Routes, OSRM, Open-Meteo, Google Forms and the short Maps links. Apple MapKit, the map displays and web do not get it. The table lists the app version only for feedback.
+- **Cookies (2026-12-27, Baran's second review).** The app's own requests store cookies and send them back. Google sets `NID`; Apple sets `analytics`, `shld-id` and `mp_shld_btm` (found on a simulator).
+- **HTTP cache (2026-12-27).** Responses stay on the phone with their addresses, which hold search text and coordinates: 83 on an iOS simulator, the oldest from 2026-12-12. Android: from source code only.
+- **Shared text (2026-12-27).** Not only in memory: on iOS it is stored in the App Group until the app reads it. On web, the trip is in the page address and browser history.
 
 ## Stage board
 | Stage | Owner | Status | Artifact |
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
-| 2 Requirements | requirements-analyst | revised 2026-12-26 after Baran's review and 2026-12-27 for the app version; approved by balmonderb, awaiting Baran's G1 approval | requirements.md |
+| 2 Requirements | requirements-analyst | revised 2026-12-26 after Baran's review 2026-12-27 for the app version, and 2026-12-27 again for cookies and the HTTP cache; the last revision awaits G1 approval from both | requirements.md |
 | 3–4 Design and plan | mobile-architect | – | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
@@ -80,7 +83,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
-| G1 Requirements ready | waiting | requirements.md complete (20 FR, 9 NFR, 21 AC after the 2026-12-27 revision, all testable; manager verified feedback-button.tsx:42 and update.ts:15). C-1 answered and requirements approved by balmonderb (2026-12-23). Baran's review found 3 issues; requirements revised. balmonderb approved the revised version, with decisions 9 and 10 (2026-12-27). Waiting on Baran's approval (track L) | 2026-12-27 |
+| G1 Requirements ready | waiting | requirements.md complete (22 FR, 9 NFR, 29 AC after the second 2026-12-27 revision, all testable; manager verified feedback-button.tsx:42 and update.ts:15). C-1 answered and requirements approved by balmonderb (2026-12-23). Baran's review found 3 issues; requirements revised. balmonderb approved the revised version, with decisions 9 and 10 (2026-12-27, `c44d310`). Baran's second review found 2 more gaps; requirements revised again. Waiting on both approvals and on G1-a, G1-b (track L) | 2026-12-27 |
 | G2 Design ready | – | needs approval from Baran and balmonderb (track L) | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
@@ -105,6 +108,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 8 | Defaults accepted: clear button in the "recent" heading with a confirm that works on web; clearing empties the widget and keeps language and tutorial-seen; privacy link at most 2 taps from home; tr → Turkish page, other languages → English | balmonderb | 2026-12-23 | no (task only) |
 | 9 | Backups: the policy says the data may be in the phone's OS backup; `allowBackup` stays at its default (no `app.json` change) | proposed by manager from Baran's options; confirmed by balmonderb 2026-12-27, Baran pending | 2026-12-26 | no (task only) |
 | 10 | Google Play Data safety draft and Play Console steps are in scope | requested by Baran; confirmed by balmonderb 2026-12-27 | 2026-12-26 | at stage 8 |
+| 11 | The app's own requests use no cookies and no HTTP cache (FR-21), instead of disclosing them | proposed by manager from Baran's options; both pending (G1-a) | 2026-12-27 | at stage 8 |
 | 6 | If voice input (PR #5) returns, the policy and App Privacy answers must be updated | balmonderb | 2026-12-23 | at stage 8 (known-issues or decision) |
 
 ## Risks and blockers
@@ -122,6 +126,10 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 4 | App Privacy answers | yes | 2026-12-23 | manager's recommendation, confirm at stage 3 (balmonderb) |
 | C-1 | Feedback also sends the OS name and version (`feedback-button.tsx:42`), which the PRD and README leave out. Disclose it (recommended, no code change) or remove it from the payload? | yes | 2026-12-23 | disclose in the policy and App Privacy answers; no code change (balmonderb, 2026-12-23) |
 | 5 | Accept the proposed defaults: clear button in the "recent" heading with an in-app confirm (works on web), privacy link at most 2 taps from home, tr → Turkish page and other languages → English, clearing also empties the widget | no | 2026-12-23 | accepted as proposed (balmonderb, 2026-12-23) |
+| G1-a | Fix cookies and the HTTP cache in code (recommended), or disclose them? | yes | 2026-12-27 | – |
+| G1-b | How long is feedback kept, and who can read it? Recommended: 12 months, only the people who run the app | yes | 2026-12-27 | – |
+| G1-c | Did anyone outside the team get a build? If not, testers reinstall and no cleanup code is needed | no; before release | 2026-12-27 | – |
+| 6 | Show "Clear history" also when only the widget holds a trip? Recommended: yes | no | 2026-12-27 | – |
 
 ## Stakeholder feedback
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
@@ -133,6 +141,10 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 2026-12-24 | Baran | PR #10 review, finding 3: "\"Clear history\" can be undone if it runs during the first load" | valid as a requirement on the hook. The example is not reachable as written: the button is hidden until the load fills the list. Cheap to guarantee, so required and tested | stage 2 |
 | 2026-12-27 | balmonderb | "add the app version to the privacy policy requirements in #10" | valid: PR #11 sends the app name and version to every service called through `request()`, while FR-3 listed the version only for feedback. Baran agreed in the PR #11 discussion. Wording only, no app code; small path (workflow §6), so the manager edited requirements.md | stage 2 |
 | 2026-12-27 | balmonderb | "Yes, I approve the updated requirements, including both decisions: Android backups stay on (explained in the policy), and the Google Play Data safety answers are part of this task. Please update the PR description too. Do not merge; wait for Baran's approval." | approval of the revised version recorded (decisions 9 and 10) | G1 (Baran pending) |
+| 2026-12-27 | Baran | PR #10 second review, finding 1: "Google cookies are kept and sent back, and the requirements do not mention them" | valid, and wider: Apple links set cookies too. Fix proposed in code (FR-21), Baran's first option | stage 2 |
+| 2026-12-27 | Baran | PR #10 second review, finding 2: "searches and routes are also cached on the phone, and \"Clear history\" does not remove them" | valid; confirmed on an iOS simulator. Fix proposed in code (FR-21); difference 7 corrected | stage 2 |
+| 2026-12-27 | Baran | PR #10 second review, 3 minor points (app link as a source of places, `key={scale}`, stale handoff note) | valid; all in requirements.md. The app link can also leave a trip on the widget (open question 6) | stage 2 |
+| 2026-12-27 | balmonderb | "check with all agent to solve this problems" | four agents checked the findings, then the requirements were revised | stage 2 |
 
 ## Activity log
 - 2026-12-23 manager: data inventory (read-only) shown to balmonderb before any change; plan approved with answers.
@@ -146,6 +158,9 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-27 manager: requirements.md updated for the app version in service requests (difference 12, FR-3, FR-17, FR-20, new AC-21), checked against `http.ts`, `_layout.tsx` and the call sites on PR #11's branch at `1b14059`. No app code changed.
 - 2026-12-27 manager: pushed `c0db289` and `106455d` at balmonderb's request, answered Baran's 3 findings on PR #10 and asked Baran to approve G1.
 - 2026-12-27 balmonderb: approved the revised requirements and decisions 9 and 10. Manager updated the PR description. Not merged; waiting for Baran.
+- 2026-12-27 Baran: second review of PR #10 (`c44d310`): the 3 earlier findings are fixed, 2 new ones. Not approved yet.
+- 2026-12-27 manager: asked four agents to check the findings: mobile-architect (fix and side effects), code-reviewer (full data audit), qa-engineer (tests), docs-release-engineer (policy and store answers). All agree on fixing in code. The audit also found gaps nobody had reported (search while typing, link place names sent to Photon, retention, search history).
+- 2026-12-27 requirements-analyst: requirements.md revised (differences 13 and 14, FR-21, FR-22, AC-22 to AC-29 new). Manager read the diff. No app code changed. FR-21 is implemented after PR #11 merges.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
@@ -153,6 +168,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - [ ] Enable GitHub Pages for the repository (stakeholder, repository settings)
 - [ ] Enter the App Privacy answers and the policy URL in App Store Connect
 - [ ] Enter the Data safety answers and the policy URL in Google Play Console
+- [ ] Testers with a build from before FR-21 uninstall and reinstall it (Android: clear storage first)
 - [ ] iOS device checks (test-report.md)
 - [ ] Android device checks (test-report.md)
 - [x] Push branch and open pull request (draft PR #10, 2026-12-23); later pushes are still the stakeholder's decision

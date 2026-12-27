@@ -1,9 +1,31 @@
 # Requirements — 2026-12-23-privacy-policy
-- Agent: requirements-analyst · Stage: 2 Requirements · Status: complete
-- Inputs read: task.md, AGENTS.md, README.md, docs/knowledge/decisions.md, known-issues.md, testing.md, architecture.md, docs/sdlc/workflow.md, docs/HavaTakip-PRD.docx, docs/HavaTakip-UX-Flow-Spec.docx, src/lib/{places,routing,weather,maps-link,feedback,widget-data,shared-inbox,history,http,trip-text,strings}.ts, src/lib/locales/*.ts, src/hooks/{use-recent-trips.ts,use-language.tsx,use-tutorial.ts}, src/app/{index,result}.tsx, src/components/{app-header,feedback-button,route-map,route-map.web}.tsx, src/widgets/update*.ts, modules/apple-routing/ios/AppleRoutingModule.swift, app.json, app.config.js, package.json; for the revision also src/widgets/update.ts, the installed packages cited below and the Google pages linked below
+- Agent: requirements-analyst · Stage: 2 Requirements · Status: complete, waiting on the G1 decisions below
+- Inputs read: task.md, AGENTS.md, README.md, docs/knowledge/decisions.md, known-issues.md, testing.md, architecture.md, docs/sdlc/workflow.md, docs/HavaTakip-PRD.docx, docs/HavaTakip-UX-Flow-Spec.docx, src/lib/{places,routing,weather,maps-link,feedback,widget-data,shared-inbox,history,http,trip-text,strings}.ts, src/lib/locales/*.ts, src/hooks/{use-recent-trips.ts,use-language.tsx,use-tutorial.ts}, src/app/{index,result}.tsx, src/components/{app-header,feedback-button,route-map,route-map.web}.tsx, src/widgets/update*.ts, modules/apple-routing/ios/AppleRoutingModule.swift, app.json, app.config.js, package.json; for the revision also src/widgets/update.ts, the installed packages cited below and the Google pages linked below; for the cookie and cache revision also Baran's review of c44d310, src/lib/http.ts and tests/http.test.ts on PR #11 (1b14059), src/app/handle-share.tsx, src/components/place-input.tsx, and the findings of four specialists passed on by the manager
 - Date: 2026-12-23 · Revised: 2026-12-26, 2026-12-27
 
-**Revision 2026-12-26** (Baran's review of PR #10; G1 must be reconfirmed by both stakeholders):
+## Changed in this revision
+Second revision of 2026-12-27, after Baran's review of `c44d310`. They found two gaps, and both are real.
+- **Cookies:** Google and Apple set cookies on the app's requests, and the phone sends them back later. The earlier text did not mention this.
+- **Temporary copies:** the phone keeps service responses, with search texts and coordinates, in a cache. "Clear history" does not remove them.
+- **Proposed fix:** the app stops using cookies and stops caching its own requests (FR-21). The policy then describes the app after the fix.
+- **Inventory corrected:** differences 4 and 7 were incomplete or wrong. Differences 13 and 14 are new.
+- **Policy text corrected:** FR-2 to FR-5. New FR-22 covers how long feedback is kept, security and third parties.
+- **Store drafts corrected:** FR-17 and FR-20 now include search history. FR-20 no longer allows "no identifiers".
+- **Also changed:** Scope, FR-14, FR-18, NFR-4, NFR-9, AC-4, AC-7, AC-15, AC-16, AC-18, AC-21. New: AC-22 to AC-29.
+
+## To decide at G1
+This revision needs approval from both Baran and balmonderb. balmonderb's approval of 2026-12-27 covers the previous version (`c44d310`).
+
+| # | Question | Recommendation | Who | Blocking? |
+| --- | --- | --- | --- | --- |
+| G1-a | Fix cookies and cache in code (FR-21), or keep the behavior and disclose it? | **Fix in code.** It is a small change in one function and keeps the policy simple. If you choose disclosure, FR-3 to FR-5, FR-17, FR-20 and AC-22 to AC-27 change | both | yes |
+| G1-b | How long is feedback kept, and who can read it? | Delete it **12 months** after it arrives. Only the people who run the app can open the form's answers. Someone must do the deletion, because Google Forms does not do it by itself | both | yes |
+| G1-c | Did anyone outside the team get a build? | Assumed **no**: testers uninstall and reinstall, and no cleanup code is written. If yes, the policy needs a sentence about older versions, or the app needs cleanup code | both | no, but answer before release |
+| G1-d | Decision 9: keep Android backups on and explain them in the policy? | **Yes** | Baran (balmonderb confirmed) | yes |
+| G1-e | Decision 10: include the Google Play Data safety answers in this task? | **Yes** | Baran, who asked for it (balmonderb confirmed) | yes |
+
+## Earlier revisions
+**Revision 2026-12-26** (Baran's review of PR #10):
 1. **Backups:** the policy no longer claims that stored data never leaves the device or that uninstalling deletes everything. Changed: FR-4, FR-5, AC-4; new AC-19.
 2. **Google Play:** added as a release target beside the App Store. Changed: FR-2(a), FR-3 (what Google's map SDK collects on Android), FR-17, FR-18, FR-19, AC-16, AC-17; new FR-20, AC-20.
 3. **Clear during the first load:** a clear now wins over a load that is still running. Changed: FR-13, AC-7.
@@ -25,14 +47,17 @@ People who install HavaTakip (and the App Store and Google Play reviewers) need 
 - **Network.** All `src/lib` requests go through `request()` (`http.ts:14`). The app's own code has no accounts, analytics, crash reporting, ads, location permission or location API, and no microphone or speech. I verified this by grepping `src/`, `modules/`, `app.json` and `package.json`. This does not hold for the whole Android build: Google's map SDK sends its own diagnostics (difference 11).
 
 ### Verification of the manager's data inventory (task.md)
-The original inventory is correct, with these differences and additions (10 and 11 added 2026-12-26, 12 added 2026-12-27):
+The original inventory is correct, with these differences and additions (10 and 11 added 2026-12-26; 12 to 14 added 2026-12-27):
 1. **Feedback sends more than "app version".** The `version` field is `` `${appVersion} (${Platform.OS} ${Platform.Version})` `` (`src/components/feedback-button.tsx:42`). Google Forms therefore also receives the **OS name and OS version**. The PRD ("Feedback sends only the message, its type, the app version and the date") and README "Geri bildirim" also leave this out. See Conflict C-1.
 2. **Android widget does not clear itself.** The inventory says "widget snapshot of the current trip". On Android it is really the *last* trip and stays visible with place names and time. On iOS it empties 1 h after arrival. This affects FR-15.
 3. **Apple receives address text too.** It gets more than coordinates: when a stop came from a link with only a name, `MKLocalSearch.naturalLanguageQuery` sends that text to Apple (`AppleRoutingModule.swift:79-80`). The inventory says this; I confirmed it. Google Routes likewise receives `address: query` (`routing.ts:71`) and the API key in a header (`routing.ts:79`).
-4. **Shared links.** Only links whose host is in `SHORT_HOSTS` (`maps.app.goo.gl`, `goo.gl`, `maps.apple`, `maps-link.ts:17`) are fetched. Full links are parsed on the device with no request. The fetch follows redirects and reads the page (`maps-link.ts:200-210`), so Google or Apple sees a normal web request from the device.
+4. **Shared links.** Only links whose host is in `SHORT_HOSTS` (`maps.app.goo.gl`, `goo.gl`, `maps.apple`, `maps-link.ts:17`) are fetched. Full links are parsed on the device with no request. The fetch follows redirects and reads the page (`maps-link.ts:200-210`), so Google or Apple sees a normal web request from the device. Today both also set cookies on it (difference 13).
 5. **Share sheet (not in the inventory).** "Share" sends a text summary with place names and times through the OS share sheet (`result.tsx:100-102`). It leaves the device only to the app the user picks, by the user's action. The policy should say so.
 6. **Web storage.** On web, AsyncStorage keeps the same keys in the browser's local storage. Web is not a release target (D-004), but the policy text "stored on your device" stays true.
-7. **In-memory only.** This covers shared text (`shared-inbox.ts`), the route cache (`routing.ts:226-240`) and the trip parameters passed to the result screen. Nothing is written to storage, and all of it is gone when the app is closed.
+7. **Shared text and trip data (corrected).** The route cache (`routing.ts:226-240`) is only in memory and is gone when the app closes. The rest is not only in memory:
+    - **Shared text on iOS:** `expo-sharing` stores it in the App Group `UserDefaults` until the app reads and clears it (`src/app/handle-share.tsx`). It stays there if the app does not finish opening; one such link was found on a simulator. An iPhone backup may include it.
+    - **Web:** the trip is in the page address (`/result?trip=…`), so it stays in the browser history, and a reload sends it to the web host.
+    - **Service responses:** the phone caches them today (difference 14).
 8. **Feedback form settings matter.** "Not linked to identity" holds only while the Google Form keeps "collect email addresses" off and does not require sign-in (README "Geri bildirim" step 3). The app cannot enforce this; see Risks.
 9. **Feedback may be off.** When `EXPO_PUBLIC_FEEDBACK_FORM_URL` is missing or invalid, the feedback button shows "not configured" and sends nothing (`feedback-button.tsx:36`). A release build must have the form configured, because the policy offers the form as a contact channel.
 10. **OS backups can copy the stored data.** The app sends it nowhere, but the phone's own backup may include it:
@@ -48,6 +73,12 @@ The original inventory is correct, with these differences and additions (10 and 
     - **Receives it:** Photon, Google Routes, OSRM, Open-Meteo, Google Forms, and Google or Apple when a shortened Maps link is opened.
     - **Does not:** Apple MapKit and the map displays, which do not use `request()`; and the web version, where the browser sends its own identity.
     - The header holds only the app name and version: no device, OS, user or install identifier. It is the same for everyone on the same version.
+13. **Cookies.** `request()` does not set `credentials`, and Expo's `fetch` then uses `include` (`expo/src/winter/fetch/fetch.ts:77`).
+    - **Today:** cookies are stored on the phone and sent back. Google sets `NID`, seen in response headers; Google says it can use `NID` for ads in its own services. Apple also sets cookies: a simulator held `analytics`, `shld-id` and `mp_shld_btm` from maps.apple.com. The same Google cookie can go with a short Maps link and later with feedback, so Google could connect the two.
+    - **After FR-21:** the app's own requests neither send nor store cookies. The map components and the browser are not covered.
+14. **HTTP cache.** Service addresses contain the search text (Photon), the stop coordinates (OSRM) and the route points (Open-Meteo).
+    - **Today:** responses are stored on the phone with their addresses. An iOS simulator held 83 of them on disk, the oldest from 2026-12-12: 39 Open-Meteo, 33 Photon, 7 OSRM, 4 maps.apple. On Android, the source code shows a disk cache in `cache/http-cache`; this was not checked on a device. "Clear history" would not remove these copies.
+    - **After FR-21:** new responses are not written to the cache. Copies made by an older version stay until the system removes them or the app is uninstalled.
 
 ## Scope
 In scope:
@@ -56,11 +87,13 @@ In scope:
 - A "clear history" control that deletes the recent trips (and resets the widget, FR-15).
 - New strings in `src/lib/strings.ts` (tr, en) and `src/lib/locales/{es,fr,hi,zh}.ts`.
 - The App Privacy (Apple) and Data safety (Google Play) answers as release deliverables (drafts, to be confirmed at stage 3).
+- Two settings on the app's own requests: no cookies and no HTTP cache (FR-21, proposed).
 - Release checklist blockers for the placeholders; README and knowledge updates (stage 8).
 
 Out of scope:
 - Policy pages in es, fr, hi, zh (later; those languages link to English).
-- Changes to what the app sends (no service is added or removed, and the feedback payload is unchanged unless C-1 says otherwise).
+- Changes to what the app sends, except the two request settings in FR-21. No service is added or removed, and the feedback payload is unchanged.
+- Code that deletes cookies or cached responses left by older versions (G1-c). JavaScript cannot clear the HTTP cache without a new dependency.
 - A settings screen, account, consent banner or analytics.
 - Enabling GitHub Pages and entering answers in App Store Connect and Google Play Console (stakeholder manual steps).
 - Turning off Android backups (`allowBackup: false`); see Risks.
@@ -71,24 +104,33 @@ Policy content and publishing
 - **FR-1** The repository contains a privacy policy page in Turkish and one in English, with the same content, published by GitHub Pages from this repository at stable public HTTPS URLs. The URLs are defined in one place in the app code.
 - **FR-2** The policy matches the verified inventory above and states in plain words:
   - (a) no account or sign-in; no advertising or tracking, and no data sold or shared for advertising; the app itself adds no analytics or crash reporting. This last claim is limited to the app's own code and points to what Google's map SDK collects on Android (FR-3);
-  - (b) the app does not ask for and does not use the device location, and places are typed in or come from a shared Maps link;
+  - (b) the app does not ask for and does not use the device location, and places are typed in, come from a shared Maps link, or come from a link that opens the app with a trip (`havatakip://result?trip=…`, which plans the trip at once);
   - (c) the app does not use the microphone or speech;
   - (d) for each third-party service, what it receives and when (FR-3);
   - (e) what stays on the device (FR-4) and how to delete it (FR-5);
-  - (f) contact (FR-6); (g) publisher (FR-7); (h) effective date (FR-8); (i) how changes are announced (FR-8).
+  - (f) contact (FR-6); (g) publisher (FR-7); (h) effective date (FR-8); (i) how changes are announced (FR-8);
+  - (j) the app's own requests use no cookies (FR-21). This must not be said of the map components or the browser;
+  - (k) how long feedback is kept, security and third parties (FR-22).
 - **FR-3** The third-party section names each receiver, its purpose, the data sent and when, and that each request also exposes the device's IP address and normal request data to that service. It also says that on iPhone and Android the app sends its **name and version** with every request it makes itself, that is to Photon, Google Routes, OSRM, Open-Meteo, Google Forms and the opened Maps links, and that this does not identify the user or the device (difference 12). The receivers:
-  - Photon (komoot), place search: search text and language;
-  - Apple MapKit (iOS), routing: stop coordinates or place text, departure time, avoid options;
-  - Google Routes API (only if the build has a key): the same;
-  - OSRM public server, fallback routing: stop coordinates;
-  - Open-Meteo, weather: route points rounded to about 11 m, and the time window;
+  - Photon (komoot), place search: the search text and language. The text is sent **while the user types**, after 3 characters and a 0.4-second pause. Place names from shared links are also sent when the link has no coordinates;
+  - routing in general: it runs when the user plans a trip, and also earlier, while the form shows the travel time or compares departure times;
+  - Apple MapKit (iOS), routing: stop coordinates or place text, departure time, avoid tolls and highways;
+  - Google Routes API (only if the build has a key): the same, plus avoid ferries;
+  - OSRM public server, routing: stop coordinates. It is the main router on Android when the build has no Google Routes key, and otherwise the fallback;
+  - Open-Meteo, weather: route points rounded to about 11 m, and the time window. Open-Meteo says its server logs may contain coordinates and are deleted after 90 days ([terms](https://open-meteo.com/en/terms));
   - map display: Apple Maps (iOS), Google Maps (Android), OpenStreetMap tiles (web), which receive the visible map area;
   - Google Maps SDK (Android only), in addition: device and OS details, crash and performance data from the SDK, the IP address, a pseudonymous identifier that Google uses to count users of the SDK, and map interactions (panning, zooming), collected by Google to improve its services (difference 11);
   - Google or Apple: only shortened Maps links the user shares are opened;
-  - Google Forms: only when the user sends feedback, the message, its type, the app version, the OS name and version (C-1: disclosed) and the date;
+  - Google Forms: only when the user sends feedback, the message, its type, the app version, the OS name and version (C-1: disclosed), and the date and time;
+  - GitHub Pages: the IP address and normal request data, when the user opens the policy page;
   - the OS share sheet: only to the app the user picks.
-- **FR-4** The "on your device" section lists the last 3 trips (place names, coordinates, stops, avoid options; no times), the language choice, whether the guide was seen, and the widget's last trip (title, time, weather). It says that the app does not send this stored data to us or to any service, and that the phone's own backup may include it: on Android, the backup in the user's Google account (trips, settings and widget); on iPhone, possibly the widget's last trip only. The user controls these backups in the phone's settings. It must not say that the data "never leaves the device". The text also makes clear that planning a trip sends its places to the services in FR-3.
-- **FR-5** The policy explains deletion: "Clear history" in the app deletes the recent trips and the widget's trip (FR-15); uninstalling the app deletes what it stored on the phone. It adds that a phone backup is separate: on Android, reinstalling the app may restore the data from the last backup, and a cleared trip can remain in that backup until the next backup replaces it; the user can delete backups in the phone's or Google account's settings. It says that feedback already sent cannot be deleted from the app and how to ask for deletion (contact, FR-6).
+- **FR-4** The "on your device" section lists the last 3 trips (place names, coordinates, stops, avoid options; no times), the language choice, whether the guide was seen, and the widget's last trip (title, time, weather). It says that the app does not send this stored data to us or to any service, and that the phone's own backup may include it: on Android, the backup in the user's Google account (trips, settings and widget); on iPhone, possibly the widget's last trip and shared text that is still waiting, but not the trips or settings. The user controls these backups in the phone's settings. It must not say that the data "never leaves the device". The text also makes clear that planning a trip sends its places to the services in FR-3. It also names:
+  - on iPhone, text shared to the app, kept until the app reads it;
+  - temporary data that the map components (Apple Maps, Google Maps) may keep, which the app cannot control or clear;
+  - in the web version, the trip in the page address and browser history.
+
+  It must not say that nothing else is stored. It describes the app after FR-21, so it does not list cached service responses.
+- **FR-5** The policy explains deletion: "Clear history" in the app deletes the recent trips and the widget's trip (FR-15); uninstalling the app deletes what it stored on the phone. It adds that a phone backup is separate: on Android, reinstalling the app may restore the data from the last backup, and a cleared trip can remain in that backup until the next backup replaces it; the user can delete backups in the phone's or Google account's settings. "Clear history" does not remove data kept by the map components or the browser history. It says that feedback already sent cannot be deleted from the app and how to ask for deletion (contact, FR-6).
 - **FR-6** Contact shows the placeholder `CONTACT_EMAIL_TBD` and points to the in-app feedback form (task.md decision 2).
 - **FR-7** Publisher shows the placeholder `PUBLISHER_TBD` (decision 3).
 - **FR-8** The page shows an effective date and a "last updated" date. It says that changes are published on this page with a new date and that significant changes are also mentioned in the app's release notes.
@@ -102,37 +144,56 @@ In-app link
 Clear history
 - **FR-13** A "Clear history" control is shown next to the recent trips on the home screen when at least one recent trip exists. **Proposed default:** a small text button in the "recent" heading row. On activation, it removes AsyncStorage `recent-trips` and empties the recent list on screen immediately, without a restart.
   **Clear wins over the first load:** if clear is issued while the first read of `recent-trips` is still running, the late result is discarded, the list stays empty and storage stays cleared. This is a requirement on the hook. In the UI the case is narrow, because the control is hidden until the list has a trip; it is reachable only if a trip is remembered before the load ends.
-- **FR-14 (confirmation, proposed default)** Clearing asks for confirmation first, with "Clear" (destructive) and "Cancel"; Cancel changes nothing. The confirmation must really work on web. Note that React Native's `Alert` with buttons does nothing on react-native-web, so the web path needs its own confirm (for example an in-app modal, which also suits iOS and Android). After clearing, the recent section disappears; no extra toast is required.
+- **FR-14 (confirmation, proposed default)** Clearing asks for confirmation first, with "Clear" (destructive) and "Cancel"; Cancel changes nothing. The confirmation must really work on web. Note that React Native's `Alert` with buttons does nothing on react-native-web, so the web path needs its own confirm (for example an in-app modal, which also suits iOS and Android). A full-screen modal needs `key={scale}` on Android (D-012, PR #11). After clearing, the recent section disappears; no extra toast is required.
 - **FR-15 Widget.** Clearing history also sets the home-screen widget to its empty state (`EMPTY_WIDGET`) on iOS and Android, and does nothing on web. Reason: the widget shows the last trip's place names and time; on Android it shows them indefinitely (difference 2), so leaving it would keep "history" visible after the user asked to clear it. The next trip the user plans fills the widget again as today.
 - **FR-16 Kept.** Clearing history keeps `language` and `tutorial-seen` (these are settings, not history) and does not affect the planned trip on screen or the in-memory route cache.
 
 Store privacy answers and follow-ups
 - **FR-17** The release notes (`release.md`, stage 8) include a draft App Privacy answer sheet for App Store Connect, marked **"to be confirmed against Apple's current rules at stage 3"**:
-  - Tracking: No.
-  - Location (precise or coarse, as route coordinates or typed places are sent to services): App Functionality, not linked to identity, not used for tracking.
+  - Tracking: No. This answer and "not linked" below hold only if the cookie fix (FR-21) has shipped, because Google can use `NID` for ads.
+  - Search History (the place searches the user types): App Functionality, not linked, not used for tracking.
+  - Location (precise or coarse, as route coordinates or typed places are sent to services): App Functionality, not linked to identity, not used for tracking. This is a cautious declaration, because the app never reads the device location.
   - User Content, "Other User Content" or "Customer Support" (feedback message): App Functionality, not linked, not used for tracking.
-  - It also covers the OS version in feedback (C-1), the app name and version sent with service requests (difference 12; stage 3 confirms whether Apple counts it as a data type) and the policy URL.
+  - It also covers the OS version in feedback (C-1; possibly "Other Diagnostic Data", a judgement for stage 3), the app name and version sent with service requests (difference 12; stage 3 confirms whether Apple counts it as a data type) and the policy URL.
   The analyst does not decide the final classification (decision 5). The Google Play counterpart is FR-20.
-- **FR-18** The release checklist contains two **release blockers**: replace `CONTACT_EMAIL_TBD`, and replace `PUBLISHER_TBD`, before submission to **either store**, App Store or Google Play (decisions 2, 3). It also contains "enable GitHub Pages", "enter the policy URL and App Privacy answers in App Store Connect", "enter the policy URL and Data safety answers in Google Play Console" and "feedback form configured in the release build".
+- **FR-18** The release checklist contains two **release blockers**: replace `CONTACT_EMAIL_TBD`, and replace `PUBLISHER_TBD`, before submission to **either store**, App Store or Google Play (decisions 2, 3). It also contains "enable GitHub Pages", "enter the policy URL and App Privacy answers in App Store Connect", "enter the policy URL and Data safety answers in Google Play Console", "feedback form configured in the release build", and:
+  - PR #11 and FR-21 are in the release build, and AC-25 to AC-27 passed on it or on a build of the same commit;
+  - the Google Form does not collect email addresses or require sign-in;
+  - someone is named to delete old feedback (FR-22);
+  - testers with an older build have uninstalled and reinstalled it. On Android they clear the app's storage first, because a backup may restore cookies.
 - **FR-19** It is recorded as a known follow-up (known-issues or a decision, at stage 8) that if voice input (PR #5) or any new data flow returns, the policy pages, the App Privacy answers and the Data safety answers must be updated in the same change (decision 6).
 - **FR-20 Google Play Data safety.** The release notes (`release.md`) include, beside FR-17, a draft Data safety answer sheet, marked **"to be confirmed against Google's current rules at stage 3"**. [Google requires](https://support.google.com/googleplay/android-developer/answer/10787469) the form and a policy link for every app on closed, open or production tracks, even if it collects nothing; only apps exclusively on internal testing are exempt. The draft:
   - uses Google's definition: "collected" means sent off the device, including by SDKs and to third-party servers, so the answers can differ from FR-17;
-  - covers the app's own requests on Android: search text, route coordinates and place text, the feedback message with OS version, and the app name and version sent with each request (difference 12; stage 3 confirms whether Google counts it as a data type);
-  - covers what the Google Maps SDK collects (difference 11): device details, crash and diagnostic data, SDK identifier, map interactions;
-  - answers, for each type: collected or shared, processed ephemerally or not, required or optional, purpose; and for the app: encrypted in transit, and whether users can request deletion;
+  - covers the app's own requests on Android: search text (Google's "in-app search history"), route coordinates and place text, the feedback message with OS version, and the app name and version sent with each request (difference 12; stage 3 confirms whether Google counts it as a data type);
+  - covers what the Google Maps SDK collects (difference 11): device details, crash and diagnostic data, SDK identifier, map interactions. The identifier must be declared, so "no identifiers" is not a valid answer;
+  - answers, for each type: collected or shared, processed ephemerally or not, required or optional, purpose. Route data is **not** ephemeral, because Open-Meteo keeps logs for up to 90 days; and for the app: encrypted in transit, and whether users can request deletion;
   - lists the policy URL.
   The analyst does not decide the final classification.
+  Stage 3 confirms the exact category names for both stores on the official pages.
+
+Requests and remaining policy content (added 2026-12-27)
+- **FR-21 No cookies and no HTTP cache for the app's own requests (proposed, G1-a).** Every request sent through `request()` in `src/lib/http.ts`:
+  - sends `credentials: 'omit'` on iOS, Android and web, so no cookie is sent or stored;
+  - on iOS and Android, carries the request header `Cache-Control: no-store`, so the response is not written to the HTTP cache. Expo ignores the fetch option `cache: 'no-store'` on phones, so the header is needed;
+  - on web, uses the option `cache: 'no-store'` and **not** the header, because OSRM and Open-Meteo reject the header in the browser's CORS check.
+
+  Method, body, `User-Agent` and the caller's own headers do not change. The in-memory route cache stays. The only cost is one more request when the same place search is repeated within an hour. It needs no new dependency and no native code, and is implemented after PR #11 merges, because both change the same function.
+  **Evidence:** on iOS, a test program in the simulator (iOS 27.2) confirmed both settings, including redirects. On Android, both come from reading the Expo and OkHttp source; no device check has been done.
+- **FR-22 Retention, security and third parties.** The policy says:
+  - how long feedback is kept and who can read it (G1-b);
+  - that the app's own requests use HTTPS;
+  - that the services in FR-3 handle the data under their own privacy policies. It must not claim a contract with them or promise how they protect data; Photon and OSRM are public servers with no agreement with us.
 
 ## Non-functional requirements
 - **NFR-1 Placeholders impossible to miss.** On the published page, each placeholder appears literally (`CONTACT_EMAIL_TBD`, `PUBLISHER_TBD`), visually highlighted, and is not hidden in a comment. They also appear in the release checklist as blockers for both stores (FR-18).
 - **NFR-2 Plain static page.** Hand-written HTML (with inline or one local CSS file), no build step, no framework, no JavaScript required to read it, and no third-party fonts, scripts, analytics or embeds. The page itself sends no data anywhere beyond the GitHub Pages request.
 - **NFR-3 Accessible and readable.** `<html lang="tr">` or `lang="en"`; a single `h1` and logical `h2` sections; a viewport meta tag; readable on a 320 px wide phone without horizontal scrolling; sufficient contrast; the `<title>` names the app and "privacy policy".
-- **NFR-4 No new data leaves the device** because of this feature. Opening the policy is a request to GitHub Pages only when the user taps the link. Clearing history is local.
+- **NFR-4 No new data leaves the device** because of this feature. Opening the policy is a request to GitHub Pages only when the user taps the link. Clearing history is local. The header in FR-21 holds no data about the user.
 - **NFR-5 No new dependency.** Use the installed `expo-web-browser` or React Native `Linking`; justify anything else. No `app.json` change to permissions or `allowBackup`.
 - **NFR-6 Languages.** Every new user-visible string and accessibility label exists in tr, en, es, fr, hi, zh (the `Strings` type enforces the keys).
 - **NFR-7 Accessibility in the app.** The link has role `link` (or button) and a localized label; the clear control has a localized label stating what it deletes; the confirmation dialog is announced and reachable by VoiceOver and TalkBack; touch targets are at least 44 pt / 48 dp.
 - **NFR-8 Platforms.** It works on iOS and Android, web keeps building and working, and widget calls stay behind the existing Expo Go and web guards (`update.ts`, `update.web.ts`).
-- **NFR-9 Accuracy over time.** The policy describes only what the app does at the commit it ships with, including its bundled SDKs and the OS backup defaults. Reviewers at stage 7 check the policy against the inventory.
+- **NFR-9 Accuracy over time.** The policy describes only what the app does at the commit it ships with, including its bundled SDKs and the OS backup defaults. The cookie and cache statements are true only with FR-21, so the policy is not published for a build without it. Reviewers at stage 7 check the policy against the inventory.
 
 ## Acceptance criteria
 Verification "review" means the reviewer or manager checks a document against the code or checklist at G6–G8 (no device needed).
@@ -142,10 +203,10 @@ Verification "review" means the reviewer or manager checks a document against th
 | AC-1 | Given the repository, when the Turkish and English policy files are read, then each has `<html lang>` set to `tr` / `en`, exactly one `h1`, a viewport meta tag and no `<script>` element | auto | FR-1, NFR-2, NFR-3 |
 | AC-2 | Given both policy files, when their text is checked, then each contains `CONTACT_EMAIL_TBD` and `PUBLISHER_TBD` in visible text (not in an HTML comment), plus an effective date | auto | FR-6, FR-7, FR-8, NFR-1 |
 | AC-3 | Given both policy files, when their text is checked, then each names Photon, Apple, Google Routes, OSRM, Open-Meteo, OpenStreetMap, Google Maps and Google Forms | auto | FR-3 |
-| AC-4 | Given the policy pages, when compared with the inventory in this document, then every statement in FR-2 (a)–(i), FR-3, FR-4 and FR-5 is present in both languages, says the same thing, and contains nothing the app does not do. Neither page says that stored data "never leaves the device", or that uninstalling deletes everything without mentioning backups | review | FR-2–FR-5, NFR-9 |
+| AC-4 | Given the policy pages, when compared with the inventory in this document, then every statement in FR-2 (a)–(k), FR-3, FR-4 and FR-5 is present in both languages, says the same thing, and contains nothing the app does not do. Neither page says that stored data "never leaves the device", or that uninstalling deletes everything without mentioning backups, or that nothing else is stored. "No cookies" is said only of the app's own requests | review | FR-2–FR-5, NFR-9 |
 | AC-5 | Given the language → policy URL mapping, when asked for tr, it returns the Turkish URL; for en, es, fr, hi and zh it returns the English URL; both are `https://` URLs on the repository's GitHub Pages host | auto | FR-1, FR-11 |
 | AC-6 | Given all 6 locales, when typecheck and the locale tests run, then every new key (link label, clear label, confirm title, text and buttons, open-failed message, accessibility labels) exists and is non-empty in each | auto | NFR-6 |
-| AC-7 | Given 2 stored recent trips plus `language` and `tutorial-seen`, when history is cleared, then `recent-trips` is gone (or reads as an empty list), the hook returns `[]`, and `language` and `tutorial-seen` are unchanged. Given the first `getItem` is delayed, when clear is called before it resolves with 2 trips, then after it resolves the hook still returns `[]` and `recent-trips` is still cleared | auto (hook test, `tests/render-hook.ts`) | FR-13, FR-16 |
+| AC-7 | Given 2 stored recent trips plus `language` and `tutorial-seen`, when history is cleared, then `recent-trips` is gone (or reads as an empty list), the hook returns `[]`, and `language` and `tutorial-seen` are unchanged. Given the first `getItem` is delayed, when clear is called before it resolves with 2 trips, then after it resolves the hook still returns `[]` and `recent-trips` is still cleared. (The HTTP cache and cookies are checked in AC-27) | auto (hook test, `tests/render-hook.ts`) | FR-13, FR-16 |
 | AC-8 | Given the recent list is shown, when the user taps "Clear history" and then Cancel, then the list and storage are unchanged; when they confirm instead, the recent section disappears at once and is still gone after restarting the app | manual-ios, manual-android, manual-web | FR-13, FR-14 |
 | AC-9 | Given no recent trips, when the home screen opens, then no clear control is shown | manual-ios, manual-android | FR-13 |
 | AC-10 | Given a planned trip shown on the home-screen widget, when history is cleared, then the widget shows its empty state ("Plan a trip"); planning a new trip fills it again | manual-ios, manual-android | FR-15 |
@@ -153,13 +214,25 @@ Verification "review" means the reviewer or manager checks a document against th
 | AC-12 | Given airplane mode, when the user taps the privacy link, then the app shows a localized message or the browser's offline page and the app does not crash | manual-ios, manual-android | FR-12 |
 | AC-13 | Given VoiceOver (iOS) or TalkBack (Android), when the user moves to the privacy link, the clear control and the confirmation, then each is announced with its localized label and role and can be activated | manual-ios, manual-android | NFR-7 |
 | AC-14 | Given the published pages, when opened on a phone browser at 320 px width with JavaScript disabled, then the text is readable without horizontal scrolling, and the TR↔EN links work | manual-web | NFR-2, NFR-3, FR-9 |
-| AC-15 | Given the change, when the diff is reviewed, then there is no new dependency, no `app.json` change to permissions or `allowBackup` and no new network call except opening the policy URL on tap | review | NFR-4, NFR-5 |
-| AC-16 | Given `release.md` and the task checklist, then they contain the two placeholder release blockers, both worded as blocking submission to the App Store and Google Play; the Pages, App Store Connect, Google Play Console (policy URL, Data safety answers) and feedback-form steps; and the App Privacy and Data safety drafts, each marked "to be confirmed" or confirmed at stage 3 with its source. The Data safety draft covers the data collected by the Google Maps SDK | review | FR-17, FR-18, FR-20 |
+| AC-15 | Given the change, when the diff is reviewed, then there is no new dependency, no `app.json` change to permissions or `allowBackup` and no new network call except opening the policy URL on tap. Existing requests change only by the settings in FR-21 | review | NFR-4, NFR-5, FR-21 |
+| AC-16 | Given `release.md` and the task checklist, then they contain the two placeholder release blockers, both worded as blocking submission to the App Store and Google Play; the Pages, App Store Connect, Google Play Console (policy URL, Data safety answers) and feedback-form steps; the other checklist lines in FR-18; and the App Privacy and Data safety drafts, each marked "to be confirmed" or confirmed at stage 3 with its source. The Data safety draft covers the data collected by the Google Maps SDK, including its identifier. Both drafts cover search history, and the Data safety draft does not call route data ephemeral | review | FR-17, FR-18, FR-20 |
 | AC-17 | Given `docs/knowledge/` after stage 8, then the voice-input follow-up (decision 6) is recorded and names the policy, App Privacy and Data safety | review | FR-19 |
-| AC-18 | Given the whole change, when `npm test`, lint and typecheck run, then all pass, including the 77 baseline tests | auto | NFR-8 |
+| AC-18 | Given the whole change, when `npm test`, lint and typecheck run, then all pass, including every test on `main` at that time. The only existing expectation that may change is the exact-header test in `tests/http.test.ts` (see Impact) | auto | NFR-8 |
 | AC-19 | Given both policy files, when the text of the "on your device" and deletion sections is checked, then each section mentions phone backups ("yedek" / "backup") in both languages, and the deletion section says that reinstalling on Android may restore data | auto (wording judged in AC-4) | FR-4, FR-5 |
 | AC-20 | Given both policy files, when compared with difference 11, then the "no analytics or crash reporting" statement is limited to the app itself, and the Google Maps (Android) entry lists device details, crash data, IP address, SDK identifier and map interactions | review | FR-2, FR-3 |
-| AC-21 | Given both policy files, when compared with difference 12 and `src/lib/http.ts` at the commit the policy ships with, then both say that the app name and version go with the app's own requests on iPhone and Android, name the services that receive them, and do not present the app version as sent only with feedback | review | FR-3, NFR-9 |
+| AC-21 | Given both policy files, when compared with difference 12 and `src/lib/http.ts` at the commit the policy ships with, then both say that the app name and version go with the app's own requests on iPhone and Android, name the services that receive them, and do not present the app version as sent only with feedback. The cookie and cache statements match `http.ts` at the same commit | review | FR-3, FR-21, NFR-9 |
+| AC-22 | Given the iOS/Android setup, when each service is called (Photon, Google Routes, OSRM, Open-Meteo, short Maps link, Google Forms), then the request has `credentials: 'omit'` and the header `Cache-Control: no-store`, and its method, body, `User-Agent` and caller headers are unchanged | auto | FR-21 |
+| AC-23 | Given the web setup, when a request is sent, then it has `credentials: 'omit'` and `cache: 'no-store'`, and the app adds no `Cache-Control` or `User-Agent` header | auto | FR-21 |
+| AC-24 | Given the code in `src/`, when it is searched for network calls, then there is none outside `http.ts` except the Apple MapKit module, the map displays and opening the policy page. (`trip.ts` and `route-estimate.ts` have a parameter named `fetch`; it is not a network call) | auto | FR-21, NFR-9 |
+| AC-25 | Given a fresh install, when the tester searches, plans a trip, opens a Google and an Apple short link and sends feedback, then the HTTP cache holds no response from these services and the cookie store holds no cookie from them. The same steps on a build without FR-21 do show them, which proves the check works | manual-ios, manual-android | FR-21 |
+| AC-26 | Given FR-21, when the tester opens a Google and an Apple short link, then the stops are the same as before the change, also once from an EU connection, where Google may show a consent page; and when feedback is sent, its row arrives in the form | manual-ios, manual-android | FR-21 |
+| AC-27 | Given a planned trip on a fresh install, when history is cleared, then the search text and coordinates are not in `recent-trips`, the widget data, the HTTP cache or the cookies. Not covered: OS snapshots, backups, map component data and freed SQLite pages | manual-ios, manual-android | FR-13, FR-15, FR-21 |
+| AC-28 | Given the web version, when the tester searches, plans a route and loads the weather, then all three work and the console shows no CORS error | manual-web | FR-21, NFR-8 |
+| AC-29 | Given both policy files, then each states the feedback retention period and who can read feedback as decided in G1-b, that the app's own requests use HTTPS, and that the services follow their own policies, without claiming a contract | review | FR-22 |
+
+Where to look for AC-25 and AC-27:
+- **iOS** (app data container): `Library/Caches/com.havatakip.app/Cache.db` (and its `-wal` file) and `Library/Cookies`.
+- **Android** (debuggable build, with `run-as`): `cache/http-cache`. Cookies are in the WebView cookie store; its exact path is unverified, so QA must find it first.
 
 ## Impact
 | Area | Files / items | Change expected |
@@ -169,15 +242,16 @@ Verification "review" means the reviewer or manager checks a document against th
 | Header / guide | `src/components/app-header.tsx` or `tutorial.tsx` (if the link goes there) | possible link |
 | Hooks | `src/hooks/use-recent-trips.ts` | add clear; discard a late first load after a clear |
 | Lib | new or existing `src/lib` module for the policy URL mapping | new pure function |
+| Requests | `src/lib/http.ts` (after PR #11) | the two settings in FR-21 |
 | Widget | `src/widgets/update.ts`, `update.web.ts` (reset to `EMPTY_WIDGET`) | small addition |
 | Strings | `src/lib/strings.ts` (tr, en), `src/lib/locales/{es,fr,hi,zh}.ts` | new keys |
 | Storage keys | `recent-trips` removed on clear; `language`, `tutorial-seen` unchanged | behavior |
 | Share text | none | none |
 | Config | `app.json`, `app.config.js`: none expected (`allowBackup` stays at its default); iOS privacy manifest check at stage 3 (task.md risk) | maybe |
-| Tests | new: policy files (AC-1–3, AC-19), URL mapping (AC-5), locales (AC-6), clear hook including the delayed load (AC-7); existing `features.test.ts` locale checks | new tests |
+| Tests | new: policy files (AC-1–3, AC-19), URL mapping (AC-5), locales (AC-6), clear hook including the delayed load (AC-7); existing `features.test.ts` locale checks. `tests/http.test.ts`: new AC-22 and AC-23 checks; the test "her servise giden istek uygulamanin kimligini tasir…" compares exact headers, so its expectation changes and its helper must also return `credentials`. New source check (AC-24) | new tests, one changed |
 | Release | `release.md`: App Privacy and Data safety drafts, steps for both stores | new at stage 8 |
 | README | "Son aramalar" (clearing), "Geri bildirim" (OS version, C-1), new "Gizlilik" section with the URL and the app version sent with requests (difference 12) | update at stage 8 |
-| Knowledge | `architecture.md` (storage, backups, policy URL), `known-issues.md` (voice follow-up, form setting dependency, map SDK data), `decisions.md` (decisions 1, 5, and 9, 10 if confirmed) | update at stage 8 |
+| Knowledge | `architecture.md` (storage, backups, policy URL), `known-issues.md` (voice follow-up, form setting dependency, map SDK data, data left by older builds), `decisions.md` (decisions 1, 5, and 9, 10 and G1-a if confirmed) | update at stage 8 |
 
 ## Conflicts with existing decisions or docs
 - **C-1 (resolved 2026-12-23, balmonderb: option (a), disclose; no code change): feedback payload vs. PRD and README.** The PRD (Non-functional, Privacy) and README "Geri bildirim" say feedback sends "message, type, app version, date". The code also sends OS name and version (`feedback-button.tsx:42`). Options:
@@ -195,7 +269,8 @@ L: it is the app's public data statement and compliance for both stores (privacy
 - The effective date is the date the page is first published. Stage 8 sets it, and the docs agent updates it if text changes before merge.
 - A Google Routes key may be present in a release build, so the policy describes Google Routes as "if used".
 - A Google Maps Android key will be set for the Android release, so the policy covers Google Maps on Android and what its SDK collects.
-- PR #11 is merged before the policy is published. If it is not, or if the header changes, FR-3 and AC-21 follow the code that ships (NFR-9).
+- PR #11 is merged before FR-21 is implemented and before the policy is published. If the header changes, FR-3 and AC-21 follow the code that ships (NFR-9).
+- No one outside the team has a build (G1-c).
 - The Android release goes to a Google Play track that requires the Data safety form (closed, open or production), not only internal testing.
 - Android backups stay on (Expo's default); the policy describes them instead of the app turning them off.
 - Clearing history does not need an undo.
@@ -203,23 +278,32 @@ L: it is the app's public data statement and compliance for both stores (privacy
 
 ## Risks and open questions
 - **C-1 resolved:** disclose the OS name and version sent with feedback (balmonderb, 2026-12-23).
+- **blocking:** G1-a (fix or disclose), G1-b (feedback retention), G1-d and G1-e (decisions 9 and 10). See "To decide at G1".
+- **non-blocking:** G1-c (outside builds).
+- **non-blocking: a trip that is only on the widget.** A `havatakip://result?trip=…` link fills the widget but adds no recent trip. If there are no recent trips, the clear control is hidden and the user cannot clear that widget trip. **Recommendation:** also show the control when the widget holds a trip; stage 3 finds how the app can know this. The alternative is to accept and record it as a known issue. Until this is decided, FR-13 stays as written.
+- **non-blocking: Android is unverified.** The cookie and cache behavior on Android, before and after FR-21, comes from source code only. AC-25 is the first real check.
 - **non-blocking:** Should the clear control and the privacy link sit where FR-10, FR-13 and FR-14 propose (text button in the "recent" heading with an in-app confirm modal; footer link on the home screen)? These are proposed defaults; stakeholders can change them at G1 without affecting the rest.
 - **non-blocking (stage 3):** where the pages live. Publishing GitHub Pages from `/docs` would also publish `docs/sdlc/` and `docs/knowledge/` as web pages. The repository is public, so nothing secret is exposed, but it is untidy. A dedicated folder or a Pages workflow avoids this.
 - **non-blocking (stage 3):** Apple's definition of "collected" data (real-time requests not retained by the developer) may change whether location is declared at all. Google Maps on Android is outside Apple's form but belongs in the policy and in Google's Data safety form (FR-20). The iOS privacy manifest for AsyncStorage `UserDefaults` is already a risk in task.md.
-- **non-blocking (stage 3):** Google's page is not consistent about ephemeral processing: the main text says such data must be included in the form response, but one FAQ answer says it need not be. The draft follows the main text (the stricter reading). We also do not control whether Photon, OSRM, Open-Meteo or Google keep requests, so "ephemeral" needs evidence for each service.
+- **non-blocking (stage 3):** Google's page is not consistent about ephemeral processing: the main text says such data must be included in the form response, but one FAQ answer says it need not be. The draft follows the main text (the stricter reading). We also do not control whether Photon, OSRM, Open-Meteo or Google keep requests, so "ephemeral" needs evidence for each service; for Open-Meteo the evidence is against it (FR-20).
 - **non-blocking: turn Android backups off instead?** Considered: `allowBackup: false` in `app.json`. Not proposed: it needs stakeholder approval, users would lose their trips and settings when they reinstall or change phones, and on some Android 12+ devices direct device-to-device transfer still copies the data, so the policy would still need a caveat. Accurate wording (Baran's first option) is enough. Stakeholders can choose otherwise at G1; FR-4, FR-5, NFR-5, AC-15 and AC-19 would then change.
 - **non-blocking (for the architect):** `remember()` has the same race today. If it runs before the first load ends, it writes only the new trip to storage (older trips are lost), and the late load then replaces the on-screen list with the old one. This exists before this task and is out of scope, unless the FR-13 guard fixes it at no extra cost.
-- **non-blocking:** "Feedback not linked to identity" depends on the Google Form keeping email collection and sign-in off (README step 3). A form owner could change that without any code change. Suggest a checklist line.
+- **non-blocking:** "Feedback not linked to identity" depends on the Google Form keeping email collection and sign-in off (README step 3). A form owner could change that without any code change. FR-18 has a checklist line for it.
 - **non-blocking:** GitHub Pages is not enabled yet (task.md). AC-11 and AC-14 cannot pass until a stakeholder enables it.
 - **Optional suggestion (not required):** link each third-party service's own privacy policy from the page.
 
 ## Knowledge updates proposed
 - `architecture.md`: the policy URL and where it is defined; `recent-trips` can now be cleared; clearing resets the widget; which stored data OS backups include on Android and iOS (difference 10).
-- `known-issues.md`: (1) the policy, App Privacy and Data safety answers must change with any new data flow or SDK, for example voice input from PR #5 (decision 6); (2) the policy statement depends on the Google Form settings; (3) PRD and README understate the feedback payload (until the docs are updated, C-1); (4) Google's map SDK collects diagnostics on Android, so check its disclosure page when `react-native-maps` is upgraded; (5) the `remember()` race, if it is not fixed in this task.
-- `decisions.md` (stage 8): decisions 1 and 5 from task.md, "clear history also resets the widget", and, if confirmed at G1, decisions 9 (Android backups stay on and are disclosed) and 10 (Data safety in scope).
+- `known-issues.md`: (1) the policy, App Privacy and Data safety answers must change with any new data flow or SDK, for example voice input from PR #5 (decision 6); (2) the policy statement depends on the Google Form settings; (3) PRD and README understate the feedback payload (until the docs are updated, C-1); (4) Google's map SDK collects diagnostics on Android, so check its disclosure page when `react-native-maps` is upgraded; (5) the `remember()` race, if it is not fixed in this task; (6) cookies and cached responses from builds before FR-21 stay on the phone until reinstall.
+- `decisions.md` (stage 8): decisions 1 and 5 from task.md, "clear history also resets the widget", and, if confirmed at G1, decisions 9 (Android backups stay on and are disclosed) and 10 (Data safety in scope), and "the app's own requests use no cookies and no HTTP cache" (FR-21).
 
 ## Handoff notes
-- G1 needs approval of this revision from both Baran and balmonderb (track L). balmonderb's approval of 2026-12-23 covers the earlier version. C-1 is answered. Points to confirm: backups disclosed rather than turned off (decision 9), and Google Play in scope (decision 10).
-- Counts are now 20 FR, 9 NFR and 21 AC.
-- For the architect: decide the Pages layout and URL (repository `Balmonderb/HavaTakip`, so `https://balmonderb.github.io/HavaTakip/...`), `expo-web-browser` vs `Linking`, a cross-platform confirm (not `Alert` alone, FR-14), and how the widget is reset (`updateTimeline`/`updateSnapshot` with `EMPTY_WIDGET`). Confirm the App Privacy draft and the privacy manifest against Apple's current documentation, and the Data safety draft against Google's. Design the clear so that it wins over a running first load (FR-13).
-- For QA: AC-1 to AC-3 and AC-19 can read the HTML files with `node:fs` in a `node:test`; AC-19 needs stable section ids in the HTML. AC-7 can use the hook test setup with a `getItem` that the test resolves by hand.
+- G1 needs approval of this revision from both Baran and balmonderb. C-1 is answered.
+- Counts are now 22 FR, 9 NFR and 29 AC.
+- For the manager: `task.md` still has the old counts, and its data inventory lacks cookies, the HTTP cache and the iOS shared text.
+- For the architect: decide the Pages layout and URL (repository `Balmonderb/HavaTakip`, so `https://balmonderb.github.io/HavaTakip/...`), `expo-web-browser` vs `Linking`, a cross-platform confirm (not `Alert` alone, FR-14), and how the widget is reset (`updateTimeline`/`updateSnapshot` with `EMPTY_WIDGET`). Confirm the App Privacy draft and the privacy manifest against Apple's current documentation, and the Data safety draft against Google's. Design the clear so that it wins over a running first load (FR-13). Keep `src/lib/http.ts` free of React Native imports when separating phone and web (FR-21). Smaller points to check:
+  - the Android map toolbar (`toolbarEnabled`) can offer to open Google Maps;
+  - the `Accept-Language` header may go with requests;
+  - the iOS privacy manifest may need reason 1C8F.1 for the App Group `UserDefaults`;
+  - unused Android permissions (`SYSTEM_ALERT_WINDOW`, `VIBRATE`, storage) are a separate decision.
+- For QA: AC-1 to AC-3 and AC-19 can read the HTML files with `node:fs` in a `node:test`; AC-19 needs stable section ids in the HTML. AC-7 can use the hook test setup with a `getItem` that the test resolves by hand. AC-22 can extend the existing test in `tests/http.test.ts`. AC-22 must check the header, not the `cache` option, which phones ignore.
