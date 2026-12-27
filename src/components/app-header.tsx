@@ -1,6 +1,6 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -17,6 +17,7 @@ export function AppHeader() {
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
+  const { scale } = useWindowDimensions();
   const { language, setLanguage, t, ready } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const tutorial = useTutorial(ready);
@@ -78,7 +79,13 @@ export function AppHeader() {
         </ThemedText>
       </Pressable>
 
-      <Modal transparent visible={menuOpen} animationType="fade" onRequestClose={() => setMenuOpen(false)}>
+      <Modal
+        // Android: ekran boyutu ayari degisince acik pencere eski genislikte kalir, yeniden kurulur.
+        key={Platform.OS === 'android' ? scale : undefined}
+        transparent
+        visible={menuOpen}
+        animationType="fade"
+        onRequestClose={() => setMenuOpen(false)}>
         {/* Menunun disina dokununca kapanir. */}
         <Pressable accessibilityLabel={t.feedback.close} style={styles.backdrop} onPress={() => setMenuOpen(false)}>
           <View

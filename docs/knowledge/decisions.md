@@ -81,6 +81,6 @@ Active · 2026-12-22 · proposed by balmonderb (PR #9 review), agreed by Baran �
 Active · 2026-12-25 · approved by Baran · [task](../sdlc/tasks/2026-12-25-android-release-defects/task.md)
 
 - **Context**: changing the font or display size while the app was open restarted it on the first screen and lost the plan.
-- **Decision**: `withSizeChanges` in `app.config.js` adds `fontScale|density` to the main activity's `configChanges`. React Native does not resize text inside the `Stack` by itself, so `ThemedText` is remounted with `key={fontScale}`, and the tutorial and feedback modals with `key={scale}`, on Android only.
+- **Decision**: `withSizeChanges` in `app.config.js` adds `fontScale|density` to the main activity's `configChanges`. React Native does not resize text inside the `Stack` by itself, so `ThemedText` and the map marker labels are remounted with `key={fontScale}`, and the tutorial, feedback and language menu modals with `key={scale}`, on Android only.
 - **Alternatives**: save and restore the form (rejected: larger, needs new storage).
-- **Consequences**: use `ThemedText` for text on screens; a plain `Text` can keep its old size. A new full-screen modal needs the same `key`. Recheck both settings on a device after React Native upgrades.
+- **Consequences**: use `ThemedText` for text on screens; a plain `Text` can keep its old size unless it gets the same `key`. A new full-screen modal needs `key={scale}`. Recheck both settings on a device after React Native upgrades.

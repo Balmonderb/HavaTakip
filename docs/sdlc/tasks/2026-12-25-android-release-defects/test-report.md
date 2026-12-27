@@ -44,6 +44,7 @@ No crash or ANR in any run.
 - [ ] Display size change with a forecast open, and with text typed in the feedback form: nothing is lost (AC-21)
 - [ ] A physical phone, and one version below Android 15 (AC-13, AC-14, AC-16)
 - [ ] With a Maps key: marker labels after a font size change (KI-9)
+- [ ] Language menu open during a display size change: it stays open and correctly placed (D-012)
 
 **Web**
 - [ ] Search a place and open a forecast; no `user-agent` preflight in the network panel (AC-6)

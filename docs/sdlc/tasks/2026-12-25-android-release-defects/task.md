@@ -9,7 +9,7 @@ branch: fix/android-release-defects
 base: main
 requested_by: Baran
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Fix the Android defects found in the Play readiness assessment
@@ -88,6 +88,8 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
 | --- | --- | --- | --- | --- |
 | 2026-12-25 | Baran | "gerekmedikçe sh'i kapat / agentları optimize edip kullan" | Accepted: builds and the emulator run only when needed; fewer agents (decision 2) | process |
+| 2026-12-26 | balmonderb | PR #11 review, no blocking or major finding. (1) map marker labels may keep the old size; (2) the language menu has no `key={scale}`; (3) shares without text are silent on Android: "Is it acceptable?"; (4) the privacy policy (#10) should list the app version sent to every service. | (1), (2) accepted, small fixes. (3) behavior kept: FR-13 asks for it, and a share without text cannot be told apart from one delivered again; recorded as KI-11, stakeholders may decide otherwise. (4) belongs to PR #10, no change here. | (1), (2) stage 5; (3) docs |
+| 2026-12-27 | Baran | "check PR 11, balmonderb reviewed. fix the findings, if they make sense" | as above | stage 5 |
 
 ## Activity log
 - 2026-12-25 manager: task created on branch `fix/android-release-defects` (track L).
@@ -98,6 +100,7 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 - 2026-12-25 manager: paused because Baran restarts the computer. **Next**: emulator checks of the feedback "Close" button, dark theme, filled form kept (AC-21), shares (AC-24, AC-25) and the result screen; re-review of the `themed-text.tsx` change; docs; G4 to G8. The build copy with the current APK is in `C:\hv`; delete it at the end.
 - 2026-12-25 manager: resumed after the restart. The remaining emulator checks passed except those listed as open in test-report.md; no crash. Re-review: APPROVE, one MINOR recorded as KI-9. Web export builds. Emulator closed, `C:\hv` deleted.
 - 2026-12-25 manager: the git guard blocked one `git checkout -- .` in the temporary clone; the step was not needed and was dropped. One build failed on the Windows path length limit because `expo prebuild` had removed the setting for it in the clone; it was added again.
+- 2026-12-27 manager: PR #11 review handled on the track S path (workflow §6). The manager made the two one-line `key` fixes itself instead of calling the developer. The marker redraw was checked in the `react-native-maps` 1.29.11 source: a label that changes size triggers the layout listener that redraws the marker. Not tried on a device. Lint, typecheck and 87 of 87 tests pass, after installing locked dev packages that were missing on this machine.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)

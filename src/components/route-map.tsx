@@ -1,6 +1,6 @@
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useEffect, useRef } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import type { RouteMapProps } from '@/components/route-map.types';
@@ -22,6 +22,7 @@ const mapAvailable =
 export function RouteMap({ points, selected, onSelect }: RouteMapProps) {
   const map = useRef<MapView>(null);
   const { t } = useLanguage();
+  const { fontScale } = useWindowDimensions();
 
   useEffect(() => {
     if (selected === null) return;
@@ -73,7 +74,8 @@ export function RouteMap({ points, selected, onSelect }: RouteMapProps) {
             onPress={() => onSelect(i)}
             zIndex={i === selected ? 2 : 1}>
             <View style={[styles.marker, { borderColor: color }, i === selected && styles.selected]}>
-              <Text style={styles.label}>
+              {/* Android: yazi boyutu ayari degisince yeniden kurulur (bkz. themed-text). */}
+              <Text key={Platform.OS === 'android' ? fontScale : undefined} style={styles.label}>
                 {icon}
                 {point.weather && ` ${Math.round(point.weather.temperature)}°`}
               </Text>
