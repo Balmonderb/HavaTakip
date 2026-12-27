@@ -9,7 +9,7 @@ branch: privacy-policy
 base: main
 requested_by: balmonderb
 created: 2026-12-23
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # Privacy policy for the App Store, with an in-app link and clear history
@@ -63,12 +63,13 @@ On the device only: last 3 trips (place names, coordinates, stops, avoid options
 Corrections (2026-12-26, PR #10 review; checked in the installed packages and the vendors' documentation):
 - **OS backups.** Android Auto Backup is on (`app.json` does not set `allowBackup`, Expo defaults it to `true`), so AsyncStorage and the widget's SharedPreferences can be copied to the user's Google Drive and come back after a reinstall. On iOS, AsyncStorage excludes itself from backups by default (`RNCAsyncStorage.mm:519-527`); only the widget timeline (App Group UserDefaults) may be included.
 - **Google Maps SDK (Android).** It collects more than the visible map area: device and OS details, crash traces, IP address and a pseudonymous SDK identifier ([Google's disclosure](https://developers.google.com/maps/documentation/android-sdk/play-data-disclosure)). "No analytics or crash reporting" is true of the app's own code only.
+- **App version (2026-12-27, PR #11).** Once PR #11 is merged, the app's own requests on iOS and Android carry `User-Agent: HavaTakip/<version>`: Photon, Google Routes, OSRM, Open-Meteo, Google Forms and the short Maps links. Apple MapKit, the map displays and web do not get it. The table lists the app version only for feedback.
 
 ## Stage board
 | Stage | Owner | Status | Artifact |
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
-| 2 Requirements | requirements-analyst | revised 2026-12-26 after Baran's review, awaiting G1 approval | requirements.md |
+| 2 Requirements | requirements-analyst | revised 2026-12-26 after Baran's review and 2026-12-27 for the app version, awaiting G1 approval | requirements.md |
 | 3–4 Design and plan | mobile-architect | – | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
@@ -79,7 +80,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
-| G1 Requirements ready | waiting | requirements.md complete (20 FR, 9 NFR, 20 AC after the 2026-12-26 revision, all testable; manager verified feedback-button.tsx:42 and update.ts:15). C-1 answered and requirements approved by balmonderb (2026-12-23). Baran's review found 3 issues; requirements revised. Waiting on Baran's approval and on balmonderb's confirmation of the revision (track L) | 2026-12-26 |
+| G1 Requirements ready | waiting | requirements.md complete (20 FR, 9 NFR, 21 AC after the 2026-12-27 revision, all testable; manager verified feedback-button.tsx:42 and update.ts:15). C-1 answered and requirements approved by balmonderb (2026-12-23). Baran's review found 3 issues; requirements revised. Waiting on Baran's approval and on balmonderb's confirmation of the revisions (track L) | 2026-12-27 |
 | G2 Design ready | – | needs approval from Baran and balmonderb (track L) | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
@@ -130,6 +131,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 2026-12-24 | Baran | PR #10 review, finding 1: "the policy would make two false claims (FR-4, FR-5)": stored data can leave the device in OS backups and come back after a reinstall | valid on Android. On iOS it holds only for the widget data, because AsyncStorage excludes itself from backups. Fixed with accurate wording, Baran's first option; `allowBackup=false` not chosen (an `app.json` change, and some devices still allow device-to-device transfer) | stage 2 |
 | 2026-12-24 | Baran | PR #10 review, finding 2: "Google Play is not in scope": no Data safety answers or Play Console steps | valid (D-004). Also showed that "no analytics, crash reporting" is untrue of Google's map SDK on Android; that wording is corrected too | stage 2 |
 | 2026-12-24 | Baran | PR #10 review, finding 3: "\"Clear history\" can be undone if it runs during the first load" | valid as a requirement on the hook. The example is not reachable as written: the button is hidden until the load fills the list. Cheap to guarantee, so required and tested | stage 2 |
+| 2026-12-27 | balmonderb | "add the app version to the privacy policy requirements in #10" | valid: PR #11 sends the app name and version to every service called through `request()`, while FR-3 listed the version only for feedback. Baran agreed in the PR #11 discussion. Wording only, no app code; small path (workflow §6), so the manager edited requirements.md | stage 2 |
 
 ## Activity log
 - 2026-12-23 manager: data inventory (read-only) shown to balmonderb before any change; plan approved with answers.
@@ -140,6 +142,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-24 Baran: reviewed PR #10 (commented, not approved) with 3 findings.
 - 2026-12-26 manager: checked the findings against the code, the installed packages and Google's documentation; all 3 accepted, with corrections (see Stakeholder feedback). Routed to the requirements-analyst.
 - 2026-12-26 requirements-analyst: requirements.md revised (FR-2–FR-5, FR-13, FR-17–FR-19, AC-4, AC-7, AC-15–AC-17; new FR-20, AC-19, AC-20). Manager read the diff and checked it against the findings. No app code changed. G1 needs both stakeholders, including decisions 9 and 10.
+- 2026-12-27 manager: requirements.md updated for the app version in service requests (difference 12, FR-3, FR-17, FR-20, new AC-21), checked against `http.ts`, `_layout.tsx` and the call sites on PR #11's branch at `1b14059`. No app code changed.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play

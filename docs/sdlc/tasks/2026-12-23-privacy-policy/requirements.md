@@ -1,7 +1,7 @@
 # Requirements — 2026-12-23-privacy-policy
 - Agent: requirements-analyst · Stage: 2 Requirements · Status: complete
 - Inputs read: task.md, AGENTS.md, README.md, docs/knowledge/decisions.md, known-issues.md, testing.md, architecture.md, docs/sdlc/workflow.md, docs/HavaTakip-PRD.docx, docs/HavaTakip-UX-Flow-Spec.docx, src/lib/{places,routing,weather,maps-link,feedback,widget-data,shared-inbox,history,http,trip-text,strings}.ts, src/lib/locales/*.ts, src/hooks/{use-recent-trips.ts,use-language.tsx,use-tutorial.ts}, src/app/{index,result}.tsx, src/components/{app-header,feedback-button,route-map,route-map.web}.tsx, src/widgets/update*.ts, modules/apple-routing/ios/AppleRoutingModule.swift, app.json, app.config.js, package.json; for the revision also src/widgets/update.ts, the installed packages cited below and the Google pages linked below
-- Date: 2026-12-23 · Revised: 2026-12-26
+- Date: 2026-12-23 · Revised: 2026-12-26, 2026-12-27
 
 **Revision 2026-12-26** (Baran's review of PR #10; G1 must be reconfirmed by both stakeholders):
 1. **Backups:** the policy no longer claims that stored data never leaves the device or that uninstalling deletes everything. Changed: FR-4, FR-5, AC-4; new AC-19.
@@ -9,6 +9,9 @@
 3. **Clear during the first load:** a clear now wins over a load that is still running. Changed: FR-13, AC-7.
 
 Outcome, Current behavior, Scope, NFR-1, NFR-5, NFR-9, AC-15, Impact, Conflicts, Assumptions, Risks, Knowledge updates and Handoff notes follow these changes. All other requirements and numbers are unchanged.
+
+**Revision 2026-12-27** (balmonderb, from the review of PR #11; edited by the manager):
+4. **App version in service requests:** once PR #11 is merged, the app sends its name and version to every service it calls itself, not only with feedback. Changed: FR-3, FR-17, FR-20, Impact, Assumptions; new difference 12, AC-21.
 
 ## Outcome
 People who install HavaTakip (and the App Store and Google Play reviewers) need to know, in plain words, what the app does with their data before and after they use it. A public privacy policy in Turkish and English that matches the code, a link to it inside the app, and a way to delete the stored trip history give users that knowledge and control. They also meet the stores' requirements before submission: a privacy policy URL plus accurate App Privacy answers (Apple) and Data safety answers (Google Play).
@@ -22,7 +25,7 @@ People who install HavaTakip (and the App Store and Google Play reviewers) need 
 - **Network.** All `src/lib` requests go through `request()` (`http.ts:14`). The app's own code has no accounts, analytics, crash reporting, ads, location permission or location API, and no microphone or speech. I verified this by grepping `src/`, `modules/`, `app.json` and `package.json`. This does not hold for the whole Android build: Google's map SDK sends its own diagnostics (difference 11).
 
 ### Verification of the manager's data inventory (task.md)
-The original inventory is correct, with these differences and additions (10 and 11 added 2026-12-26):
+The original inventory is correct, with these differences and additions (10 and 11 added 2026-12-26, 12 added 2026-12-27):
 1. **Feedback sends more than "app version".** The `version` field is `` `${appVersion} (${Platform.OS} ${Platform.Version})` `` (`src/components/feedback-button.tsx:42`). Google Forms therefore also receives the **OS name and OS version**. The PRD ("Feedback sends only the message, its type, the app version and the date") and README "Geri bildirim" also leave this out. See Conflict C-1.
 2. **Android widget does not clear itself.** The inventory says "widget snapshot of the current trip". On Android it is really the *last* trip and stays visible with place names and time. On iOS it empties 1 h after arrival. This affects FR-15.
 3. **Apple receives address text too.** It gets more than coordinates: when a stop came from a link with only a name, `MKLocalSearch.naturalLanguageQuery` sends that text to Apple (`AppleRoutingModule.swift:79-80`). The inventory says this; I confirmed it. Google Routes likewise receives `address: query` (`routing.ts:71`) and the API key in a header (`routing.ts:79`).
@@ -41,6 +44,10 @@ The original inventory is correct, with these differences and additions (10 and 
 
     [Android Auto Backup](https://developer.android.com/identity/data/autobackup) stores the data in the user's own Google Drive, keeps only the latest backup and restores it on reinstall. So trips can come back after an uninstall and reinstall, and a trip cleared in the app can stay in the last backup until the next one replaces it.
 11. **Google's map SDK on Android collects its own data.** By [Google's disclosure](https://developers.google.com/maps/documentation/android-sdk/play-data-disclosure), it automatically collects device and OS details (OS version, device name, model, brand, form factor, SDK version), stack traces and crash metrics, the IP address, and a pseudonymous SDK identifier used to count daily active users. It also collects map interactions (panning, zooming) when the camera APIs are used, which the app does (`route-map.tsx:29`, `fitToCoordinates`).
+12. **The app names itself to the services it calls (PR #11, not merged yet).** On iOS and Android, every request sent through `request()` carries the header `User-Agent: HavaTakip/<app version>` (`src/lib/http.ts` and `src/app/_layout.tsx` on branch `fix/android-release-defects`). Photon refuses Android's default identity, so place search on Android needs it.
+    - **Receives it:** Photon, Google Routes, OSRM, Open-Meteo, Google Forms, and Google or Apple when a shortened Maps link is opened.
+    - **Does not:** Apple MapKit and the map displays, which do not use `request()`; and the web version, where the browser sends its own identity.
+    - The header holds only the app name and version: no device, OS, user or install identifier. It is the same for everyone on the same version.
 
 ## Scope
 In scope:
@@ -69,7 +76,7 @@ Policy content and publishing
   - (d) for each third-party service, what it receives and when (FR-3);
   - (e) what stays on the device (FR-4) and how to delete it (FR-5);
   - (f) contact (FR-6); (g) publisher (FR-7); (h) effective date (FR-8); (i) how changes are announced (FR-8).
-- **FR-3** The third-party section names each receiver, its purpose, the data sent and when, and that each request also exposes the device's IP address and normal request data to that service:
+- **FR-3** The third-party section names each receiver, its purpose, the data sent and when, and that each request also exposes the device's IP address and normal request data to that service. It also says that on iPhone and Android the app sends its **name and version** with every request it makes itself, that is to Photon, Google Routes, OSRM, Open-Meteo, Google Forms and the opened Maps links, and that this does not identify the user or the device (difference 12). The receivers:
   - Photon (komoot), place search: search text and language;
   - Apple MapKit (iOS), routing: stop coordinates or place text, departure time, avoid options;
   - Google Routes API (only if the build has a key): the same;
@@ -104,13 +111,13 @@ Store privacy answers and follow-ups
   - Tracking: No.
   - Location (precise or coarse, as route coordinates or typed places are sent to services): App Functionality, not linked to identity, not used for tracking.
   - User Content, "Other User Content" or "Customer Support" (feedback message): App Functionality, not linked, not used for tracking.
-  - It also covers the OS version in feedback (C-1) and the policy URL.
+  - It also covers the OS version in feedback (C-1), the app name and version sent with service requests (difference 12; stage 3 confirms whether Apple counts it as a data type) and the policy URL.
   The analyst does not decide the final classification (decision 5). The Google Play counterpart is FR-20.
 - **FR-18** The release checklist contains two **release blockers**: replace `CONTACT_EMAIL_TBD`, and replace `PUBLISHER_TBD`, before submission to **either store**, App Store or Google Play (decisions 2, 3). It also contains "enable GitHub Pages", "enter the policy URL and App Privacy answers in App Store Connect", "enter the policy URL and Data safety answers in Google Play Console" and "feedback form configured in the release build".
 - **FR-19** It is recorded as a known follow-up (known-issues or a decision, at stage 8) that if voice input (PR #5) or any new data flow returns, the policy pages, the App Privacy answers and the Data safety answers must be updated in the same change (decision 6).
 - **FR-20 Google Play Data safety.** The release notes (`release.md`) include, beside FR-17, a draft Data safety answer sheet, marked **"to be confirmed against Google's current rules at stage 3"**. [Google requires](https://support.google.com/googleplay/android-developer/answer/10787469) the form and a policy link for every app on closed, open or production tracks, even if it collects nothing; only apps exclusively on internal testing are exempt. The draft:
   - uses Google's definition: "collected" means sent off the device, including by SDKs and to third-party servers, so the answers can differ from FR-17;
-  - covers the app's own requests on Android: search text, route coordinates and place text, and the feedback message with OS version;
+  - covers the app's own requests on Android: search text, route coordinates and place text, the feedback message with OS version, and the app name and version sent with each request (difference 12; stage 3 confirms whether Google counts it as a data type);
   - covers what the Google Maps SDK collects (difference 11): device details, crash and diagnostic data, SDK identifier, map interactions;
   - answers, for each type: collected or shared, processed ephemerally or not, required or optional, purpose; and for the app: encrypted in transit, and whether users can request deletion;
   - lists the policy URL.
@@ -152,6 +159,7 @@ Verification "review" means the reviewer or manager checks a document against th
 | AC-18 | Given the whole change, when `npm test`, lint and typecheck run, then all pass, including the 77 baseline tests | auto | NFR-8 |
 | AC-19 | Given both policy files, when the text of the "on your device" and deletion sections is checked, then each section mentions phone backups ("yedek" / "backup") in both languages, and the deletion section says that reinstalling on Android may restore data | auto (wording judged in AC-4) | FR-4, FR-5 |
 | AC-20 | Given both policy files, when compared with difference 11, then the "no analytics or crash reporting" statement is limited to the app itself, and the Google Maps (Android) entry lists device details, crash data, IP address, SDK identifier and map interactions | review | FR-2, FR-3 |
+| AC-21 | Given both policy files, when compared with difference 12 and `src/lib/http.ts` at the commit the policy ships with, then both say that the app name and version go with the app's own requests on iPhone and Android, name the services that receive them, and do not present the app version as sent only with feedback | review | FR-3, NFR-9 |
 
 ## Impact
 | Area | Files / items | Change expected |
@@ -168,7 +176,7 @@ Verification "review" means the reviewer or manager checks a document against th
 | Config | `app.json`, `app.config.js`: none expected (`allowBackup` stays at its default); iOS privacy manifest check at stage 3 (task.md risk) | maybe |
 | Tests | new: policy files (AC-1–3, AC-19), URL mapping (AC-5), locales (AC-6), clear hook including the delayed load (AC-7); existing `features.test.ts` locale checks | new tests |
 | Release | `release.md`: App Privacy and Data safety drafts, steps for both stores | new at stage 8 |
-| README | "Son aramalar" (clearing), "Geri bildirim" (OS version, C-1), new "Gizlilik" section with the URL | update at stage 8 |
+| README | "Son aramalar" (clearing), "Geri bildirim" (OS version, C-1), new "Gizlilik" section with the URL and the app version sent with requests (difference 12) | update at stage 8 |
 | Knowledge | `architecture.md` (storage, backups, policy URL), `known-issues.md` (voice follow-up, form setting dependency, map SDK data), `decisions.md` (decisions 1, 5, and 9, 10 if confirmed) | update at stage 8 |
 
 ## Conflicts with existing decisions or docs
@@ -187,6 +195,7 @@ L: it is the app's public data statement and compliance for both stores (privacy
 - The effective date is the date the page is first published. Stage 8 sets it, and the docs agent updates it if text changes before merge.
 - A Google Routes key may be present in a release build, so the policy describes Google Routes as "if used".
 - A Google Maps Android key will be set for the Android release, so the policy covers Google Maps on Android and what its SDK collects.
+- PR #11 is merged before the policy is published. If it is not, or if the header changes, FR-3 and AC-21 follow the code that ships (NFR-9).
 - The Android release goes to a Google Play track that requires the Data safety form (closed, open or production), not only internal testing.
 - Android backups stay on (Expo's default); the policy describes them instead of the app turning them off.
 - Clearing history does not need an undo.
@@ -211,6 +220,6 @@ L: it is the app's public data statement and compliance for both stores (privacy
 
 ## Handoff notes
 - G1 needs approval of this revision from both Baran and balmonderb (track L). balmonderb's approval of 2026-12-23 covers the earlier version. C-1 is answered. Points to confirm: backups disclosed rather than turned off (decision 9), and Google Play in scope (decision 10).
-- Counts are now 20 FR, 9 NFR and 20 AC.
+- Counts are now 20 FR, 9 NFR and 21 AC.
 - For the architect: decide the Pages layout and URL (repository `Balmonderb/HavaTakip`, so `https://balmonderb.github.io/HavaTakip/...`), `expo-web-browser` vs `Linking`, a cross-platform confirm (not `Alert` alone, FR-14), and how the widget is reset (`updateTimeline`/`updateSnapshot` with `EMPTY_WIDGET`). Confirm the App Privacy draft and the privacy manifest against Apple's current documentation, and the Data safety draft against Google's. Design the clear so that it wins over a running first load (FR-13).
 - For QA: AC-1 to AC-3 and AC-19 can read the HTML files with `node:fs` in a `node:test`; AC-19 needs stable section ids in the HTML. AC-7 can use the hook test setup with a `getItem` that the test resolves by hand.
