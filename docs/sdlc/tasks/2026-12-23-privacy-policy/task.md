@@ -69,7 +69,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | Stage | Owner | Status | Artifact |
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
-| 2 Requirements | requirements-analyst | revised 2026-12-26 after Baran's review and 2026-12-27 for the app version, awaiting G1 approval | requirements.md |
+| 2 Requirements | requirements-analyst | revised 2026-12-26 after Baran's review and 2026-12-27 for the app version; approved by balmonderb, awaiting Baran's G1 approval | requirements.md |
 | 3–4 Design and plan | mobile-architect | – | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
@@ -80,7 +80,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
-| G1 Requirements ready | waiting | requirements.md complete (20 FR, 9 NFR, 21 AC after the 2026-12-27 revision, all testable; manager verified feedback-button.tsx:42 and update.ts:15). C-1 answered and requirements approved by balmonderb (2026-12-23). Baran's review found 3 issues; requirements revised. Waiting on Baran's approval and on balmonderb's confirmation of the revisions (track L) | 2026-12-27 |
+| G1 Requirements ready | waiting | requirements.md complete (20 FR, 9 NFR, 21 AC after the 2026-12-27 revision, all testable; manager verified feedback-button.tsx:42 and update.ts:15). C-1 answered and requirements approved by balmonderb (2026-12-23). Baran's review found 3 issues; requirements revised. balmonderb approved the revised version, with decisions 9 and 10 (2026-12-27). Waiting on Baran's approval (track L) | 2026-12-27 |
 | G2 Design ready | – | needs approval from Baran and balmonderb (track L) | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
@@ -103,8 +103,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 5 | App Privacy: location = app functionality, not linked to identity, no tracking; feedback = user content, not linked, no tracking. To be confirmed against Apple's current rules at stage 3 | balmonderb | 2026-12-23 | at stage 8 |
 | 7 | C-1: feedback's OS name and version are disclosed in the policy and App Privacy answers; the payload is unchanged | balmonderb | 2026-12-23 | at stage 8 (README "Geri bildirim") |
 | 8 | Defaults accepted: clear button in the "recent" heading with a confirm that works on web; clearing empties the widget and keeps language and tutorial-seen; privacy link at most 2 taps from home; tr → Turkish page, other languages → English | balmonderb | 2026-12-23 | no (task only) |
-| 9 | Backups: the policy says the data may be in the phone's OS backup; `allowBackup` stays at its default (no `app.json` change) | proposed by manager from Baran's options; confirm at G1 | 2026-12-26 | no (task only) |
-| 10 | Google Play Data safety draft and Play Console steps are in scope | requested by Baran; confirm at G1 | 2026-12-26 | at stage 8 |
+| 9 | Backups: the policy says the data may be in the phone's OS backup; `allowBackup` stays at its default (no `app.json` change) | proposed by manager from Baran's options; confirmed by balmonderb 2026-12-27, Baran pending | 2026-12-26 | no (task only) |
+| 10 | Google Play Data safety draft and Play Console steps are in scope | requested by Baran; confirmed by balmonderb 2026-12-27 | 2026-12-26 | at stage 8 |
 | 6 | If voice input (PR #5) returns, the policy and App Privacy answers must be updated | balmonderb | 2026-12-23 | at stage 8 (known-issues or decision) |
 
 ## Risks and blockers
@@ -132,6 +132,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 2026-12-24 | Baran | PR #10 review, finding 2: "Google Play is not in scope": no Data safety answers or Play Console steps | valid (D-004). Also showed that "no analytics, crash reporting" is untrue of Google's map SDK on Android; that wording is corrected too | stage 2 |
 | 2026-12-24 | Baran | PR #10 review, finding 3: "\"Clear history\" can be undone if it runs during the first load" | valid as a requirement on the hook. The example is not reachable as written: the button is hidden until the load fills the list. Cheap to guarantee, so required and tested | stage 2 |
 | 2026-12-27 | balmonderb | "add the app version to the privacy policy requirements in #10" | valid: PR #11 sends the app name and version to every service called through `request()`, while FR-3 listed the version only for feedback. Baran agreed in the PR #11 discussion. Wording only, no app code; small path (workflow §6), so the manager edited requirements.md | stage 2 |
+| 2026-12-27 | balmonderb | "Yes, I approve the updated requirements, including both decisions: Android backups stay on (explained in the policy), and the Google Play Data safety answers are part of this task. Please update the PR description too. Do not merge; wait for Baran's approval." | approval of the revised version recorded (decisions 9 and 10) | G1 (Baran pending) |
 
 ## Activity log
 - 2026-12-23 manager: data inventory (read-only) shown to balmonderb before any change; plan approved with answers.
@@ -143,6 +144,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-26 manager: checked the findings against the code, the installed packages and Google's documentation; all 3 accepted, with corrections (see Stakeholder feedback). Routed to the requirements-analyst.
 - 2026-12-26 requirements-analyst: requirements.md revised (FR-2–FR-5, FR-13, FR-17–FR-19, AC-4, AC-7, AC-15–AC-17; new FR-20, AC-19, AC-20). Manager read the diff and checked it against the findings. No app code changed. G1 needs both stakeholders, including decisions 9 and 10.
 - 2026-12-27 manager: requirements.md updated for the app version in service requests (difference 12, FR-3, FR-17, FR-20, new AC-21), checked against `http.ts`, `_layout.tsx` and the call sites on PR #11's branch at `1b14059`. No app code changed.
+- 2026-12-27 manager: pushed `c0db289` and `106455d` at balmonderb's request, answered Baran's 3 findings on PR #10 and asked Baran to approve G1.
+- 2026-12-27 balmonderb: approved the revised requirements and decisions 9 and 10. Manager updated the PR description. Not merged; waiting for Baran.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
