@@ -5,6 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { AppHeader } from '@/components/app-header';
 import { OpeningScreen } from '@/components/opening-screen';
+import { TextSizeProvider } from '@/components/text-size-provider';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { LanguageProvider, useLanguage } from '@/hooks/use-language';
@@ -18,7 +19,9 @@ if (Platform.OS !== 'web') setUserAgent(userAgentFor(Constants.expoConfig?.versi
 export default function RootLayout() {
   return (
     <LanguageProvider>
-      <AppShell />
+      <TextSizeProvider>
+        <AppShell />
+      </TextSizeProvider>
     </LanguageProvider>
   );
 }

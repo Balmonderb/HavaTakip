@@ -1,6 +1,7 @@
-import { Platform, StyleSheet, Text, useWindowDimensions, type TextProps } from 'react-native';
+import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 
 import { Fonts, ThemeColor } from '@/constants/theme';
+import { useTextSizeKey } from '@/hooks/use-text-size';
 import { useTheme } from '@/hooks/use-theme';
 
 export type ThemedTextProps = TextProps & {
@@ -10,13 +11,12 @@ export type ThemedTextProps = TextProps & {
 
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
-  const { fontScale } = useWindowDimensions();
+  const textSizeKey = useTextSizeKey();
 
   return (
     <Text
-      // Android: yazi boyutu ayari uygulama acikken degisince React Native, Stack icindeki yazilari
-      // baska bir guncellemeye kadar eski boyutta birakiyor; yeniden kurulunca hemen olculur.
-      key={Platform.OS === 'android' ? fontScale : undefined}
+      // Android: yazi boyutu ayari degisince yeniden kurulur (bkz. text-size-provider).
+      key={textSizeKey}
       style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]}
       {...rest}
     />
