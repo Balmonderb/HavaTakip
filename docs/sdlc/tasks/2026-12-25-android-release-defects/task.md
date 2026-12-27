@@ -60,7 +60,7 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 | G1 Requirements ready | PASS | 25 testable ACs, no blocking question. Baran approved the five defects and the fixes the report describes, before this document was written; it adds nothing beyond them (the error boundary, FR-6, is in the report's actions for A10). | 2026-12-25 |
 | G2 Design ready | PASS | design.md: files, order and verification per task; the native change is the one Baran approved (decision 1) | 2026-12-25 |
 | G3 Implementation complete | PASS | implementation.md; changed files match the plan; 87 of 87 tests | 2026-12-25 |
-| G4 Automated checks pass | PASS | checks.md: lint, typecheck, 92 of 92 tests on `c2c9998` | 2026-12-27 |
+| G4 Automated checks pass | PASS | checks.md: lint, typecheck, 92 of 92 tests on `5329be7` | 2026-12-27 |
 | G5 Acceptance verified | PASS | test-report.md: every automatic AC has a passing test; manual ACs checked on Android or listed as open device steps; AC-22 retested | 2026-12-27 |
 | G6 Review clear | PASS | review.md: APPROVE for `726b886`, and for the follow-ups `e9a9d1a`, `e83bdd3` and `18c246f` (2 MINOR, fixed); the NIT is KI-10 | 2026-12-27 |
 | G7 Docs updated | PASS | architecture.md, decisions.md (D-012), known-issues.md, testing.md | 2026-12-25 |
