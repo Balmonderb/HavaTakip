@@ -57,6 +57,15 @@ Fix: check the labels with the result open. If they stay old, put the same Andro
 | React Compiler | The hook is called unconditionally and nothing is mutated. |
 | Cost | One `Dimensions` listener per text; the result list has at most 25 rows. Texts are rebuilt only when the font scale changes. Acceptable. |
 
+## Re-review — `b855c79..e83bdd3`, PR #11 review follow-up (2026-12-27)
+**Verdict: APPROVE** (1 NIT, corrected). Written by the manager from the reviewer's report. Read from the code only; nothing was run or tried on a device.
+
+| Finding | Result |
+| --- | --- |
+| Map marker labels | Resolved in code; device check open (KI-9). A label that changes size resizes its box, and the layout listener (`MarkerManager.java:293`) redraws the marker. If the box kept exactly the same size, the remount alone would not redraw it; not expected, because the box is sized by the label. |
+| Language menu `key` | Resolved. `menuOpen` is outside the modal, so the menu stays open. iOS and web unchanged. |
+| Shares without text | Documented as KI-11; matches FR-13. **[NIT]** "cannot be told apart" was true of `expo-sharing`, not necessarily of the app: remembering a handled share might separate most cases. |
+
 ## Assumptions
 None.
 ## Risks and open questions
