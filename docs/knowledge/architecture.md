@@ -116,6 +116,8 @@ The `trip` parameter of `/result` is untrusted: any web page can open `havatakip
 
 Native folders (`ios/`, `android/`) are generated (CNG); configure them through `app.json` and `app.config.js` only.
 
+A modal's pressable backdrop is a sibling behind its content, never its parent: as a parent, it hides the content from the iOS accessibility tree (`app-header.tsx`).
+
 ## Error handling
 
 Network calls go through `http.request` (timeout, abort). Expected failures throw `UserError(key)`; screens show `errorMessage(error, t)`: one sentence in the user's language, with a retry path (UX spec "States and errors"). Route provider failures fall through to the next provider.
