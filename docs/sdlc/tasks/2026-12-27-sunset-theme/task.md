@@ -9,7 +9,7 @@ branch: feature/sunset-theme
 base: main
 requested_by: balmonderb
 created: 2026-12-27
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Sunset theme (Gün batımı) and new app icon
@@ -44,7 +44,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | Stage | Owner | Status | Artifact |
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
-| 2 Requirements | requirements-analyst | done, waiting for G1 | requirements.md |
+| 2 Requirements | requirements-analyst | revised 2026-12-28 after balmonderb's answers, waiting for Baran's G1 approval | requirements.md |
 | 3–4 Design and plan | mobile-architect | – | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
@@ -55,7 +55,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
-| G1 Requirements ready | waiting for both stakeholders | requirements.md; Q1 and Q2 open | |
+| G1 Requirements ready | waiting for Baran | requirements.md (revised 2026-12-28). balmonderb answered Q1 and Q2; Baran has not answered yet | |
 | G2 Design ready | – | | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
@@ -71,6 +71,9 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 ## Decisions
 | # | Decision | By | Date | Recorded in decisions.md? |
 | --- | --- | --- | --- | --- |
+| 1 | Theme B and app icon 2 | balmonderb; Baran pending | 2026-12-27 | after G1 |
+| 2 | Language codes instead of flags, round lamp button, three result boxes | balmonderb; Baran pending | 2026-12-28 | after G1 |
+| 3 | No warning banner on the result screen; the plain text summary stays. The design images still show the banner | balmonderb; Baran pending | 2026-12-28 | no (task only) |
 
 ## Risks and blockers
 - **Overlap with PR #11** (`fix/android-release-defects`, open): it changes the same screens. Implementation starts after it is merged.
@@ -82,23 +85,28 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | # | Question | Blocking? | Asked | Answer |
 | --- | --- | --- | --- | --- |
 | Q1 | Do you both accept theme B and app icon 2? | yes (G1) | 2026-12-27 | balmonderb chose both on 2026-12-27; Baran: – |
-| Q2 | Do you both accept the four behavior changes (language codes, round lamp, three boxes, warning banner)? | yes (G1) | 2026-12-27 | – |
-| Q3 | Who made the icon art, and may we publish it? | no; blocks a store release | 2026-12-27 | – |
+| Q2 | Do you both accept the behavior changes (language codes, round lamp, three boxes) and leaving out the warning banner? | yes (G1) | 2026-12-27 | balmonderb 2026-12-28: yes to the three, no to the banner; Baran: – |
+| Q3 | Who made the icon art, and may we publish it? | no; blocks a store release | 2026-12-27 | balmonderb 2026-12-28: made with an AI tool. Still open: which tool, and whether its terms allow commercial use |
 
-Q4 to Q9 are in requirements.md; without an answer, the recommendation there is built.
+Q4 and Q6 to Q9 are in requirements.md; without an answer, the recommendation there is built.
 
 ## Stakeholder feedback
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
 | --- | --- | --- | --- | --- |
+| 2026-12-28 | balmonderb | Q2, picked from a list of the four changes: "Language codes, Round lamp button, Three result boxes" (the warning banner was left unticked, which the question defined as rejected) | low risk: warnings keep a symbol in the list and on the map, and the summary names the severity in words | stage 2 |
+| 2026-12-28 | balmonderb | Q3: "Made with an AI tool" | the tool and its terms still have to be recorded before a store release | stage 2 |
+| 2026-12-28 | balmonderb | "Don't merge it when all issue will be solved. But you can solve all problem with agents after then put a comment in the branch for Baran" | requirements revised by the analyst, pushed, comment for Baran; no merge. Design waits for G1 | stage 2 |
 
 ## Activity log
 - 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
 - 2026-12-27 manager: requirements.md saved from the analyst's report (the path guard blocks agents from writing in a worktree outside the main folder). balmonderb asked to push it and open a pull request for Baran; G1 now waits for both.
+- 2026-12-28 requirements-analyst: requirements.md revised: banner removed, Q3 updated, NFR-2 matched to PR #11 at `1a832f9`, status bar requirement added, gaps closed (arrive-by note, guide pictures, AC-4, AC-20). Manager read the diff and checked it against `src/app/result.tsx`.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
 - [ ] Android device checks (test-report.md)
-- [ ] Push branch and open pull request (stakeholder decides)
+- [x] Push branch and open pull request (draft PR #12, 2026-12-27)
+- [ ] Record the AI tool used for the icon art and check its terms (balmonderb, before a store release)
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
