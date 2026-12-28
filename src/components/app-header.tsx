@@ -91,7 +91,14 @@ export function AppHeader() {
         onRequestClose={() => setMenuOpen(false)}>
         {/* Menunun disina dokununca kapanir. Menu bunun icinde degil kardesi: icinde olursa iOS ekran okuyucusu
             yalnizca "Kapat" ogesini gorur, dilleri gormez. */}
-        <Pressable accessibilityLabel={t.feedback.close} style={styles.backdrop} onPress={() => setMenuOpen(false)} />
+        <Pressable
+          accessibilityLabel={t.feedback.close}
+          accessibilityRole="button"
+          style={styles.backdrop}
+          onPress={() => setMenuOpen(false)}
+          // Bu olmazsa iOS ekran okuyucusu ogenin ortasina dokunur; kucuk ekranda orada bir dil olabilir.
+          onAccessibilityTap={() => setMenuOpen(false)}
+        />
         <View
           accessibilityRole="menu"
           style={[
