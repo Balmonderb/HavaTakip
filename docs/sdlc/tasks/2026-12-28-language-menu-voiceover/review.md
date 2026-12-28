@@ -57,3 +57,15 @@ No security-relevant change: no new input, network call, storage, permission, de
 - `docs/knowledge/known-issues.md`: close KI-16 after AC-1 is verified; log the MINOR finding if it is not fixed or ruled out.
 ## Handoff notes
 - Add to the manual iOS checks: activate "Kapat" on an iPhone SE size, and once with a very large text size.
+
+## Re-review — 2026-12-28 (`a847717..f6775e9`, `src` only)
+**Verdict: APPROVE.** Both findings are fixed in the code; no new findings. Checked in the source and with a server-side render of the backdrop; not run on a device, simulator or browser.
+
+| Finding | Result |
+| --- | --- |
+| [MINOR] "Kapat" may choose a language on small iPhones | Resolved in code: with `onAccessibilityTap` set, `accessibilityActivate` sends that event and returns YES, so iOS has no reason to simulate a touch at the centre. Confirm once on an iPhone SE size. |
+| [NIT] No button role | Resolved: `accessibilityRole="button"` added. |
+
+- **No double call**: a normal touch goes through the responder system to `onPress`; `onAccessibilityTap` is sent only from `accessibilityActivate`. Android has no such event, so TalkBack still uses the click path to `onPress`. A second call would be harmless anyway: both only run `setMenuOpen(false)`.
+- **Web styles**: the backdrop renders as `<button type="button" aria-label="Kapat">`. react-native-web's base class resets its background, border, padding and margin, and `flex: 1` is kept, so it stays invisible and fills the screen. `onAccessibilityTap` is not passed to the DOM.
+- **Web focus and keyboard**: it had `tabindex="0"` before too, so the focus order is unchanged and it still gets the first focus when the menu opens. Enter and Space call `onPress` once: react-native-web skips its own keyboard call for a native `<button>` and relies on the browser's click.

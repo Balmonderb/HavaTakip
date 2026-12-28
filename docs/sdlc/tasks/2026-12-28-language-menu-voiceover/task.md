@@ -3,8 +3,8 @@ id: 2026-12-28-language-menu-voiceover
 title: Language menu readable by screen readers
 type: bug
 track: S
-stage: 5 implementation
-status: active
+stage: 9 release readiness
+status: ready-for-review
 branch: fix/language-menu-voiceover
 base: main
 requested_by: balmonderb
@@ -46,38 +46,56 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | manager | done | task.md |
 | 3–4 Design and plan | – | skipped (track S) | – |
-| 5 Implementation | software-developer | in progress | implementation.md |
-| 6 Testing | manager | – | task.md, checks.md |
-| 7 Review | code-reviewer | – | review.md |
-| 8 Documentation | docs-release-engineer | – | release.md |
-| 9 Release readiness | docs-release-engineer, manager | – | release.md, checks.md |
+| 5 Implementation | software-developer | done | implementation.md |
+| 6 Testing | manager | done | task.md, checks.md |
+| 7 Review | code-reviewer | done | review.md |
+| 8 Documentation | docs-release-engineer | done | release.md |
+| 9 Release readiness | docs-release-engineer, manager | done | release.md, checks.md |
 
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | AC-1 to AC-5, no open question | 2026-12-28 |
 | G2 Design ready | skipped | track S | 2026-12-28 |
-| G3 Implementation complete | – | | |
-| G4 Automated checks pass | – | | |
-| G5 Acceptance verified | – | | |
-| G6 Review clear | – | | |
-| G7 Docs updated | – | | |
-| G8 Ready for review | – | | |
+| G3 Implementation complete | PASS | implementation.md; only `src/components/app-header.tsx` changed | 2026-12-28 |
+| G4 Automated checks pass | PASS | checks.md at `f6775e9` | 2026-12-28 |
+| G5 Acceptance verified | PASS | "Test evidence" below; the open device checks are under "Remaining manual steps" | 2026-12-28 |
+| G6 Review clear | PASS | review.md: APPROVE; 1 MINOR and 1 NIT fixed in `f6775e9` and re-reviewed | 2026-12-28 |
+| G7 Docs updated | PASS | KI-16 removed, backdrop rule in architecture.md, release.md | 2026-12-28 |
+| G8 Ready for review | PASS | G1 and G3 to G7 PASS, G2 skipped (track S); checks.md; pull request text in release.md | 2026-12-28 |
+
+## Test evidence
+XCUITest on the iPhone 18 Pro simulator (iOS 27.2), development build, the same test before the fix (`b38ffa4`) and after it (`f6775e9`). The test is not in the repository.
+
+| AC | Before | After |
+| --- | --- | --- |
+| AC-1 | no language in the accessibility tree, only "Kapat" | all 6 languages, and "Kapat" as a separate button |
+| AC-2 | not reachable by the test | English chosen: menu closed, texts in English; then back to Turkish |
+| AC-3 | closes, language unchanged | closes, language unchanged |
+| AC-4 | screenshots, light and dark | same position and look (screenshots of `a847717`, compared by eye) |
+| AC-5 | – | review.md |
+
+Not tested: VoiceOver itself, activating "Kapat" on an iPhone SE size, Android, web. That "Kapat" cannot land on a language is confirmed in the React Native source only.
 
 ## File ownership
 | Task | Files | Owner | Status |
 | --- | --- | --- | --- |
-| T-1 | `src/components/app-header.tsx` | software-developer | in progress |
+| T-1 | `src/components/app-header.tsx` | software-developer | done |
 
 ## Activity log
 - 2026-12-28 manager: task created on branch `fix/language-menu-voiceover` (track S).
+- 2026-12-28 software-developer: T-1 done, committed as `a847717`.
+- 2026-12-28 code-reviewer: APPROVE with 1 MINOR (VoiceOver "Kapat" could land on a language on small iPhones) and 1 NIT; both fixed in `f6775e9`, re-review APPROVE.
+- 2026-12-28 manager: simulator test before and after the fix; G3 to G6 PASS.
+- 2026-12-28 docs-release-engineer: docs and release.md written. Manager read the diff; ready for review.
 
 ## Remaining manual steps
-- [ ] VoiceOver on a real iPhone
+- [ ] VoiceOver on a real iPhone: open the menu, swipe through the 6 languages, choose one; open it again and activate "Kapat"
+- [ ] "Kapat" with VoiceOver on an iPhone SE size: the language must not change
 - [ ] Android: TalkBack and touch
 - [ ] Web: open, choose, close
 - [ ] Push branch and open pull request (stakeholder decides)
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
-Filled in at stage 9.
+One rework loop, from the review: a full-screen pressable is activated at its centre by VoiceOver, which the plan did not consider. The simulator test cannot show this, only VoiceOver can.
