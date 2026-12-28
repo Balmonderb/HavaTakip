@@ -44,7 +44,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | Stage | Owner | Status | Artifact |
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
-| 2 Requirements | requirements-analyst | revised 2026-12-28 after balmonderb's answers, waiting for Baran's G1 approval | requirements.md |
+| 2 Requirements | requirements-analyst | revised 2026-12-28 after balmonderb's answers and again after Baran's review, waiting for Baran's G1 approval | requirements.md |
 | 3–4 Design and plan | mobile-architect | – | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
@@ -55,7 +55,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
-| G1 Requirements ready | waiting for Baran | requirements.md (revised 2026-12-28). balmonderb answered Q1 and Q2; Baran has not answered yet | |
+| G1 Requirements ready | waiting for Baran | requirements.md (second revision, 2026-12-28). balmonderb answered Q1 and Q2; Baran has not answered yet | |
 | G2 Design ready | – | | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
@@ -74,6 +74,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 1 | Theme B and app icon 2 | balmonderb; Baran pending | 2026-12-27 | after G1 |
 | 2 | Language codes instead of flags, round lamp button, three result boxes | balmonderb; Baran pending | 2026-12-28 | after G1 |
 | 3 | No warning banner on the result screen; the plain text summary stays. The design images still show the banner | balmonderb; Baran pending | 2026-12-28 | no (task only) |
+| 4 | Both widgets keep the departure date and time and the forecast's date and time, as today | balmonderb; suggested by Baran | 2026-12-28 | no (task only) |
 
 ## Risks and blockers
 - **Overlap with PR #11** (`fix/android-release-defects`, open): it changes the same screens. Implementation starts after it is merged.
@@ -86,27 +87,30 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | --- | --- | --- | --- | --- |
 | Q1 | Do you both accept theme B and app icon 2? | yes (G1) | 2026-12-27 | balmonderb chose both on 2026-12-27; Baran: – |
 | Q2 | Do you both accept the behavior changes (language codes, round lamp, three boxes) and leaving out the warning banner? | yes (G1) | 2026-12-27 | balmonderb 2026-12-28: yes to the three, no to the banner; Baran: – |
-| Q3 | Who made the icon art, and may we publish it? | no; blocks a store release | 2026-12-27 | balmonderb 2026-12-28: made with an AI tool. Still open: which tool, and whether its terms allow commercial use |
+| Q3 | Who made the icon art, and may we publish it? | not G1; blocks the merge of PR #12 (the repository is public) | 2026-12-27 | balmonderb 2026-12-28: made with an AI tool. Still open: which tool, and whether its terms allow commercial use |
 
-Q4 and Q6 to Q9 are in requirements.md; without an answer, the recommendation there is built.
+Q4 and Q7 to Q12 are in requirements.md; without an answer, the recommendation there is built. Q6 is answered: the widgets keep emoji.
 
 ## Stakeholder feedback
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
 | --- | --- | --- | --- | --- |
 | 2026-12-28 | balmonderb | Q2, picked from a list of the four changes: "Language codes, Round lamp button, Three result boxes" (the warning banner was left unticked, which the question defined as rejected) | low risk: warnings keep a symbol in the list and on the map, and the summary names the severity in words | stage 2 |
-| 2026-12-28 | balmonderb | Q3: "Made with an AI tool" | the tool and its terms still have to be recorded before a store release | stage 2 |
+| 2026-12-28 | balmonderb | Q3: "Made with an AI tool" | the tool and its terms still have to be recorded; since Baran's review, before PR #12 is merged | stage 2 |
 | 2026-12-28 | balmonderb | "Don't merge it when all issue will be solved. But you can solve all problem with agents after then put a comment in the branch for Baran" | requirements revised by the analyst, pushed, comment for Baran; no merge. Design waits for G1 | stage 2 |
+| 2026-12-28 | Baran | Requirements review of `8e179ad`, 7 points to change before G1 and smaller points; not an approval and no answer to Q1 or Q2: https://github.com/Balmonderb/HavaTakip/pull/12#issuecomment-8144111024 | accepted for checking against the code; requirements only, no change of direction | stage 2 |
+| 2026-12-28 | balmonderb | "yes, start on PR #12 and keep both dates" (Baran's point 1: the widgets keep the departure date and the forecast's date) | keeps today's behavior, so Q2 gets no new behavior change | stage 2 |
 
 ## Activity log
 - 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
 - 2026-12-27 manager: requirements.md saved from the analyst's report (the path guard blocks agents from writing in a worktree outside the main folder). balmonderb asked to push it and open a pull request for Baran; G1 now waits for both.
 - 2026-12-28 requirements-analyst: requirements.md revised: banner removed, Q3 updated, NFR-2 matched to PR #11 at `1a832f9`, status bar requirement added, gaps closed (arrive-by note, guide pictures, AC-4, AC-20). Manager read the diff and checked it against `src/app/result.tsx`.
+- 2026-12-28 requirements-analyst: second revision after Baran's review of `8e179ad`. Every point was checked against the code, library source or images; new FR-19 to FR-22, AC-33 to AC-39, a color table, and questions Q10 to Q12. Manager read the diff, recalculated the contrast values and spot-checked the widget and map claims in the library source.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
 - [ ] Android device checks (test-report.md)
 - [x] Push branch and open pull request (draft PR #12, 2026-12-27)
-- [ ] Record the AI tool used for the icon art and check its terms (balmonderb, before a store release)
+- [ ] Record the AI tool used for the icon art and check its terms (balmonderb, before PR #12 is merged)
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
