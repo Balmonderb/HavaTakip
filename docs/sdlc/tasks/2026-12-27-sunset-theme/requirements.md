@@ -5,6 +5,8 @@
 
 ## Changed on 2026-12-28
 
+**Third revision: new app icon.** balmonderb replaced the sunset road icon ("gün batımı yolu", called "icon 2" before) with ["Ufuktaki yol"](reference/app-icon.jpg): a straight road to the horizon, a cloud and a sun, in the theme colors. Changed: Q1, Q3, FR-15, AC-22, AC-38. The weather and button icons stay the same.
+
 **Second revision, after Baran's review.** Every point was checked against the code, the library source or the images.
 
 | Baran's point | What changed |
@@ -44,7 +46,7 @@
 - Light or dark mode still follows the phone. There is no theme switch in the app.
 
 **What you must decide to approve these requirements (G1)**
-- **Q1 (Baran):** Do you accept theme B and app icon 2? balmonderb chose them on 2026-12-27.
+- **Q1 (Baran):** Do you accept theme B and the new app icon "Ufuktaki yol"? balmonderb chose the theme on 2026-12-27 and this icon on 2026-12-28.
 - **Q2 (Baran):** Do you accept the three behavior changes above, and do you agree to leave out the banner? balmonderb answered yes to the three changes and no to the banner on 2026-12-28.
 
 **What you must answer before PR #12 is merged**
@@ -54,7 +56,7 @@ The other open questions (Q4 and Q7 to Q12, at the end) do not block approval. I
 
 **What has been checked so far:** a preview, on the iPhone 18 Pro simulator only, in light and dark. Not checked: Android, web, a real iPhone, large text, VoiceOver, TalkBack.
 
-**Pictures:** [all screens](reference/design-screens.jpg), [colors, icons, widgets](reference/design-colors-icons.jpg), preview [light 1](reference/preview-light-1.jpg), [light 2](reference/preview-light-2.jpg), [dark](reference/preview-dark.jpg).
+**Pictures:** [new app icon](reference/app-icon.jpg), [all screens](reference/design-screens.jpg), [colors, icons, widgets](reference/design-colors-icons.jpg), preview [light 1](reference/preview-light-1.jpg), [light 2](reference/preview-light-2.jpg), [dark](reference/preview-dark.jpg).
 
 **The pictures are wrong in these places. This document wins:**
 
@@ -62,6 +64,7 @@ The other open questions (Q4 and Q7 to Q12, at the end) do not block approval. I
 | --- | --- |
 | Colored warning banner with a time on the result screen | Plain text summary (FR-18) |
 | Widgets without the departure line; the small one shows only "Tahmin: 17:16" | Both dates, as today (FR-21) |
+| The old sunset road icon: app icon, opening screen and header | "Ufuktaki yol", as in [app-icon.jpg](reference/app-icon.jpg) (FR-15) |
 | Drawn weather icons in the widgets | Emoji, as today (FR-14, Q6) |
 | Widget rows show severity by color only | Color and a symbol (FR-14) |
 | The warning label on the design's map has no triangle | Triangle or octagon (FR-3) |
@@ -164,7 +167,7 @@ The design images are the reference for layout and color. Where they differ from
 - **FR-22** A widget that is already on the home screen changes to the right colors at the latest when the app is next opened, also from the background. The user does not have to plan a trip. This applies after the update to the new theme (both platforms) and after the phone switches between light and dark (Android; the iPhone widget should follow the phone by itself). Only the look changes: the trip, the forecast and its date stay the same. See Q10.
 
 **App icon and opening**
-- **FR-15** App icon 2 is used on both platforms and as the browser tab icon (favicon). Android gets background, foreground and single-color (themed icon) layers.
+- **FR-15** The app icon is "Ufuktaki yol" in the theme colors, as in [app-icon.jpg](reference/app-icon.jpg). It is used on both platforms, in the header, on the splash and opening screen, and as the browser tab icon (favicon). Android gets background, foreground and single-color (themed icon) layers. The drawings are [app-icon.svg](reference/app-icon.svg) and the Android layers [background](reference/app-icon-android-background.svg), [foreground](reference/app-icon-android-foreground.svg) and [single color](reference/app-icon-android-monochrome.svg). Its ground (`#A450AE`) is lighter than the splash purple, so the icon stays visible there.
 - **FR-16** The splash background is `#7A2F86` in light and `#1C1226` in dark mode. The app's own opening screen uses the same colors, so there is no color jump.
 
 **Texts**
@@ -239,7 +242,7 @@ Source: **D** = written or drawn in the design images. **P** = read from the pre
 | AC-19 | Given the guide in each language, when all steps are read, then every step has a drawn picture instead of an emoji, and "Read the forecast" names the caution and danger symbols | phones | FR-6, FR-13 |
 | AC-20 | Given a planned trip whose next points include a caution and a danger point, when the Android widget and the medium iPhone widget are on the home screen, in light and in dark, then they use the theme colors, and the caution and danger entries each have a symbol; the small iPhone widget uses the theme colors and names the worst severity in its status line | phones | FR-14 |
 | AC-21 | Given `app.json`, when the test reads it, then the splash color is `#7A2F86` in light and `#1C1226` in dark, and the opening screen uses the same two; the Android adaptive icon has a background, a foreground and a single-color image; all icon, splash and favicon files exist; and the app icon is 1024 × 1024 without transparency | auto | FR-15, FR-16 |
-| AC-22 | Given a new native build, when installed, then icon 2 shows on the home screen; on Android also as a round, square and themed icon, with nothing important cut off | phones | FR-15, NFR-7 |
+| AC-22 | Given a new native build, when installed, then the "Ufuktaki yol" icon shows on the home screen; on Android also as a round, square and themed icon, with nothing important cut off | phones | FR-15, NFR-7 |
 | AC-23 | Given that build after a clean install, when the app starts in light and in dark, then the splash color is correct, the logo is not cut off, and there is no color jump. On iPhone this is checked on a real device: in a screen recording, the background of the splash and of the opening screen is measured, and both values are written in the test report | phones | FR-16 |
 | AC-24 | Given the largest system text size, when each screen and modal is opened, and when the text size (on Android also the display size) changes while the app is open, once with each modal open, then all text takes the new size, no text is lost and every button is reachable | phones | NFR-2 |
 | AC-25 | Given the finished change, when lint, typecheck and all tests run, then they pass, PR #11's tests are unchanged, and `package.json` has no new dependency. No existing test is removed or loosened, except the flag test (`tests/features.test.ts:166`) if the flags are removed from the language list, and the step-icon line of the guide test (line 175) if the emoji are removed from the guide steps | auto | NFR-4, NFR-5 |
@@ -255,7 +258,7 @@ Source: **D** = written or drawn in the design images. **P** = read from the pre
 | AC-35 | Given a planned trip, when the widget data is built in each language, then it has the departure day and time and the day and time of the forecast, as today (auto). Given the small and medium iPhone widget and the Android widget, when they are on the home screen, then both dates are visible (phones) | auto, phones | FR-21 |
 | AC-36 | Given a widget with a planned trip on the home screen, when the app is updated from the blue version and opened, then the widget has the theme colors without planning a trip; on Android also when the phone switches between light and dark and the app is then opened. In each case the trip, the forecast and its date are unchanged. On iPhone the widget follows a light/dark switch without opening the app | phones | FR-22 |
 | AC-37 | Given the finished change, when `npx expo export --platform web` runs, then it ends without an error (command, recorded in the test report); and in a browser a trip can be planned and its result, list and map open | manual-web | NFR-4 |
-| AC-38 | Given the web version, when it is open in a browser, then the tab shows app icon 2 | manual-web | FR-15 |
+| AC-38 | Given the web version, when it is open in a browser, then the tab shows the "Ufuktaki yol" icon | manual-web | FR-15 |
 | AC-39 | Given each situation in the FR-9 table, when it happens, then card and button are as the table says | phones, manual-web | FR-9 |
 
 NFR-6 has no device check: code review (G6) confirms that no request or storage key was added.
@@ -313,14 +316,14 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 
 | # | Question | Options | Recommendation |
 | --- | --- | --- | --- |
-| Q1 | Baran: do you accept theme B (with drawn icons instead of 💡 and 💬) and app icon 2? (balmonderb chose both on 2026-12-27) | (a) yes; (b) discuss A or C, or another icon | (a). The preview shows that it works on the iPhone simulator in both modes |
+| Q1 | Baran: do you accept theme B (with drawn icons instead of 💡 and 💬) and the app icon "Ufuktaki yol"? (balmonderb chose the theme on 2026-12-27 and this icon on 2026-12-28) | (a) yes; (b) discuss A or C, or another icon | (a). The preview shows that the theme works on the iPhone simulator in both modes. The new icon has only been drawn, not tried on a phone |
 | Q2 | Baran: do you accept the three behavior changes (language codes, round lamp, three boxes), and do you agree to leave out the warning banner? (balmonderb, 2026-12-28: yes to the three, no to the banner) | (a) yes to all of this; (b) name what you want different, and you and balmonderb settle it together | (a). One drawback: before the first tap, a new user sees only a lamp. The guide explains it |
 
 **Blocking the merge of PR #12, but not G1**
 
 | # | Question | Options | Recommendation |
 | --- | --- | --- | --- |
-| Q3 | The icon art (app, weather and button icons) was made with an AI tool (balmonderb, 2026-12-28). **Still open:** which tool, and do its terms allow us to publish the art and use it in a commercial app? The deadline is the merge, not the store release, because this repository is public: the images in `reference/` already show the art to everyone, and a merge puts it in `main` for good | (a) name the tool, check its terms and record both in the repo; (b) if the tool is unknown or its terms do not allow it, replace the art and take the images out of the branch | (a), as soon as possible |
+| Q3 | The icon art (weather and button icons, and the old app icon) was made with an AI tool (balmonderb, 2026-12-28). The new app icon was redrawn as SVG with Claude Code from a concept picture balmonderb supplied; who or what made that picture is not recorded. **Still open:** which tool, and do its terms allow us to publish the art and use it in a commercial app? The deadline is the merge, not the store release, because this repository is public: the images in `reference/` already show the art to everyone, and a merge puts it in `main` for good | (a) name the tool, check its terms and record both in the repo; (b) if the tool is unknown or its terms do not allow it, replace the art and take the images out of the branch | (a), as soon as possible |
 
 **Not blocking** (without an answer, the recommendation is built)
 
@@ -348,7 +351,7 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 - **Merge conflicts** are likely if implementation starts before PR #11 is merged.
 
 ## Knowledge updates proposed
-- `decisions.md`: theme B and app icon 2, severity always color plus symbol, language codes instead of flags, drawn icons instead of 💡 and 💬 (both replace the UX spec on this point). Add after G1.
+- `decisions.md`: theme B and the app icon "Ufuktaki yol", severity always color plus symbol, language codes instead of flags, drawn icons instead of 💡 and 💬 (both replace the UX spec on this point). Add after G1.
 - `known-issues.md`: extend KI-2 (the UX spec still shows flags and emoji buttons).
 - `testing.md`: the contrast test, and the rule that a new color must be added to it.
 - `architecture.md`: the emoji (shared text, widgets) and drawn icon (screens) split, the new shared components, and when the widgets are redrawn.

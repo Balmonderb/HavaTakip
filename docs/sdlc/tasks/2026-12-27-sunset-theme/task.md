@@ -32,6 +32,7 @@ Theme B was chosen from three drawn options (A sky, B sunset, C turquoise), with
 Reference images, in [reference/](reference/):
 - [design-screens.jpg](reference/design-screens.jpg): the completed design of every screen, light and dark
 - [design-colors-icons.jpg](reference/design-colors-icons.jpg): colors, app icon, splash and weather icons
+- [app-icon.jpg](reference/app-icon.jpg): the current app icon, "Ufuktaki yol", with its SVG sources (`app-icon*.svg`). It replaces the icon in the other images
 - [preview-light-1.jpg](reference/preview-light-1.jpg), [preview-light-2.jpg](reference/preview-light-2.jpg), [preview-dark.jpg](reference/preview-dark.jpg): the preview running in the iPhone simulator (recent searches replaced with sample trips)
 
 ## Track
@@ -71,10 +72,11 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 ## Decisions
 | # | Decision | By | Date | Recorded in decisions.md? |
 | --- | --- | --- | --- | --- |
-| 1 | Theme B and app icon 2 | balmonderb; Baran pending | 2026-12-27 | after G1 |
+| 1 | Theme B (the app icon chosen with it is replaced by decision 5) | balmonderb; Baran pending | 2026-12-27 | after G1 |
 | 2 | Language codes instead of flags, round lamp button, three result boxes | balmonderb; Baran pending | 2026-12-28 | after G1 |
 | 3 | No warning banner on the result screen; the plain text summary stays. The design images still show the banner | balmonderb; Baran pending | 2026-12-28 | no (task only) |
 | 4 | Both widgets keep the departure date and time and the forecast's date and time, as today | balmonderb; suggested by Baran | 2026-12-28 | no (task only) |
+| 5 | App icon "Ufuktaki yol" in the theme colors, instead of the sunset road icon | balmonderb; Baran pending | 2026-12-28 | after G1 |
 
 ## Risks and blockers
 - **Overlap with PR #11** (`fix/android-release-defects`, open): it changes the same screens. Implementation starts after it is merged.
@@ -85,9 +87,9 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 ## Open questions
 | # | Question | Blocking? | Asked | Answer |
 | --- | --- | --- | --- | --- |
-| Q1 | Do you both accept theme B and app icon 2? | yes (G1) | 2026-12-27 | balmonderb chose both on 2026-12-27; Baran: – |
+| Q1 | Do you both accept theme B and the app icon "Ufuktaki yol"? | yes (G1) | 2026-12-27 | balmonderb chose the theme on 2026-12-27 and this icon on 2026-12-28; Baran: – |
 | Q2 | Do you both accept the behavior changes (language codes, round lamp, three boxes) and leaving out the warning banner? | yes (G1) | 2026-12-27 | balmonderb 2026-12-28: yes to the three, no to the banner; Baran: – |
-| Q3 | Who made the icon art, and may we publish it? | not G1; blocks the merge of PR #12 (the repository is public) | 2026-12-27 | balmonderb 2026-12-28: made with an AI tool. Still open: which tool, and whether its terms allow commercial use |
+| Q3 | Who made the icon art, and may we publish it? | not G1; blocks the merge of PR #12 (the repository is public) | 2026-12-27 | balmonderb 2026-12-28: made with an AI tool. Still open: which tool, whether its terms allow commercial use, and who or what made the concept picture for the new app icon |
 
 Q4 and Q7 to Q12 are in requirements.md; without an answer, the recommendation there is built. Q6 is answered: the widgets keep emoji.
 
@@ -99,12 +101,14 @@ Q4 and Q7 to Q12 are in requirements.md; without an answer, the recommendation t
 | 2026-12-28 | balmonderb | "Don't merge it when all issue will be solved. But you can solve all problem with agents after then put a comment in the branch for Baran" | requirements revised by the analyst, pushed, comment for Baran; no merge. Design waits for G1 | stage 2 |
 | 2026-12-28 | Baran | Requirements review of `8e179ad`, 7 points to change before G1 and smaller points; not an approval and no answer to Q1 or Q2: https://github.com/Balmonderb/HavaTakip/pull/12#issuecomment-8144111024 | accepted for checking against the code; requirements only, no change of direction | stage 2 |
 | 2026-12-28 | balmonderb | "yes, start on PR #12 and keep both dates" (Baran's point 1: the widgets keep the departure date and the forecast's date) | keeps today's behavior, so Q2 gets no new behavior change | stage 2 |
+| 2026-12-28 | balmonderb | "I want to change second icons in pciture" (concept 2, "Ufuktaki yol", of a picture with 10 icons), then "use the theme colors version, push it and tell Baran" | small: one drawing, Baran has not approved the old icon yet, no app code exists. The blue version was offered and not chosen | stage 2, by the manager |
 
 ## Activity log
 - 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
 - 2026-12-27 manager: requirements.md saved from the analyst's report (the path guard blocks agents from writing in a worktree outside the main folder). balmonderb asked to push it and open a pull request for Baran; G1 now waits for both.
 - 2026-12-28 requirements-analyst: requirements.md revised: banner removed, Q3 updated, NFR-2 matched to PR #11 at `1a832f9`, status bar requirement added, gaps closed (arrive-by note, guide pictures, AC-4, AC-20). Manager read the diff and checked it against `src/app/result.tsx`.
 - 2026-12-28 requirements-analyst: second revision after Baran's review of `8e179ad`. Every point was checked against the code, library source or images; new FR-19 to FR-22, AC-33 to AC-39, a color table, and questions Q10 to Q12. Manager read the diff, recalculated the contrast values and spot-checked the widget and map claims in the library source.
+- 2026-12-28 manager: app icon replaced by "Ufuktaki yol": SVG sources and picture added, Q1, Q3, FR-15, AC-22 and AC-38 updated. Checked in a browser render only, not on a device.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
