@@ -6,6 +6,7 @@ import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
+import { useModalStatusBar } from '@/hooks/use-modal-status-bar';
 import { useTheme } from '@/hooks/use-theme';
 
 type Props = { visible: boolean; onClose: () => void };
@@ -13,6 +14,7 @@ type Props = { visible: boolean; onClose: () => void };
 /** Uygulamanin nasil kullanildigini adim adim anlatan tam ekran rehber. */
 export function Tutorial({ visible, onClose }: Props) {
   const theme = useTheme();
+  const onShow = useModalStatusBar();
   const insets = useSafeAreaInsets();
   const { scale } = useWindowDimensions();
   const { t } = useLanguage();
@@ -31,6 +33,7 @@ export function Tutorial({ visible, onClose }: Props) {
       // Android: ekran boyutu ayari degisince acik pencere eski genislikte kalir, yeniden kurulur.
       key={Platform.OS === 'android' ? scale : undefined}
       visible={visible}
+      onShow={onShow}
       animationType="slide"
       presentationStyle="pageSheet"
       onRequestClose={finish}>

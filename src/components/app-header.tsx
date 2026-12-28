@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { Tutorial } from '@/components/tutorial';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
+import { useModalStatusBar } from '@/hooks/use-modal-status-bar';
 import { useTheme } from '@/hooks/use-theme';
 import { useTutorial } from '@/hooks/use-tutorial';
 import { LANGUAGES } from '@/lib/strings';
@@ -14,6 +15,7 @@ import { LANGUAGES } from '@/lib/strings';
 /** Tum ekranlarin ustunde sabit duran logo, geri tusu ve dil secimi. */
 export function AppHeader() {
   const theme = useTheme();
+  const onShow = useModalStatusBar();
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
@@ -84,6 +86,7 @@ export function AppHeader() {
         key={Platform.OS === 'android' ? scale : undefined}
         transparent
         visible={menuOpen}
+        onShow={onShow}
         animationType="fade"
         onRequestClose={() => setMenuOpen(false)}>
         {/* Menunun disina dokununca kapanir. */}
