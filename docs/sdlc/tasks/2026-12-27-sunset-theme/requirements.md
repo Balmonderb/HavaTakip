@@ -285,12 +285,12 @@ NFR-6 has no device check: code review (G6) confirms that no request or storage 
 | Storage, services, permissions | – | No change |
 
 **Dependencies**
-- **PR #11** (`fix/android-release-defects`) must be merged before implementation starts. It changes the same screens, and as of 2026-12-28 (head `1a832f9`) it is not in `main`.
+- **PR #11** (`fix/android-release-defects`) changes the same screens. It was merged on 2026-12-28 and is in this branch.
 - **PR #10** (privacy policy) is separate. Whichever lands second styles PR #10's link and "clear history" button with this theme.
 - **New development builds** are needed on both machines to check the icon, splash and widgets.
 
 ## Conflicts with existing decisions or docs
-- **Flags (blocking until Baran answers Q2).** The UX spec asks for a language button and menu with flags. The design uses codes. Options: (a) codes only; (b) keep the flags. Recommendation: (a). A flag stands for a country, not a language, and it is another emoji that looks different on each phone. balmonderb accepted (a) on 2026-12-28; Baran has not answered.
+- **Flags (settled by Q2).** The UX spec asks for a language button and menu with flags. The design uses codes. Options: (a) codes only; (b) keep the flags. Recommendation: (a). A flag stands for a country, not a language, and it is another emoji that looks different on each phone. Both accepted (a) on 2026-12-28.
 - **💡 and 💬 on the round buttons (blocking until Baran answers Q1).** The UX spec asks for these emoji. Theme B draws the lamp and the speech bubble instead (FR-6, FR-13). Options: (a) drawn icons; (b) keep the emoji. Recommendation: (a). Accepting theme B in Q1 accepts this. The round floating shape itself matches the UX spec.
 - **Warning banner: the design images disagree with this document.** balmonderb rejected the banner on 2026-12-28, so this document wins (FR-18). Baran is asked in Q2.
 - **Widget dates: the design images disagree with this document.** Decided: both dates stay (FR-21).

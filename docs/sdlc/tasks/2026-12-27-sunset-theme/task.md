@@ -3,8 +3,8 @@ id: 2026-12-27-sunset-theme
 title: Sunset theme (Gün batımı) and new app icon
 type: feature
 track: L
-stage: 3 design
-status: active
+stage: 4 plan
+status: waiting-stakeholder
 branch: feature/sunset-theme
 base: main
 requested_by: balmonderb
@@ -46,7 +46,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done 2026-12-28 (four revisions) | requirements.md |
-| 3–4 Design and plan | mobile-architect | – | design.md |
+| 3–4 Design and plan | mobile-architect | done, waiting for G2 approval | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
@@ -57,7 +57,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (fourth revision). Both stakeholders answered yes to Q1 and Q2, the only blocking questions. Q3 did not block G1 and is answered too | 2026-12-28 |
-| G2 Design ready | – | | |
+| G2 Design ready | waiting for balmonderb and Baran | design.md; the plan covers all 37 active acceptance criteria | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
 | G5 Acceptance verified | – | | |
@@ -115,6 +115,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-28 manager: app icon replaced by "Ufuktaki yol": SVG sources and picture added, Q1, Q3, FR-15, AC-22 and AC-38 updated. Checked in a browser render only, not on a device.
 - 2026-12-28 manager: Baran answered Q1 and Q2 and asked for two small changes, both made (fourth revision). G1 PASS. Next: merge `main` into this branch, then the design.
 - 2026-12-28 manager: Q3 answered (ChatGPT) and recorded. `main` merged into this branch.
+- 2026-12-28 mobile-architect: design.md with 13 tasks. Manager checked that the plan covers every active AC, that the preview has the 38 weather files, and spot-checked claims in the code and library source; removed two outdated sentences from requirements.md. G2 needs both stakeholders.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
