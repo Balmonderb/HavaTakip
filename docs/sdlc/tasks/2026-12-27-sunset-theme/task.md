@@ -56,7 +56,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
-| G1 Requirements ready | PASS | requirements.md (fourth revision). Both stakeholders answered yes to Q1 and Q2, the only blocking questions. Q3 does not block G1; it blocks the merge | 2026-12-28 |
+| G1 Requirements ready | PASS | requirements.md (fourth revision). Both stakeholders answered yes to Q1 and Q2, the only blocking questions. Q3 did not block G1 and is answered too | 2026-12-28 |
 | G2 Design ready | – | | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
@@ -80,7 +80,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 6 | A picked place keeps a sign: the field border changes to the main color. No check mark | Baran, balmonderb | 2026-12-28 | no (task only) |
 
 ## Risks and blockers
-- **Overlap with PR #11** (`fix/android-release-defects`): it changes the same screens. It was merged on 2026-12-28 (`b38ffa4`), so `main` must be merged into this branch before the design starts.
+- **Overlap with PR #11** (`fix/android-release-defects`): it changes the same screens. It was merged on 2026-12-28 (`b38ffa4`), and `main` was then merged into this branch.
 - **Overlap with PR #10** (`privacy-policy`, requirements stage): it adds a privacy policy link and "clear history", which must be styled with this theme by whichever task lands second.
 - **Splash color jump, seen in the preview:** on the iPhone simulator the first splash frame is slightly brighter than the app's own opening screen, although both are set to `#7A2F86`. FR-16 and AC-23 cover it; the design stage finds the cause.
 - **Preview code is not the implementation.** The branch `preview/sunset-theme` exists only on balmonderb's Mac, was made to show the theme in the simulator, and has not been through design, QA or review. The design stage may reuse it.
@@ -90,7 +90,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | --- | --- | --- | --- | --- |
 | Q1 | Do you both accept theme B and the app icon "Ufuktaki yol"? | yes (G1) | 2026-12-27 | balmonderb chose the theme on 2026-12-27 and this icon on 2026-12-28; Baran 2026-12-28: yes |
 | Q2 | Do you both accept the behavior changes (language codes, round lamp, three boxes) and leaving out the warning banner? | yes (G1) | 2026-12-27 | balmonderb 2026-12-28: yes to the three, no to the banner; Baran 2026-12-28: yes, without the banner |
-| Q3 | Who made the icon art, and may we publish it? | not G1; blocks the merge of PR #12 (the repository is public) | 2026-12-27 | balmonderb 2026-12-28: made with an AI tool. Still open: which tool, whether its terms allow commercial use, and who or what made the concept picture for the new app icon |
+| Q3 | Who made the icon art, and may we publish it? | not G1; blocks the merge of PR #12 (the repository is public) | 2026-12-27 | balmonderb 2026-12-28: the icons and the concept picture were made with ChatGPT. [OpenAI's Terms of Use](https://openai.com/policies/row-terms-of-use/) (effective 2026-01-01, read 2026-12-28) give the user ownership of the output and do not ban commercial use. The art may not be unique, and we must not call it human-made |
 
 Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation there is built. Q6 is answered (the widgets keep emoji), and so is Q12 (decision 6).
 
@@ -105,6 +105,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 | 2026-12-28 | balmonderb | "I want to change second icons in pciture" (concept 2, "Ufuktaki yol", of a picture with 10 icons), then "use the theme colors version, push it and tell Baran" | small: one drawing, Baran has not approved the old icon yet, no app code exists. The blue version was offered and not chosen | stage 2, by the manager |
 | 2026-12-28 | Baran | Q1 yes, Q2 yes; two small changes that do not block G1: keep a sign for picked places, and remove "Baran agrees" from Q6. Not an approval to merge | small; the border change is today's behavior | stage 2, by the manager |
 | 2026-12-28 | balmonderb | "yes, make both changes, reply to Baran, then start iOS fixes" | agrees with both changes | stage 2, by the manager |
+| 2026-12-28 | balmonderb | Q3: "Chat gpt.", and for the concept picture "yes, also ChatGPT, go ahead with all three steps" | terms read by the manager's web agent; no conflict | stage 2, by the manager; design starts |
 
 ## Activity log
 - 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
@@ -113,12 +114,13 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-28 requirements-analyst: second revision after Baran's review of `8e179ad`. Every point was checked against the code, library source or images; new FR-19 to FR-22, AC-33 to AC-39, a color table, and questions Q10 to Q12. Manager read the diff, recalculated the contrast values and spot-checked the widget and map claims in the library source.
 - 2026-12-28 manager: app icon replaced by "Ufuktaki yol": SVG sources and picture added, Q1, Q3, FR-15, AC-22 and AC-38 updated. Checked in a browser render only, not on a device.
 - 2026-12-28 manager: Baran answered Q1 and Q2 and asked for two small changes, both made (fourth revision). G1 PASS. Next: merge `main` into this branch, then the design.
+- 2026-12-28 manager: Q3 answered (ChatGPT) and recorded. `main` merged into this branch.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
 - [ ] Android device checks (test-report.md)
 - [x] Push branch and open pull request (draft PR #12, 2026-12-27)
-- [ ] Record the AI tool used for the icon art and check its terms (balmonderb, before PR #12 is merged)
+- [x] Record the AI tool used for the icon art and check its terms (ChatGPT, 2026-12-28)
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective

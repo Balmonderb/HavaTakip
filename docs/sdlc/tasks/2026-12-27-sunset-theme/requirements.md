@@ -5,6 +5,8 @@
 
 ## Changed on 2026-12-28
 
+**Q3 answered:** balmonderb made the icon art and the concept picture for the app icon with ChatGPT, and OpenAI's terms allow our use.
+
 **Fourth revision, after Baran's answers.** Baran answered yes to Q1 and Q2. A picked place keeps its sign: the field border changes to the main color (Q12, FR-19, AC-34, color table). In Q6, a sentence saying that Baran agreed is removed: it was not Baran's answer.
 
 **Third revision: new app icon.** balmonderb replaced the sunset road icon ("gün batımı yolu", called "icon 2" before) with ["Ufuktaki yol"](reference/app-icon.jpg): a straight road to the horizon, a cloud and a sun, in the theme colors. Changed: Q1, Q3, FR-15, AC-22, AC-38. The weather and button icons stay the same.
@@ -21,7 +23,7 @@
 | 6 "Same as before" tests | AC-10 and AC-28 compare with full texts saved from `4337b86` |
 | 7 Colors | New [color table](#color-table). AC-1 and AC-2 fail if a color is not checked |
 | Smaller points | New FR-19 (Plan screen), FR-20 (states without a picture), AC-33, AC-34 and AC-37 to AC-39. Changed: FR-3, FR-9, FR-10, FR-14, FR-15, AC-4, AC-5, AC-8, AC-11, AC-12, AC-18, AC-23, AC-25, AC-26, AC-27, AC-32, Impact, Conflicts |
-| Questions | Q3 must now be answered **before PR #12 is merged**. Q6 is answered. Q10, Q11 and Q12 are new and do not block approval |
+| Questions | Q3 must be answered before PR #12 is merged (answered 2026-12-28). Q6 is answered. Q10, Q11 and Q12 are new and do not block approval |
 
 **First revision, after balmonderb's answers**
 - The warning banner on the result screen is removed; the plain text summary stays (FR-18, AC-28, AC-29). FR-11, AC-15, AC-16 and Q5 are removed.
@@ -51,8 +53,8 @@
 - **Q1:** Both accept theme B and the new app icon "Ufuktaki yol". balmonderb chose the theme on 2026-12-27 and this icon on 2026-12-28; Baran said yes on 2026-12-28.
 - **Q2:** Both accept the three behavior changes above, without the banner (both on 2026-12-28).
 
-**What you must answer before PR #12 is merged**
-- **Q3 (balmonderb):** Which AI tool made the icon art, and do its terms allow us to publish it?
+**Also answered**
+- **Q3:** The icon art and the concept picture for the app icon were made with ChatGPT (balmonderb, 2026-12-28). Its terms allow us to publish and use them.
 
 The other open questions (Q4 and Q7 to Q11, at the end) do not block approval. If you don't answer one, we build its recommendation.
 
@@ -321,11 +323,11 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 | Q1 | Baran: do you accept theme B (with drawn icons instead of 💡 and 💬) and the app icon "Ufuktaki yol"? (balmonderb chose the theme on 2026-12-27 and this icon on 2026-12-28) | (a) yes; (b) discuss A or C, or another icon | (a). The preview shows that the theme works on the iPhone simulator in both modes. The new icon has only been drawn, not tried on a phone |
 | Q2 | Baran: do you accept the three behavior changes (language codes, round lamp, three boxes), and do you agree to leave out the warning banner? (balmonderb, 2026-12-28: yes to the three, no to the banner) | (a) yes to all of this; (b) name what you want different, and you and balmonderb settle it together | (a). One drawback: before the first tap, a new user sees only a lamp. The guide explains it |
 
-**Blocking the merge of PR #12, but not G1**
+**Blocked the merge of PR #12, now answered**
 
 | # | Question | Options | Recommendation |
 | --- | --- | --- | --- |
-| Q3 | The icon art (weather and button icons, and the old app icon) was made with an AI tool (balmonderb, 2026-12-28). The new app icon was redrawn as SVG with Claude Code from a concept picture balmonderb supplied; who or what made that picture is not recorded. **Still open:** which tool, and do its terms allow us to publish the art and use it in a commercial app? The deadline is the merge, not the store release, because this repository is public: the images in `reference/` already show the art to everyone, and a merge puts it in `main` for good | (a) name the tool, check its terms and record both in the repo; (b) if the tool is unknown or its terms do not allow it, replace the art and take the images out of the branch | (a), as soon as possible |
+| Q3 | **Answered 2026-12-28.** Who made the icon art, and may we publish it? balmonderb made the weather and button icons, the old app icon and the concept picture for the new one with ChatGPT. The new icon was redrawn from that picture as SVG with Claude Code | – | We may publish the art and use it in the app. [OpenAI's Terms of Use](https://openai.com/policies/row-terms-of-use/) (effective 2026-01-01, read 2026-12-28) say that the user owns the output, and we found no ban on commercial use and no difference between free and paid plans. Two limits: other users may get similar images, so the art may not be unique; and we must not say that a person drew it. This is our reading, not legal advice |
 
 **Not blocking** (without an answer, the recommendation is built)
 
@@ -360,7 +362,6 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 
 ## Handoff notes
 For the manager:
-- Q3: ask balmonderb for the name of the AI tool and its terms now. task.md still says "before a store release" (question Q3, the feedback table and the remaining manual steps); it should say "before PR #12 is merged".
 - task.md says that Q4 and Q6 to Q9 are open; it is now Q4 and Q7 to Q11.
 - Record the answers in task.md. Implementation waits for PR #11.
 
