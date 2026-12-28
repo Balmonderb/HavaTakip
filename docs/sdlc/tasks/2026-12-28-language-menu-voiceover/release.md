@@ -6,7 +6,7 @@
 ## Documentation updated
 | File | What changed |
 | --- | --- |
-| `docs/knowledge/known-issues.md` | KI-16 removed: the file's rule is to remove an entry in the task that fixes it. |
+| `docs/knowledge/known-issues.md` | KI-16 kept as fixed in code until the VoiceOver check; KI-17 (menu box too short at the largest text sizes) added. |
 | `docs/knowledge/architecture.md` | One-line rule under "Platform matrix": a modal's pressable backdrop is a sibling behind its content, never its parent. |
 
 README and decisions.md: no change; setup, features and decisions stay the same.
@@ -74,7 +74,7 @@ Task record: `docs/sdlc/tasks/2026-12-28-language-menu-voiceover/`
 | G1 Requirements ready | PASS | task.md, AC-1 to AC-5 |
 | G2 Design ready | skipped | track S (task.md) |
 | G3 Implementation complete | PASS | implementation.md |
-| G4 Automated checks pass | PASS | checks.md at `f6775e9` |
+| G4 Automated checks pass | PASS | checks.md at `7ae504c` |
 | G5 Acceptance verified | PASS in task.md | iOS simulator only; Android, web and VoiceOver are open. AC-4 screenshots are from `a847717`, before the final commit. |
 | G6 Review clear | PASS | review.md, re-review APPROVE |
 | G7 Docs updated | not recorded yet | for the manager; this file |
@@ -108,9 +108,9 @@ Final automated checks, with the documentation changes included:
 ## Assumptions
 None.
 ## Risks and open questions
-- **non-blocking**: KI-16 is removed on accessibility tree evidence. If VoiceOver still cannot reach the languages, add a new entry.
+- **non-blocking**: KI-16 stays in known-issues.md until the fix is tried with VoiceOver.
 ## Knowledge updates proposed
 None beyond the updates above.
 ## Handoff notes
 - Record G7 and G8 in task.md.
-- The final check run was not saved to checks.md, so the clean run on `f6775e9` that G4 cites stays in place.
+- The final check run was not saved to checks.md, so the clean run on `7ae504c` that G4 cites stays in place.

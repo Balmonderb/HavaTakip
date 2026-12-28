@@ -58,10 +58,10 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | G1 Requirements ready | PASS | AC-1 to AC-5, no open question | 2026-12-28 |
 | G2 Design ready | skipped | track S | 2026-12-28 |
 | G3 Implementation complete | PASS | implementation.md; only `src/components/app-header.tsx` changed | 2026-12-28 |
-| G4 Automated checks pass | PASS | checks.md at `f6775e9` | 2026-12-28 |
-| G5 Acceptance verified | PASS | "Test evidence" below; the open device checks are under "Remaining manual steps" | 2026-12-28 |
+| G4 Automated checks pass | PASS | checks.md at `7ae504c` | 2026-12-28 |
+| G5 Acceptance verified | PASS; VoiceOver check before merging waived by balmonderb | "Test evidence" below; the open device checks are under "Remaining manual steps" | 2026-12-28 |
 | G6 Review clear | PASS | review.md: APPROVE; 1 MINOR and 1 NIT fixed in `f6775e9` and re-reviewed | 2026-12-28 |
-| G7 Docs updated | PASS | KI-16 removed, backdrop rule in architecture.md, release.md | 2026-12-28 |
+| G7 Docs updated | PASS | KI-16 kept until the VoiceOver check, KI-17 added, backdrop rule in architecture.md, release.md | 2026-12-28 |
 | G8 Ready for review | PASS | G1 and G3 to G7 PASS, G2 skipped (track S); checks.md; pull request text in release.md | 2026-12-28 |
 
 ## Test evidence
@@ -75,7 +75,11 @@ XCUITest on the iPhone 18 Pro simulator (iOS 27.2), development build, the same 
 | AC-4 | screenshots, light and dark | same position and look (screenshots of `a847717`, compared by eye) |
 | AC-5 | – | review.md |
 
-Not tested: VoiceOver itself, activating "Kapat" on an iPhone SE size, Android, web. That "Kapat" cannot land on a language is confirmed in the React Native source only.
+Later checks by Baran on `af56870`, posted in PR #13:
+- **Web** (Chromium, light and dark, three window sizes): AC-1 to AC-4 pass; no pixel differences from `main`.
+- **Android 14 emulator** (release build, touch and TalkBack, also on 375 × 667 and at text size 2.0): AC-1 to AC-4 pass. The menu box is too short at the largest text sizes, also before this change (KI-17).
+
+Not tested: VoiceOver itself, activating "Kapat" on an iPhone SE size, a physical Android phone. On iOS, that "Kapat" cannot land on a language is confirmed in the React Native source only.
 
 ## File ownership
 | Task | Files | Owner | Status |
@@ -88,13 +92,15 @@ Not tested: VoiceOver itself, activating "Kapat" on an iPhone SE size, Android, 
 - 2026-12-28 code-reviewer: APPROVE with 1 MINOR (VoiceOver "Kapat" could land on a language on small iPhones) and 1 NIT; both fixed in `f6775e9`, re-review APPROVE.
 - 2026-12-28 manager: simulator test before and after the fix; G3 to G6 PASS.
 - 2026-12-28 docs-release-engineer: docs and release.md written. Manager read the diff; ready for review.
+- 2026-12-28 Baran: web and Android checks pass; asked to keep KI-16, correct the `checks.md` commit and record the menu size problem. Done by the manager.
+- 2026-12-28 balmonderb: "Merge it", after being told that the VoiceOver check was still open. AGENTS.md rule 7 asks for the iOS check before merging, so this is recorded as a waiver; no reason was given. The check stays open as KI-16.
 
 ## Remaining manual steps
 - [ ] VoiceOver on a real iPhone: open the menu, swipe through the 6 languages, choose one; open it again and activate "Kapat"
 - [ ] "Kapat" with VoiceOver on an iPhone SE size: the language must not change
-- [ ] Android: TalkBack and touch
-- [ ] Web: open, choose, close
-- [ ] Push branch and open pull request (stakeholder decides)
+- [x] Android: TalkBack and touch (Baran, Android 14 emulator)
+- [x] Web: open, choose, close (Baran)
+- [x] Push branch and open pull request (PR #13)
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
