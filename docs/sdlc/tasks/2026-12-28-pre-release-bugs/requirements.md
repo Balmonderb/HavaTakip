@@ -13,7 +13,7 @@
 ## Functional requirements
 - **FR-1** For an arrive-by trip, only departures that still arrive by the chosen time are suggested. If the target can no longer be met, nothing is suggested. When nothing better fits, the message says so without claiming that the chosen time has the best weather.
 - **FR-2** An OSRM route is refused with the existing "no drivable road" message if any stop lies more than 25 km from the road OSRM used.
-- **FR-3** A province or state is never listed before the city of the same name, and is marked as a region in the list, in the app's language. Repeated rows for the same place appear once. Links with place names use the same order.
+- **FR-3** A province or state is never listed before the city of the same name that lies in it (changed after review: before, any city of that name counted, which put "California" behind a garden in Barcelona). Otherwise the order of the service stays. A province or state is marked as a region in the list, in the app's language. Repeated rows for the same place appear once. Links with place names use the same order.
 - **FR-4** A widget without trip data shows its empty state ("Plan a trip"), on Android and iOS, also if the app was never opened.
 - **FR-5** Missing data is never shown as good weather:
   - a point with missing precipitation, snowfall or gusts is "unknown", unless its known values already mean caution or danger;
@@ -36,7 +36,7 @@ The rating thresholds (for example a dry road at -8 °C), units, the look of the
 | AC-3 | Given Istanbul to Ankara, arrive by a time where a later departure has better weather, when 💡 is tapped, then no late departure is offered, and the "nothing better" text mentions arriving on time | manual-android, manual-ios | FR-1 |
 | AC-4 | Given an OSRM answer with a stop more than 25 km from its road (first, middle or last), then the error is `noRoad`; at 25 km or less, or without `waypoints`, the route is used | auto | FR-2 |
 | AC-5 | Given a shared link from 40.7128,-74.0060 to 39.9334,32.8597, when planned on Android, then "No drivable road" is shown | manual-android | FR-2 |
-| AC-6 | Given Photon answers with a province before the city of the same name, then the city comes first and all other results keep their order; a search that finds only a state keeps it | auto | FR-3 |
+| AC-6 | Given Photon answers with a province before the city of the same name in that province (Manisa, Izmir), then the city comes first and all other results keep their order; a state without such a city stays where it was (California, Ohio, Washington) | auto | FR-3 |
 | AC-7 | Given two results with the same text within 1 km, then one remains; the same text farther apart stays twice | auto | FR-3 |
 | AC-8 | Given "Manisa" typed in each of tr and en, then the first suggestion is the city, and the province is marked as a region | manual-android | FR-3 |
 | AC-9 | Given a region is picked, then its mark is not part of the trip title, the recent searches or the share text | auto or review | FR-3 |

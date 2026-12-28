@@ -39,9 +39,9 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | manager (decision 1) | done | requirements.md |
 | 3–4 Design and plan | manager (decision 1) | done | design.md |
-| 5 Implementation | developer agent | done | implementation.md |
+| 5 Implementation | developer agent | done (rework 1) | implementation.md |
 | 6 Testing | QA agent | active | test-report.md, checks.md |
-| 7 Review | architect agent (decision 1) | active | review.md |
+| 7 Review | architect agent (decision 1) | re-review of rework 1 active | review.md |
 | 8 Documentation | manager (decision 1) | – | release.md |
 | 9 Release readiness | manager | – | release.md, checks.md |
 
@@ -68,6 +68,8 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 | 1 | The task runs from Baran's App Studio folder, which has its own agents. They take the roles of this repository's agents: developer, QA, and an architect as independent reviewer. The manager writes requirements, design and documentation, because the readiness check had already analysed and reproduced the bugs. No stage is skipped. | manager | 2026-12-28 | no, task only |
 | 2 | A start or end more than 25 km from the nearest road counts as "no drivable road" | manager | 2026-12-28 | no, task only |
 | 3 | The developer's additions beyond the design are accepted: the arrival target is remembered after a suggestion is applied; two extra texts for incomplete data (`result.partial`, `planner.noneIncomplete`) | manager | 2026-12-28 | no, task only |
+| 4 | FR-3 and AC-6 narrowed after review: the city moves ahead only of the province it lies in. The error was in the requirement; the code followed it. Checked by the manager with 10 live searches | manager | 2026-12-28 | no, task only |
+| 5 | All three MINOR review findings are fixed now, because they concern late arrival and missing data, two of the five bugs | manager | 2026-12-28 | no, task only |
 
 ## Risks and blockers
 - iOS cannot be built or run on this machine.
@@ -88,6 +90,10 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 - 2026-12-28 manager: requirements and design written. G1 and G2 PASS.
 - 2026-12-28 developer: T-1 to T-5 implemented, 13 new tests. Cause of the widget error found: the build step that embeds the empty state does not resolve `@/` imports.
 - 2026-12-28 manager: diff read, gates rerun. G3 PASS. Review and Android retest started.
+- 2026-12-28 architect: review of `823742b`: CHANGES REQUIRED (1 MAJOR, 3 MINOR).
+- 2026-12-28 manager: MAJOR finding confirmed with live searches. Requirement corrected, rework 1 sent to the developer.
+- 2026-12-28 developer: rework 1 done, all four findings fixed, 108 tests.
+- 2026-12-28 manager: diff read, gates rerun (108 of 108), `searchPlaces` run on 12 live searches: city first for Manisa, Izmir, Aydın (tr), New York and Hatay; state first for California, Ohio, Washington and Victoria. With `lang=en` the service sends no city for "Aydın", so the province stays first, marked as a region.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)

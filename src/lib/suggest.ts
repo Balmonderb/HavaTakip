@@ -1,6 +1,6 @@
 import { planLimits } from './departure.ts';
 import { SUGGEST_WINDOW_MS, type Trip, type TripPoint, type TripRequest } from './trip.ts';
-import { isIncomplete, severityOf, weatherAt, type Severity } from './weather.ts';
+import { isIncomplete, severityOf, weatherAt, type Severity, type Weather } from './weather.ts';
 
 const STEP_MS = 30 * 60_000;
 /** Tehlike en agir; tahmini olmayan nokta, belirsizligi azaltmak icin hafifce cezalandirilir. */
@@ -10,14 +10,19 @@ export type Suggestion = { departure: Date; points: TripPoint[] };
 
 const score = (points: TripPoint[]) => points.reduce((sum, point) => sum + WEIGHT[point.severity], 0);
 const count = (points: TripPoint[], severity: Severity) => points.filter((p) => p.severity === severity).length;
-const incomplete = (points: TripPoint[]) => points.filter((p) => isIncomplete(p.weather)).length;
+const VALUES = ['precipitation', 'snowfall', 'gusts'] as const;
+
+/** Secilen saatte bilinen bir deger adayda yok mu; tahmin hic yoksa ucu de yoktur. */
+const losesValue = (candidate: Weather | null, chosen: Weather | null) =>
+  isIncomplete(candidate) && VALUES.some((value) => candidate?.[value] == null && chosen?.[value] != null);
 
 /**
- * Daha cok eksik veri, "daha iyi hava" gibi gorunmesin: bilinmeyen nokta sayisi da eksik tahminli
- * nokta sayisi da (dikkat / tehlike sayilanlar dahil) secilen saatinkini gecemez.
+ * Eksik veri "daha iyi hava" gibi gorunmesin: hicbir noktada secilen saatte bilinen bir deger
+ * kaybolamaz (eksik baska noktaya ya da baska degere kayamaz), bilinmeyen nokta sayisi da artamaz.
  */
 const knowsLess = (candidate: TripPoint[], chosen: TripPoint[]) =>
-  count(candidate, 'unknown') > count(chosen, 'unknown') || incomplete(candidate) > incomplete(chosen);
+  count(candidate, 'unknown') > count(chosen, 'unknown') ||
+  candidate.some((point, i) => losesValue(point.weather, chosen[i].weather));
 
 /** Ayni rota, baska kalkis saati: her noktanin varis saati kayar, tahmin eldeki veriden okunur. */
 export function shiftTrip(trip: Trip, departure: number): TripPoint[] {
@@ -32,7 +37,7 @@ export function shiftTrip(trip: Trip, departure: number): TripPoint[] {
 /**
  * Secilen kalkisin ±3 saati icinde, yarim saatlik adimlarla en iyi havali kalkisi bulur.
  * Yalnizca tehlikeli ya da dikkat gerektiren nokta sayisi azaliyorsa onerir; esitlikte
- * secilen saate en yakin olan kazanir. Secilen saatten daha eksik tahminli saat onerilmez.
+ * secilen saate en yakin olan kazanir. Secilen saatte bilinen bir degerin eksik oldugu saat onerilmez.
  *
  * `latest` verilirse ondan sonraki saatler onerilmez (plan bolumunun ust siniri). Varisa gore
  * planlanan yolculukta hedefe yetismeyen saat de onerilmez; hedef zaten kaciyorsa oneri yoktur.
@@ -62,18 +67,12 @@ export function suggestDeparture(trip: Trip, now = Date.now(), latest = Infinity
   return fewerProblems ? { departure: best.departure, points: best.points } : null;
 }
 
-/**
- * Oneri yoksa gosterilecek metin. "Secilen saat en iyisi" yalnizca cikis saati secildiyse ve
- * tahmin tamsa soylenir.
- */
-export function noSuggestionKey(trip: Trip): 'none' | 'noneArrive' | 'noneIncomplete' {
-  if (trip.arriveBy) return 'noneArrive';
-  return incomplete(trip.points) > 0 ? 'noneIncomplete' : 'none';
-}
+/** Oneri yoksa gosterilecek metin; varis saatiyle aranmissa zamaninda varmaktan soz eder. */
+export const noSuggestionKey = (trip: Trip): 'none' | 'noneArrive' => (trip.arriveBy ? 'noneArrive' : 'none');
 
 /**
  * Varisa gore onerilen saat uygulaninca form "cikis saati" moduna gecer. Hedef varis unutulmasin:
- * ayni rota ve ayni saatle yeniden oneri istenirse gec birakan saat yine onerilmez.
+ * ayni rota ve secili saatle yeniden oneri istenirse gec birakan saat yine onerilmez.
  */
 export type ArrivalTarget = { route: string; departure: number; arrival: number };
 
@@ -86,13 +85,18 @@ export const arrivalTarget = (request: TripRequest, departure: Date, arriveBy: D
   arrival: arriveBy.getTime(),
 });
 
-/** Istek hedefin saklandigi rota ve saatle ayniysa yolculuga hedef varisi ekler. */
-export function withArrivalTarget(trip: Trip, request: TripRequest, target: ArrivalTarget | null): Trip {
-  const same =
-    target !== null &&
-    request.arrival === undefined &&
-    request.departure === target.departure &&
-    routeOf(request) === target.route;
+/**
+ * Rota hedefin saklandigi rotaysa ve kullanicinin sectigi saat hala uygulanan saatse yolculuga
+ * hedef varisi ekler. `selected`: formdaki cikis saati secimi (ms); varis ya da "hemen" modunda
+ * null. Istekteki kalkisa bakilmaz: secilen saat gecince form onu kendiliginden ileri alir.
+ */
+export function withArrivalTarget(
+  trip: Trip,
+  request: TripRequest,
+  selected: number | null,
+  target: ArrivalTarget | null
+): Trip {
+  const same = target !== null && selected === target.departure && routeOf(request) === target.route;
   return same ? { ...trip, arriveBy: new Date(target.arrival) } : trip;
 }
 

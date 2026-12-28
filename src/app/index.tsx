@@ -255,6 +255,7 @@ export default function TripForm() {
       <SuggestButton
         build={() => buildRequest()}
         formKey={formKey}
+        selectedDeparture={planOpen && plan.mode === 'depart' ? plan.date.getTime() : null}
         onApply={(date) => {
           // Gecmis oneri buraya gelmez: SuggestButton uygulamadan once kontrol eder, yeniden aratir.
           setPlan({ mode: 'depart', date });

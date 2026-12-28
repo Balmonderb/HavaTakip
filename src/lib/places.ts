@@ -29,20 +29,32 @@ const isCity = ({ properties: p }: PhotonFeature) =>
 
 const isRegion = (feature: PhotonFeature) => feature.properties.type === 'state' && !isCity(feature);
 
-/** "Izmir" ile "İzmir" ayni ad sayilir: servis dile gore ikisini de veriyor. */
-const plainName = ({ properties: p }: PhotonFeature) =>
-  (p.name ?? '')
+/** "Izmir" ile "İzmir", "Aydin" ile "Aydın" ayni sayilir: servis dile gore ikisini de veriyor. */
+const plain = (text = '') =>
+  text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/ı/g, 'i')
     .toLowerCase();
 
-/** Il ya da eyaleti, ayni adli ilk sehrin arkasina alir; diger sonuclarin sirasi degismez. */
+const plainName = ({ properties }: PhotonFeature) => plain(properties.name);
+
+/**
+ * Sehir bu bolgenin icinde ve onunla ayni adli mi. Yalnizca ada bakilsaydi "California" eyaleti
+ * baska yerdeki ayni adli bir kasabanin arkasina duserdi.
+ */
+const isNamesake = (city: PhotonFeature, region: PhotonFeature) =>
+  isCity(city) &&
+  plainName(city) === plainName(region) &&
+  plain(city.properties.country) === plain(region.properties.country) &&
+  plain(city.properties.state) === plainName(region);
+
+/** Il ya da eyaleti, icindeki ayni adli ilk sehrin arkasina alir; diger sonuclarin sirasi degismez. */
 function citiesFirst(features: PhotonFeature[]): PhotonFeature[] {
   const ordered = [...features];
   for (const region of features.filter(isRegion)) {
     const from = ordered.indexOf(region);
-    const city = ordered.findIndex((other) => isCity(other) && plainName(other) === plainName(region));
+    const city = ordered.findIndex((other) => isNamesake(other, region));
     if (city > from) {
       ordered.splice(from, 1);
       // Bir oge cikarildigi icin `city` sirasi artik sehrin hemen arkasidir.

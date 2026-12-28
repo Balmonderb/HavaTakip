@@ -85,27 +85,36 @@ test('oneri uygulaninca hedef varis ayni rota ve saat icin unutulmaz', () => {
   // Yalnizca sonrasi iyi: hedef bilinmeseydi gec birakan bir saat onerilirdi.
   const trip = makeTrip(rainAt(-6, -5, -4, -3, -2, -1, 0, 1));
   assert.ok(suggest.suggestDeparture(trip, NOW));
-  const kept = suggest.withArrivalTarget(trip, request, target);
+  const kept = suggest.withArrivalTarget(trip, request, START, target);
   assert.deepEqual(kept.arriveBy, arriveBy);
   assert.equal(suggest.suggestDeparture(kept, NOW), null);
-  // Baska saat, baska rota, yeni varis hedefi: eski hedef uygulanmaz.
-  for (const other of [
-    { ...request, departure: START + H },
-    { ...request, destination: place('C') },
-    { ...request, arrival: START + 5 * H },
-  ]) {
-    assert.equal(suggest.withArrivalTarget(trip, other, target), trip);
-  }
-  assert.equal(suggest.withArrivalTarget(trip, request, null), trip);
+  // Secilen saat gecti, form kalkisi 15 dakika ileri aldi: hedef yine gecerli.
+  const moved = { ...request, departure: START + H / 4 };
+  assert.deepEqual(suggest.withArrivalTarget(trip, moved, START, target).arriveBy, arriveBy);
+  // Baska secim, varis ya da "hemen" modu (null), baska rota: eski hedef uygulanmaz.
+  assert.equal(suggest.withArrivalTarget(trip, request, START + H, target), trip);
+  assert.equal(suggest.withArrivalTarget(trip, request, null, target), trip);
+  assert.equal(suggest.withArrivalTarget(trip, { ...request, destination: place('C') }, START, target), trip);
+  assert.equal(suggest.withArrivalTarget(trip, request, START, null), trip);
 });
 
-test('oneri yoksa: varis modunda ve eksik veride "en iyi saat" denmez', () => {
+test('oneri yoksa: metin "secilen saat en iyisi" demez, varis modunda zamaninda varmayi soyler', () => {
   const clear = makeTrip(forecast());
   assert.equal(suggest.noSuggestionKey(clear), 'none');
   assert.equal(suggest.noSuggestionKey({ ...clear, arriveBy: new Date(START + H) }), 'noneArrive');
-  assert.equal(suggest.noSuggestionKey(makeTrip(forecast(() => ({ gusts: null })))), 'noneIncomplete');
-  const outOfRange = { ...clear, points: clear.points.map((p) => ({ ...p, weather: null })) };
-  assert.equal(suggest.noSuggestionKey(outOfRange), 'noneIncomplete');
+  assert.equal(STRINGS.en.planner.none, 'No departure with better weather found within 3 hours.');
+  assert.equal(STRINGS.tr.planner.none, '3 saat içinde havası daha iyi bir kalkış bulunamadı.');
+  for (const { code } of LANGUAGES) assert.match(STRINGS[code].planner.none, /3/, code);
+});
+
+test('eksik veri baska noktaya ya da baska degere kayarsa saat daha iyi sayilmaz', () => {
+  // Secilen saat: ilk noktada hamle yok, ikincisi yagmurlu. 1 sa once cikinca eksik ikinci noktaya
+  // gecer ve yagmur "kaybolur".
+  const moving = forecast((h) => (h === 0 ? { gusts: null } : h >= 1 ? { rain: 3 } : {}));
+  assert.equal(suggest.suggestDeparture(makeTrip(moving), START - H), null);
+  // Secilen saat: firtina, kar verisi yok. Diger saatlerde eksik olan hamle: "dikkat" gorunur.
+  const swapped = forecast((h) => (h === 0 || h === 1 ? { gusts: 80, snow: null } : { gusts: null, rain: 2 }));
+  assert.equal(suggest.suggestDeparture(makeTrip(swapped), NOW), null);
 });
 
 test('eksik veri yuzunden daha iyi gorunen saat onerilmez', () => {
@@ -176,7 +185,7 @@ test('arama: il, ayni adli sehrin arkasina gecer ve bolge olarak isaretlenir', a
 
   // Ingilizcede il "Izmir", sehir "İzmir"; sehir merkezi `district` turunde geliyor.
   const izmir = feature(
-    { type: 'district', osm_key: 'place', osm_value: 'city', name: 'İzmir', city: 'Konak', country: 'Turkey' },
+    { type: 'district', osm_key: 'place', osm_value: 'city', name: 'İzmir', city: 'Konak', state: 'Izmir', country: 'Turkey' },
     [27.128469, 38.4192537]
   );
   const other = feature({ type: 'other', name: 'Gulf of İzmir', country: 'Turkey' }, [26.78, 38.52]);
@@ -186,6 +195,56 @@ test('arama: il, ayni adli sehrin arkasina gecer ve bolge olarak isaretlenir', a
   // Yalnizca il bulunduysa kalir.
   const only = await search(t, [province('Manisa', [28.05, 38.85])]);
   assert.deepEqual(only.map((r) => r.region), [true]);
+});
+
+test('arama: Ingilizce cevapta sehir "Aydin", il "Aydın" yazilir; yine ayni ad sayilir', async (t) => {
+  // Alanlar canli cevaptaki gibi; sira, ilin once geldigi durum icin degistirildi.
+  const village = feature(
+    { type: 'district', osm_key: 'place', osm_value: 'village', name: 'Aydın', city: 'Kozan', state: 'Adana', country: 'Turkey' },
+    [35.5963346, 37.4099223]
+  );
+  const city = feature(
+    { type: 'district', osm_key: 'place', osm_value: 'city', name: 'Aydin', city: 'Efeler', state: 'Aydın', country: 'Turkey' },
+    [27.8435878, 37.8483767]
+  );
+  const results = await search(t, [province('Aydın', [28.0676404, 37.7405798]), village, city]);
+  assert.deepEqual(results.map((r) => [r.place.latitude, r.region]), [
+    [37.4099223, false],
+    [37.8483767, false],
+    [37.7405798, true],
+  ]);
+});
+
+test('arama: baska yerdeki ayni adli kasaba eyaletin onune gecmez', async (t) => {
+  const state = (name: string, country: string, at: [number, number]) =>
+    feature({ type: 'state', osm_key: 'place', osm_value: 'state', name, country }, at);
+  const city = (osm_value: string, name: string, region: string, country: string, at: [number, number]) =>
+    feature({ type: 'city', osm_key: 'place', osm_value, name, state: region, country }, at);
+  const garden = feature(
+    { type: 'other', osm_key: 'leisure', osm_value: 'garden', name: 'California', city: 'Barcelona', state: 'Catalonia', country: 'Spain' },
+    [2.1578489, 41.3604588]
+  );
+  const cases = [
+    [
+      state('California', 'United States', [-118.755997, 36.7014631]),
+      garden,
+      city('town', 'California', 'Missouri', 'United States', [-92.5659635, 38.628683]),
+    ],
+    [
+      state('Washington', 'United States', [-120.212613, 47.2868352]),
+      city('city', 'Washington', 'District of Columbia', 'United States', [-77.0363849, 38.8950982]),
+    ],
+    // Ayni adli eyalet iki ulkede: sehrin eyalet adi tutsa da ulkesi tutmali.
+    [state('Punjab', 'India', [75.4, 30.9]), city('city', 'Punjab', 'Punjab', 'Pakistan', [72.7, 31.2])],
+  ];
+  for (const features of cases) {
+    const results = await search(t, features);
+    assert.deepEqual(
+      results.map((r) => r.place.latitude),
+      features.map((f) => f.geometry.coordinates[1])
+    );
+    assert.equal(results[0].region, true);
+  }
 });
 
 test('arama: 1 km icindeki ayni metinli satirlar bir kez gorunur', async (t) => {
@@ -255,7 +314,7 @@ test('tahmin uyarilari: tr ve en metinleri belirtildigi gibi, alti dilde de var'
 
   for (const { code } of LANGUAGES) {
     const t = STRINGS[code];
-    for (const text of [t.form.region, t.result.notice, t.result.partialData, t.planner.noneArrive, t.planner.noneIncomplete]) {
+    for (const text of [t.form.region, t.result.notice, t.result.partialData, t.planner.noneArrive]) {
       assert.ok(text, code);
       if (code !== 'en') assert.ok(!Object.values(STRINGS.en.result).includes(text), code);
     }

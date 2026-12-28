@@ -38,17 +38,19 @@ type Props = {
   build: () => TripRequest | null;
   /** Formun girdilerinden olusan anahtar; degisince eski sonuc gizlenir. */
   formKey: string;
+  /** Formda secili cikis saati (ms); varis ya da "hemen" modunda null. */
+  selectedDeparture: number | null;
   onApply: (departure: Date) => void;
 };
 
 /** Ana ekranin sol altindaki balon: secilen saatin yakinindaki en iyi havali kalkisi bulur. */
-export function SuggestButton({ build, formKey: key, onApply }: Props) {
+export function SuggestButton({ build, formKey: key, selectedDeparture, onApply }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
   const [result, setResult] = useState<(Result & { for: string }) | null>(null);
   const latest = useRef(0);
-  // Uygulanan onerinin hedef varisi; yalnizca ayni rota ve saat icin gecerlidir.
+  // Uygulanan onerinin hedef varisi; yalnizca ayni rota ve secili saat icin gecerlidir.
   const applied = useRef<ArrivalTarget | null>(null);
   // Form degistiyse eski oneri gecersizdir.
   const shown = result && result.for === key ? result : null;
@@ -62,7 +64,7 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
       // Oneri plan bolumunun sinirlari icinde kalsin: en erken saatten once olursa plan onu
       // kendiliginden ileri alir, ust siniri asarsa − ile saatler geri ziplar.
       const limits = planLimits(FORECAST_DAYS);
-      const trip = withArrivalTarget(await planTrip(request), request, applied.current);
+      const trip = withArrivalTarget(await planTrip(request), request, selectedDeparture, applied.current);
       const suggestion = suggestDeparture(trip, limits.min.getTime(), limits.max.getTime());
       if (id !== latest.current) return;
       if (!suggestion) return setResult({ kind: 'none', text: noSuggestionKey(trip), for: key });

@@ -4,7 +4,7 @@
 - Date: 2026-12-28
 
 ## Summary
-T-1 to T-5 are implemented. Nothing was run on a device or emulator; every manual AC is open.
+T-1 to T-5 are implemented; see "Rework 1" for the changes after review. Nothing was run on a device or emulator; every manual AC is open.
 
 **Widget cause (T-4):** the build step that embeds initial props (`layout-registry.metro.config.js`) resolves only relative and absolute imports. `@/lib/widget-data` became an empty module, so `EMPTY_WIDGET` was `undefined` and no `initialProps` were written. Running `build-layout-registry.mjs` on the old code bundled 5 modules without `initialProps`; with the relative import it bundles 10 with them, for Android and iOS.
 
@@ -15,12 +15,12 @@ T-1 to T-5 are implemented. Nothing was run on a device or emulator; every manua
 | `src/lib/trip-text.ts`, `src/app/result.tsx` | details and summary say data is incomplete; forecast notice (`testID="forecast-notice"`) | T-5 |
 | `src/lib/suggest.ts`, `src/components/suggest-button.tsx` | no departure that misses the target or knows less than the chosen one; "nothing better" texts; target kept after apply | T-1, T-5 |
 | `src/lib/routing.ts` | `noRoad` above 25 km snap distance | T-2 |
-| `src/lib/places.ts`, `src/components/place-input.tsx`, `src/app/index.tsx` | city before province, repeats dropped, region mark; `searchPlaces` returns `{ place, region }` | T-3 |
+| `src/lib/places.ts`, `src/components/place-input.tsx`, `src/app/index.tsx` | city before the province it lies in, repeats dropped, region mark; `searchPlaces` returns `{ place, region }` | T-3 |
 | `src/widgets/trip-widget.{android,ios}.tsx` | relative import; empty state inside the function | T-4 |
 | `src/lib/strings.ts`, `src/lib/locales/*.ts` | new texts, guide step, widget "all good" in six languages | T-1, T-3, T-5 |
 
 ## Tests added or updated
-All in `tests/pre-release.test.ts` (13 tests); no existing test changed.
+All in `tests/pre-release.test.ts` (16 tests); no test that existed before this task changed.
 
 | AC | Test name starts with |
 | --- | --- |
@@ -32,24 +32,38 @@ All in `tests/pre-release.test.ts` (13 tests); no existing test changed.
 | AC-11, AC-12, AC-13 | "eksik yagis", "eksik veri ayrintida", "eksik veri yuzunden" |
 | AC-14 | "tahmin uyarilari" |
 
-The 13 tests were run against `HEAD` sources (`git archive` into a scratch folder): all fail. The two search tests were also run with the old return shape adapted, and still fail on order and repeats. Guard assertions inside them (25 km or less, complete data) hold on both.
+The 13 tests of the first version were run against `b38ffa4` sources (`git archive` into a scratch folder): all fail. The two search tests were also run with the old return shape adapted, and still fail on order and repeats. Guard assertions inside them (25 km or less, complete data) hold on both.
 
 ## Deviations from the plan
-- After "Bu saati kullan" the form is in depart mode, so a second 💡 could offer a time past the target. The target is now remembered for the same route and applied time.
-- A departure is also rejected if it has more points with any missing value, including ones rated caution or danger (AC-13).
-- Two texts beyond FR-5: `result.partial` (summary for partly missing data, instead of "No forecast") and `planner.noneIncomplete` (depart mode with missing data, instead of "already the best weather").
+- After "Bu saati kullan" the form is in depart mode, so a second 💡 could offer a time past the target. The target is now remembered while the route and the selected time stay the same.
+- A departure is also rejected if any point lacks a value that the chosen time has there (AC-13).
+- One text beyond FR-5: `result.partial` (summary for partly missing data, instead of "No forecast").
 - The widget files import `../lib/widget-data`, not `@/`, for the reason above.
 
+## Rework 1
+After review.md, on top of `823742b`.
+
+| Finding | Change |
+| --- | --- |
+| MAJOR, state behind unrelated towns | `places.ts`: a region moves only behind a city with the same name, same country and `state` equal to the region's name |
+| "Already the best weather" | `planner.none` now says no better departure was found within 3 hours, in six languages; `planner.noneIncomplete` removed |
+| Gap moves to another point | `suggest.ts`: `knowsLess` compares point by point and value by value |
+| Target lost after the applied time | `SuggestButton` gets the selected time from `index.tsx`; the target is matched against it, not the adjusted departure |
+
+New or changed tests, all failing on `823742b`: "arama: Ingilizce cevapta" (also the only one that fails without the `ı` replacement), "arama: baska yerdeki", "eksik veri baska noktaya", "oneri uygulaninca hedef", "oneri yoksa". The Izmir fixture now has `state`.
+
+With `lang=en`, a search for "Aydın" returns no city row (checked live), so the province stays first there.
+
 ## Checks run
-`run-gates.ts`, commit `b38ffa4` on `fix/pre-release-bugs` plus uncommitted changes, 2026-12-28T20:45:27Z, node v26.15.0.
+`run-gates.ts`, commit `823742b` on `fix/pre-release-bugs` plus uncommitted changes, 2026-12-28T20:54:07Z, node v26.15.0.
 
 | Check | Result | Summary |
 | --- | --- | --- |
 | lint | PASS | no problems |
 | typecheck | PASS | no errors |
-| test | PASS | 105 tests: 105 pass, 0 fail (baseline 92) |
+| test | PASS | 108 tests: 108 pass, 0 fail (baseline 92) |
 
-`expo-doctor`: 19/20; the failure is SDK package versions behind (dependencies unchanged). `expo export` succeeded for Android, iOS and web (JS bundles only, no native build).
+`expo-doctor` (first version): 19/20; the failure is SDK package versions behind (dependencies unchanged). `expo export` succeeded after the rework for Android and iOS (JS bundles only, no native build).
 
 ## Platform notes
 - **Android, iOS**: the widget fix needs a new native build. Check AC-10 on a fresh install before opening the app.
@@ -57,6 +71,6 @@ The 13 tests were run against `HEAD` sources (`git archive` into a scratch folde
 
 ## Risks and open questions
 - **non-blocking**: missing visibility is still treated as no problem (not in FR-5).
-- **non-blocking**: after apply, the result screen shows no arrival target; a suggested time left to pass moves to the next quarter as any departure does. With traffic (Apple, Google) the travel time can differ at the new time.
+- **non-blocking**: after apply, the result screen shows no arrival target; a suggested time left to pass moves to the next quarter as any departure does, and only 💡 still knows the target. With traffic (Apple, Google) the travel time can differ at the new time.
 - **non-blocking**: the 25 km check covers OSRM only.
 - **non-blocking**: es, fr, hi, zh texts have no native review.
