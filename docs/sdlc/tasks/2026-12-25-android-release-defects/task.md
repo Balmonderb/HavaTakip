@@ -9,7 +9,7 @@ branch: fix/android-release-defects
 base: main
 requested_by: Baran
 created: 2026-12-25
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Fix the Android defects found in the Play readiness assessment
@@ -93,6 +93,8 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 | 2026-12-27 | Baran | "fix the text size problem in the pull request" | Accepted: a check with a Maps key showed that AC-22 fails again. No native code, permission or dependency, so track S path. | stage 5 |
 | 2026-12-27 | Baran | PR #11 checks on Android 14 and 17: status bar icons invisible in the modals on Android 14 (AC-16); add the results to test-report.md and the PR checklist; consider a known-issues entry for the missing system bars | Accepted: small fix, no native code. balmonderb proposed setting the style again in `onShow`; confirmed and used. Entry added as KI-14. | stage 5, docs |
 | 2026-12-28 | Baran | "Fix and update PR" (answer to: fix the Android 14 status bar icons in PR 11 and update its description to cover both fixes) | as above | stage 5 |
+| 2026-12-28 | balmonderb | PR #11 iOS check on `1a832f9`: no regression. Two older iOS bugs (text size, language menu and VoiceOver): "I suggest adding both to `known-issues.md` and fixing them separately after the merge. Is that OK for you?" | Accepted: neither is caused by this branch. Recorded as KI-15 and KI-16. | docs |
+| 2026-12-28 | Baran | "Yes push changes / Post the reply and merge to main" (answer to: push the two doc updates, update the PR description, and post a reply agreeing to fix the iOS bugs after the merge) | Accepted. Baran asked for the merge after being told that the physical Android phone and TalkBack checks are still open; they stay listed in test-report.md. | docs, merge |
 
 ## Activity log
 - 2026-12-25 manager: task created on branch `fix/android-release-defects` (track L).
@@ -108,11 +110,13 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 - 2026-12-27 manager: AC-22 failed in a build with a Maps key, on the plan screen too. Cause found in the React Native 0.88.2 source and confirmed on the emulator (D-012, "Revised"). The manager wrote the fix itself instead of calling the developer, because the cause and the change came out of the same measurements; an independent agent reviewed it: APPROVE, 2 MINOR, both fixed. Five hook tests added.
 - 2026-12-27 manager: retest of AC-22 passed on the final code (test-report.md). KI-9 closed, KI-12 and KI-13 added. The build ran in a separate worktree, removed afterwards.
 - 2026-12-28 manager: AC-16 failure reproduced on an Android 14 emulator, then fixed with one hook used by the three modals. The manager wrote it itself: a few lines, along balmonderb's proposal. Retest passed on Android 14 and 17, independent review APPROVE. AC-22 also passed on Android 14. The posted iOS, Android and web results were added to test-report.md.
+- 2026-12-28 manager: KI-15 and KI-16 added and the iOS result recorded in test-report.md. Documentation only; checks run again (checks.md).
 
 ## Remaining manual steps
-- [ ] iOS device checks (test-report.md)
+- [x] iOS checks on a simulator (test-report.md)
+- [ ] Physical Android phone and TalkBack checks (test-report.md)
 - [x] Push branch and open pull request (PR #11)
-- [ ] Merge into main (stakeholders, after device checks)
+- [ ] Merge into main (requested by Baran on 2026-12-28, before the two Android checks above)
 
 ## Retrospective
 - Text on screens did not follow the font size although the header did; only the comparison with a fresh start, element by element, showed it. Worth repeating for similar settings.

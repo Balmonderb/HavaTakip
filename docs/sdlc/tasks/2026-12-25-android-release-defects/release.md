@@ -3,7 +3,7 @@
 - Date: 2026-12-25
 
 ## Documentation
-Updated: architecture.md, decisions.md (D-012), known-issues.md (KI-10 to KI-14), testing.md. README: no change, setup and services stay the same.
+Updated: architecture.md, decisions.md (D-012), known-issues.md (KI-10 to KI-16), testing.md. README: no change, setup and services stay the same.
 
 ## Pull request text
 **Fix Android place search, link crash and system bar issues**

@@ -3,7 +3,7 @@
 - Date: 2026-12-25
 
 ## Environment
-Release APK of this branch, x86_64, built in a temporary clone. Android 17 emulator, 1280×2856 px at 480 dpi. No Google keys and no feedback form URL, except for the 2026-12-27 retest below, which had a Maps key. For AC-12 only, the clone held a temporary `throw` for one test name; it is not in the repository. Later results come from the checks posted in PR #11: balmonderb on iOS (`b855c79`, iPhone 18 Pro simulator, iOS 27.2) and web (`1b14059`, headless Chrome 159), Baran on Android 14 and 17 emulators (`1b14059`, no Maps key).
+Release APK of this branch, x86_64, built in a temporary clone. Android 17 emulator, 1280×2856 px at 480 dpi. No Google keys and no feedback form URL, except for the 2026-12-27 retest below, which had a Maps key. For AC-12 only, the clone held a temporary `throw` for one test name; it is not in the repository. Later results come from the checks posted in PR #11: balmonderb on iOS (`b855c79`, iPhone 18 Pro simulator, iOS 27.2) and web (`1b14059`, headless Chrome 159), Baran on Android 14 and 17 emulators (`1b14059`, no Maps key). balmonderb checked iOS again on `1a832f9` (debug build, same simulator).
 
 ## Acceptance criteria
 | AC | Result | Evidence |
@@ -32,6 +32,7 @@ Release APK of this branch, x86_64, built in a temporary clone. Android 17 emula
 - KI-12: a size change while typing selects the text in the field. React Native behavior, also in the earlier build. Accepted.
 - KI-13: at the largest font size the app name and the times wrap in the middle. Also after a fresh start. Accepted for this task.
 - KI-10: the error screen stays when a new link arrives. Accepted.
+- KI-15 and KI-16, found by balmonderb on iOS: text size changes are not followed while the app is open, and the language menu hides its languages from the accessibility tree. Both are also on `main` before this branch, so not caused by it; to be fixed separately.
 
 No crash or ANR in any run.
 
@@ -69,7 +70,7 @@ Release build of `7eb24b8`. Read for each window: the light status bar flag, and
 
 ## Device checklist still open
 **iOS** (Mac or iPhone)
-- [ ] Change the text size with the app open: the text follows, as before (D-012 does not change iOS)
+- [x] Change the text size with the app open (`1a832f9`): same result as on `main`, so no regression, but most text does not follow (KI-15). Text typed in feedback is kept.
 
 **Android**
 - [ ] A physical phone (AC-13, AC-14, AC-16, AC-22)
