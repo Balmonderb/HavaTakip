@@ -1,9 +1,11 @@
 # Requirements — 2026-12-27-sunset-theme
 - Agent: requirements-analyst · Stage: 2 Requirements · Status: complete
 - Inputs read: task.md, the five images in `reference/`, AGENTS.md, README.md, docs/sdlc/workflow.md, docs/knowledge/{decisions,known-issues,architecture,testing}.md, docs/HavaTakip-PRD.docx, docs/HavaTakip-UX-Flow-Spec.docx, app.json, `src/` screens, components, widgets and strings on `main`; the preview branch `preview/sunset-theme` (8c097bd) as evidence only; the PR #10 requirements (scope only); PR #11 at `1a832f9` (`decisions.md` D-012, `src/hooks/`, `src/components/`, `src/app/_layout.tsx`); for the second revision, Baran's review of `8e179ad` and the source of expo-widgets 58.0.33 and react-native-maps 1.29.11
-- Date: 2026-12-27, revised twice on 2026-12-28
+- Date: 2026-12-27, revised four times on 2026-12-28
 
 ## Changed on 2026-12-28
+
+**Fourth revision, after Baran's answers.** Baran answered yes to Q1 and Q2. A picked place keeps its sign: the field border changes to the main color (Q12, FR-19, AC-34, color table). In Q6, a sentence saying that Baran agreed is removed: it was not Baran's answer.
 
 **Third revision: new app icon.** balmonderb replaced the sunset road icon ("gün batımı yolu", called "icon 2" before) with ["Ufuktaki yol"](reference/app-icon.jpg): a straight road to the horizon, a cloud and a sun, in the theme colors. Changed: Q1, Q3, FR-15, AC-22, AC-38. The weather and button icons stay the same.
 
@@ -45,14 +47,14 @@
 - The shared text (WhatsApp and others) keeps its emoji.
 - Light or dark mode still follows the phone. There is no theme switch in the app.
 
-**What you must decide to approve these requirements (G1)**
-- **Q1 (Baran):** Do you accept theme B and the new app icon "Ufuktaki yol"? balmonderb chose the theme on 2026-12-27 and this icon on 2026-12-28.
-- **Q2 (Baran):** Do you accept the three behavior changes above, and do you agree to leave out the banner? balmonderb answered yes to the three changes and no to the banner on 2026-12-28.
+**What you decided (G1)**
+- **Q1:** Both accept theme B and the new app icon "Ufuktaki yol". balmonderb chose the theme on 2026-12-27 and this icon on 2026-12-28; Baran said yes on 2026-12-28.
+- **Q2:** Both accept the three behavior changes above, without the banner (both on 2026-12-28).
 
 **What you must answer before PR #12 is merged**
 - **Q3 (balmonderb):** Which AI tool made the icon art, and do its terms allow us to publish it?
 
-The other open questions (Q4 and Q7 to Q12, at the end) do not block approval. If you don't answer one, we build its recommendation.
+The other open questions (Q4 and Q7 to Q11, at the end) do not block approval. If you don't answer one, we build its recommendation.
 
 **What has been checked so far:** a preview, on the iPhone 18 Pro simulator only, in light and dark. Not checked: Android, web, a real iPhone, large text, VoiceOver, TalkBack.
 
@@ -149,7 +151,7 @@ The design images are the reference for layout and color. Where they differ from
 **Plan screen**
 - **FR-19** The Plan screen follows the design:
   - **Search results** are in their own card below the form card, one row per place with two lines: the first part of the name, and the rest of it. A name with only one part has one line. Picking a row fills in the full name, as today. See Q11 for searches in both fields.
-  - **Picked places** have no check mark (Q12).
+  - **Picked places:** the field border changes to the main color, as it changes to the accent color today. There is no check mark (Q12).
   - **The form error** is shown in a soft red box with the octagon symbol. The octagon is used for errors only here; everywhere else it means dangerous weather. Screen readers still announce the error as an alert.
 
 **Result screen**
@@ -183,7 +185,7 @@ Source: **D** = written or drawn in the design images. **P** = read from the pre
 | Selected row, round buttons, options not chosen | `#F4E3E0` | `#3A2B49` | background | – | D for the menu and buttons, value from P. **Proposal** for the selected list row |
 | Text | `#33204F` | `#FFFFFF` | screen, card, selected | 11.58 / 12.95 | D |
 | Secondary text | `#6B5A78` | `#B9AFC4` | screen, card, selected | 5.03 / 6.16 | D |
-| Main color: buttons, links | `#7A2F86` | `#E3A6EC` | screen, card, selected | 6.56 / 6.74 | D |
+| Main color: buttons, links, border of a field with a picked place | `#7A2F86` | `#E3A6EC` | screen, card, selected | 6.56 / 6.74 | D |
 | Text on main color | `#FFFFFF` | `#2A1233` | main color | 8.14 / 8.87 | P |
 | Good, as a symbol or border | `#1F7A4A` | `#6FCF97` | card, selected | 4.29 / 6.81 | D |
 | Good, as text | same | same | card only (widget) | 5.33 / 8.27 | D |
@@ -254,7 +256,7 @@ Source: **D** = written or drawn in the design images. **P** = read from the pre
 | AC-31 | Given Android 12, 13 or 14 in the light theme, when the guide, the feedback window and the language menu are opened one after another, then the status bar icons are dark and readable in each and after closing it; when the system switches to dark while one is open, then they become light | manual-android | NFR-8, NFR-2 |
 | AC-32 | Given a trip planned by arrival time, once reachable and once too late, when the result opens, then the note shows below the boxes with today's text; only when too late, it has the error color and is an alert for screen readers | phones | FR-10 |
 | AC-33 | Given map labels of every severity, when their drawing order is computed, then it is good, no forecast, caution, danger, and a selected label is on top (auto). Given a route where a good and a warning label overlap, when the map opens, then the warning label and its symbol are fully visible (phones, manual-web) | auto, phones, manual-web | FR-3 |
-| AC-34 | Given the Plan screen, when a place is searched, then the results show in their own card with two lines; when one is picked, then the field has the full name and no check mark; when "Hemen yola çık" is tapped without two picked places, then the error shows in the soft red box with the octagon and is announced as an alert | phones, manual-web | FR-19 |
+| AC-34 | Given the Plan screen, when a place is searched, then the results show in their own card with two lines; when one is picked, then the field has the full name, its border has the main color and there is no check mark; when the text is changed again, then the border goes back to the normal field border; when "Hemen yola çık" is tapped without two picked places, then the error shows in the soft red box with the octagon and is announced as an alert | phones, manual-web | FR-19 |
 | AC-35 | Given a planned trip, when the widget data is built in each language, then it has the departure day and time and the day and time of the forecast, as today (auto). Given the small and medium iPhone widget and the Android widget, when they are on the home screen, then both dates are visible (phones) | auto, phones | FR-21 |
 | AC-36 | Given a widget with a planned trip on the home screen, when the app is updated from the blue version and opened, then the widget has the theme colors without planning a trip; on Android also when the phone switches between light and dark and the app is then opened. In each case the trip, the forecast and its date are unchanged. On iPhone the widget follows a light/dark switch without opening the app | phones | FR-22 |
 | AC-37 | Given the finished change, when `npx expo export --platform web` runs, then it ends without an error (command, recorded in the test report); and in a browser a trip can be planned and its result, list and map open | manual-web | NFR-4 |
@@ -331,13 +333,13 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 | --- | --- | --- | --- |
 | Q4 | Should good rows in the list show a check mark? The design has it, the preview does not | (a) yes; (b) only warnings get a symbol | (a), as in the design |
 | Q5 | Removed 2026-12-28 (balmonderb rejected the banner) | – | – |
-| Q6 | **Answered 2026-12-28 from the library source.** Can the widgets show the drawn icons? Not directly: an image inside the app gives an error in a widget. Each file would first have to be copied to a special folder on the phone | – | Emoji stay in the widgets, as today (FR-14). Baran agrees. Tell us if you want something else |
+| Q6 | **Answered 2026-12-28 from the library source.** Can the widgets show the drawn icons? Not directly: an image inside the app gives an error in a widget. Each file would first have to be copied to a special folder on the phone | – | Emoji stay in the widgets, as today (FR-14). Tell us if you want something else |
 | Q7 | The lamp help line is a **new text**: it is in the design and the preview, not in today's app. In tr, en, fr and hi the preview promises a *drier* time, but the app looks for fewer warnings of any kind (wind, fog, snow, rain) | (a) "better weather" in all 6 languages; (b) keep "drier" | (a). It is accurate, and es and zh already say it |
 | Q8 | Who checks the new es, fr, hi and zh texts? (KI-7 is still open) | (a) a native speaker before release; (b) accept machine translation for now | (b) for this task, (a) before a store release |
 | Q9 | Should the iPhone icon also get dark and tinted versions? | (a) later; (b) now | (a). It is not in the design |
 | Q10 | When must a widget on the home screen get the new colors? The widget library redraws it only when the app asks. Today that is only when a result opens | (a) when the app is next opened; (b) only when the next result opens, as today; (c) at once, without opening the app, which would probably need our own native code | (a). Until then, an Android widget may stay light on a dark home screen, but it is still readable |
 | Q11 | The design draws one card of search results, below both fields. But today "Başlangıç" and "Varış" can both have open results. Which ones does the card show? | (a) those of the field the user typed in last; (b) no separate card: results stay under their own field, as in today's app and the preview | (a), as in the design |
-| Q12 | Today the border of a field changes color when a place is picked. The design has no sign for this; the preview has a green check mark. Is no sign all right? | (a) no sign, as in the design; (b) the check mark | (a). The open results, and the error message, already show that a place is not picked yet. In the list, a green check mark means good weather |
+| Q12 | **Answered 2026-12-28.** How does a field show that a place was picked? The design has no sign for it; the preview has a green check mark | – | Baran asked to keep today's sign, and balmonderb agreed: the border changes to the main color (FR-19). No check mark, because in the list it means good weather |
 
 **Risks**
 - **Android is untested.** Check first on the emulator: map labels (images inside map markers may appear late or stay blank; likely cause in the architect notes), the Google logo above the list, shadows, and the splash logo (Android 12 and later crops it to a circle).
@@ -358,9 +360,8 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 
 ## Handoff notes
 For the manager:
-- Ask Baran Q1 and Q2, and send them the five images. Baran does not have the preview branch. Point them to the list of differences under the pictures.
 - Q3: ask balmonderb for the name of the AI tool and its terms now. task.md still says "before a store release" (question Q3, the feedback table and the remaining manual steps); it should say "before PR #12 is merged".
-- task.md says that Q4 and Q6 to Q9 are open; it is now Q4 and Q7 to Q12.
+- task.md says that Q4 and Q6 to Q9 are open; it is now Q4 and Q7 to Q11.
 - Record the answers in task.md. Implementation waits for PR #11.
 
 For the architect:
