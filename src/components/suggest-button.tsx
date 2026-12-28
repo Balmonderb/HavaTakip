@@ -10,7 +10,15 @@ import { useTheme } from '@/hooks/use-theme';
 import { planLimits } from '@/lib/departure';
 import { whenLabel } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
-import { suggestDeparture, suggestionExpired, type Suggestion } from '@/lib/suggest';
+import {
+  arrivalTarget,
+  noSuggestionKey,
+  suggestDeparture,
+  suggestionExpired,
+  withArrivalTarget,
+  type ArrivalTarget,
+  type Suggestion,
+} from '@/lib/suggest';
 import { planTrip, type TripRequest } from '@/lib/trip';
 import { summarize } from '@/lib/trip-text';
 import { FORECAST_DAYS } from '@/lib/weather';
@@ -18,8 +26,9 @@ import { FORECAST_DAYS } from '@/lib/weather';
 type Result =
   | { kind: 'needPlaces' }
   | { kind: 'checking' }
-  | { kind: 'none' }
-  | { kind: 'found'; suggestion: Suggestion }
+  | { kind: 'none'; text: ReturnType<typeof noSuggestionKey> }
+  /** `target`: varisa gore aranmissa, uygulaninca saklanacak hedef varis. */
+  | { kind: 'found'; suggestion: Suggestion; target: ArrivalTarget | null }
   /** Uygula'ya basildiginda onerilen saat gecmisti; yeniden aranmasi istenir. */
   | { kind: 'expired' }
   | { kind: 'error'; error: unknown };
@@ -39,6 +48,8 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
   const { t } = useLanguage();
   const [result, setResult] = useState<(Result & { for: string }) | null>(null);
   const latest = useRef(0);
+  // Uygulanan onerinin hedef varisi; yalnizca ayni rota ve saat icin gecerlidir.
+  const applied = useRef<ArrivalTarget | null>(null);
   // Form degistiyse eski oneri gecersizdir.
   const shown = result && result.for === key ? result : null;
 
@@ -51,21 +62,25 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
       // Oneri plan bolumunun sinirlari icinde kalsin: en erken saatten once olursa plan onu
       // kendiliginden ileri alir, ust siniri asarsa − ile saatler geri ziplar.
       const limits = planLimits(FORECAST_DAYS);
-      const suggestion = suggestDeparture(await planTrip(request), limits.min.getTime(), limits.max.getTime());
+      const trip = withArrivalTarget(await planTrip(request), request, applied.current);
+      const suggestion = suggestDeparture(trip, limits.min.getTime(), limits.max.getTime());
       if (id !== latest.current) return;
-      setResult(suggestion ? { kind: 'found', suggestion, for: key } : { kind: 'none', for: key });
+      if (!suggestion) return setResult({ kind: 'none', text: noSuggestionKey(trip), for: key });
+      const target = trip.arriveBy ? arrivalTarget(request, suggestion.departure, trip.arriveBy) : null;
+      setResult({ kind: 'found', suggestion, target, for: key });
     } catch (error) {
       if (id === latest.current) setResult({ kind: 'error', error, for: key });
     }
   }
 
-  function apply(suggestion: Suggestion) {
+  function apply({ suggestion, target }: Extract<Result, { kind: 'found' }>) {
     if (suggestionExpired(suggestion.departure, FORECAST_DAYS)) {
       setResult({ kind: 'expired', for: key });
       // Android'de kartin canli bolgesi okur; iOS'ta (VoiceOver) ayrica duyurulur.
       if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t.planner.suggestExpired);
       return;
     }
+    applied.current = target;
     onApply(suggestion.departure);
     setResult(null);
   }
@@ -86,7 +101,7 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
                 </View>
               )}
               {shown.kind === 'needPlaces' && <ThemedText type="small">{t.planner.needPlaces}</ThemedText>}
-              {shown.kind === 'none' && <ThemedText type="small">{t.planner.none}</ThemedText>}
+              {shown.kind === 'none' && <ThemedText type="small">{t.planner[shown.text]}</ThemedText>}
               {shown.kind === 'expired' && <ThemedText type="small">{t.planner.suggestExpired}</ThemedText>}
               {shown.kind === 'error' && (
                 <ThemedText type="small" themeColor="error">
@@ -111,7 +126,7 @@ export function SuggestButton({ build, formKey: key, onApply }: Props) {
             </Pressable>
           </View>
           {shown.kind === 'found' && (
-            <Button title={t.planner.apply} onPress={() => apply(shown.suggestion)} />
+            <Button title={t.planner.apply} onPress={() => apply(shown)} />
           )}
           {shown.kind === 'expired' && <Button title={t.planner.checkAgain} onPress={check} />}
         </View>

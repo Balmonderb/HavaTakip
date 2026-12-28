@@ -135,6 +135,9 @@ export default function Result() {
               </ThemedText>
             )}
             <ThemedText type="smallBold">{summarize(trip.points, t)}</ThemedText>
+            <ThemedText testID="forecast-notice" type="small" themeColor="textSecondary">
+              {t.result.notice}
+            </ThemedText>
             <View style={styles.share}>
               <Button title={t.result.share} onPress={share} secondary />
             </View>

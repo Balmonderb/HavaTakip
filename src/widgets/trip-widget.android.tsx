@@ -2,11 +2,24 @@ import { Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
 import { background, fillMaxSize, height, paddingAll, width } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
-import { EMPTY_WIDGET, type TripWidgetProps } from '@/lib/widget-data';
+// Goreli yol sart: derlemede bos durumu widget'a gomen adim (expo-widgets layout registry) `@/`
+// takma adini cozmez, bos modul koyar; widget uygulama hic acilmadan verisiz kalirdi.
+import { EMPTY_WIDGET, type TripWidgetProps } from '../lib/widget-data';
 
-function TripWidget(props: TripWidgetProps, environment: WidgetEnvironment) {
+function TripWidget(received: TripWidgetProps, environment: WidgetEnvironment) {
   'widget';
   // Yalnizca bu fonksiyonun govdesi widget'a tasinir; sabitler burada tanimlanmali.
+  // Veri hic gelmediyse bos durum cizilir; metinler EMPTY_WIDGET ile ayni (testte karsilastirilir).
+  const props: TripWidgetProps = received?.rows
+    ? received
+    : {
+        title: 'HavaTakip',
+        subtitle: 'Bir yolculuk planlayın\nPlan a trip',
+        status: '',
+        severity: 'unknown',
+        rows: [],
+        updated: '',
+      };
   const colors = { good: '#2E8B57', caution: '#E08A00', danger: '#D32F2F', unknown: '#7A7F87' };
   const dark = environment.colorScheme === 'dark';
   const text = dark ? '#FFFFFF' : '#000000';

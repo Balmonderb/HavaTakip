@@ -147,6 +147,12 @@ async function appleRoute(
   };
 }
 
+/**
+ * OSRM her noktayi ne kadar uzakta olursa olsun erisebildigi bir yola tasir (okyanus otesi dahil).
+ * Bir durak kullanilan yoldan bundan uzaksa o noktaya aracla gidilemiyor sayilir.
+ */
+const MAX_SNAP_METERS = 25_000;
+
 async function osrmRoute(stops: LatLon[]): Promise<Route> {
   const path = stops.map((stop) => `${stop.longitude},${stop.latitude}`).join(';');
   const response = await request(
@@ -154,12 +160,20 @@ async function osrmRoute(stops: LatLon[]): Promise<Route> {
   );
   type OsrmStep = { geometry: LineString; distance: number; duration: number };
   type OsrmRoute = { distance: number; duration: number; legs: { steps: OsrmStep[] }[] };
-  const body = (await response.json().catch(() => ({}))) as { code?: string; routes?: OsrmRoute[] };
+  const body = (await response.json().catch(() => ({}))) as {
+    code?: string;
+    routes?: OsrmRoute[];
+    /** Her durak icin, yola tasinma mesafesi (m). */
+    waypoints?: { distance?: number }[];
+  };
   const route = body.routes?.[0];
   if (!route) {
     throw new UserError(
       body.code === 'NoRoute' || body.code === 'NoSegment' ? 'noRoad' : 'routeService'
     );
+  }
+  if (body.waypoints?.some((waypoint) => (waypoint.distance ?? 0) > MAX_SNAP_METERS)) {
+    throw new UserError('noRoad');
   }
   return {
     source: 'osrm',

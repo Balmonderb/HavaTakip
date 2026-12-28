@@ -34,7 +34,7 @@ async function locate(stop: LinkStop, language: Language): Promise<Place> {
   }
   const [match] = await searchPlaces(stop.name ?? '', language);
   if (!match) throw new UserError('linkPlaceNotFound');
-  return { ...match, query: stop.name };
+  return { ...match.place, query: stop.name };
 }
 
 export default function TripForm() {
