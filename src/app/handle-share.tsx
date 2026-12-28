@@ -10,7 +10,7 @@ export default function HandleShare() {
   const router = useRouter();
 
   useEffect(() => {
-    let shared = '';
+    let shared: string | null = null;
     try {
       shared = getSharedPayloads()
         .map((payload) => payload.value ?? '')

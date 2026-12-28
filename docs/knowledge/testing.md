@@ -24,6 +24,7 @@ Hooks can be tested (see below), but there is no component or screen test setup 
 - Time zones and DST: set `process.env.TZ` at the top of a separate file before importing (see `tests/departure-dst.test.ts`).
 - Clock: `src/lib/` functions take a `now` argument; pass fixed dates. Hooks that read the clock or use timers get fake timers instead (see Hook tests).
 - Native modules: inject a fake through the module's setter (e.g. `setAppleRouter`) and reset it after the test.
+- Config plugins in `app.config.js`: apply them to a small manifest object without a prebuild (see `tests/app-config.test.ts`).
 - Caches: clear shared caches between tests (`clearRouteCache()`).
 - Locales: a new user-visible string must exist in every locale; `Strings` typing catches missing keys at typecheck, and `tests/features.test.ts` checks the language list.
 
