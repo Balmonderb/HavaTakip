@@ -11,7 +11,7 @@ flowchart TB
   subgraph UI["Screens and UI (React Native, Expo Router)"]
     app["src/app/<br/>index (Plan) · result (Forecast) · handle-share · _layout"]
     comp["src/components/<br/>trip-planner · place-input · route-map(.web) · suggest-button · feedback-button · app-header · tutorial · text-size-provider"]
-    hooks["src/hooks/<br/>use-language · use-recent-trips · use-route-duration · use-tutorial · use-theme · use-text-size"]
+    hooks["src/hooks/<br/>use-language · use-recent-trips · use-route-duration · use-tutorial · use-theme · use-text-size · use-modal-status-bar"]
     widget["src/widgets/<br/>trip-widget.ios (SwiftUI) · trip-widget.android (Compose) · update(.web)"]
   end
   subgraph LIB["src/lib/ (plain TypeScript, no React Native imports)"]

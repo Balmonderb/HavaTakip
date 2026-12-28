@@ -60,11 +60,11 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 | G1 Requirements ready | PASS | 25 testable ACs, no blocking question. Baran approved the five defects and the fixes the report describes, before this document was written; it adds nothing beyond them (the error boundary, FR-6, is in the report's actions for A10). | 2026-12-25 |
 | G2 Design ready | PASS | design.md: files, order and verification per task; the native change is the one Baran approved (decision 1) | 2026-12-25 |
 | G3 Implementation complete | PASS | implementation.md; changed files match the plan; 87 of 87 tests | 2026-12-25 |
-| G4 Automated checks pass | PASS | checks.md: lint, typecheck, 92 of 92 tests on `5329be7` | 2026-12-27 |
-| G5 Acceptance verified | PASS | test-report.md: every automatic AC has a passing test; manual ACs checked on Android or listed as open device steps; AC-22 retested | 2026-12-27 |
-| G6 Review clear | PASS | review.md: APPROVE for `726b886`, and for the follow-ups `e9a9d1a`, `e83bdd3` and `18c246f` (2 MINOR, fixed); the NIT is KI-10 | 2026-12-27 |
+| G4 Automated checks pass | PASS | checks.md: lint, typecheck, 92 of 92 tests on `@@H` | 2026-12-28 |
+| G5 Acceptance verified | PASS | test-report.md: every automatic AC has a passing test; manual ACs checked on Android or listed as open device steps; AC-22 and AC-16 retested | 2026-12-28 |
+| G6 Review clear | PASS | review.md: APPROVE for `726b886`, and for the follow-ups `e9a9d1a`, `e83bdd3`, `18c246f` (2 MINOR, fixed) and `7eb24b8` (1 MINOR, 1 NIT, fixed); the first NIT is KI-10 | 2026-12-28 |
 | G7 Docs updated | PASS | architecture.md, decisions.md (D-012), known-issues.md, testing.md | 2026-12-25 |
-| G8 Ready for review | PASS | release.md; not pushed | 2026-12-25 |
+| G8 Ready for review | PASS | release.md; PR #11 open | 2026-12-28 |
 
 ## File ownership
 | Task | Files | Owner | Status |
@@ -91,6 +91,8 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 | 2026-12-26 | balmonderb | PR #11 review, no blocking or major finding. (1) map marker labels may keep the old size; (2) the language menu has no `key={scale}`; (3) shares without text are silent on Android: "Is it acceptable?"; (4) the privacy policy (#10) should list the app version sent to every service. | (1), (2) accepted, small fixes. (3) behavior kept: FR-13 asks for it, and `expo-sharing` cannot tell a share without text from one delivered again; recorded as KI-11, stakeholders may decide otherwise. (4) belongs to PR #10, no change here. | (1), (2) stage 5; (3) docs |
 | 2026-12-27 | Baran | "check PR 11, balmonderb reviewed. fix the findings, if they make sense" | as above | stage 5 |
 | 2026-12-27 | Baran | "fix the text size problem in the pull request" | Accepted: a check with a Maps key showed that AC-22 fails again. No native code, permission or dependency, so track S path. | stage 5 |
+| 2026-12-27 | Baran | PR #11 checks on Android 14 and 17: status bar icons invisible in the modals on Android 14 (AC-16); add the results to test-report.md and the PR checklist; consider a known-issues entry for the missing system bars | Accepted: small fix, no native code. balmonderb proposed setting the style again in `onShow`; confirmed and used. Entry added as KI-14. | stage 5, docs |
+| 2026-12-28 | Baran | "Fix and update PR" (answer to: fix the Android 14 status bar icons in PR 11 and update its description to cover both fixes) | as above | stage 5 |
 
 ## Activity log
 - 2026-12-25 manager: task created on branch `fix/android-release-defects` (track L).
@@ -105,6 +107,7 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 - 2026-12-27 manager: G4 PASS on `e83bdd3` (checks.md). G6 PASS: focused re-review by an independent agent, APPROVE with one NIT on the KI-11 wording, corrected.
 - 2026-12-27 manager: AC-22 failed in a build with a Maps key, on the plan screen too. Cause found in the React Native 0.88.2 source and confirmed on the emulator (D-012, "Revised"). The manager wrote the fix itself instead of calling the developer, because the cause and the change came out of the same measurements; an independent agent reviewed it: APPROVE, 2 MINOR, both fixed. Five hook tests added.
 - 2026-12-27 manager: retest of AC-22 passed on the final code (test-report.md). KI-9 closed, KI-12 and KI-13 added. The build ran in a separate worktree, removed afterwards.
+- 2026-12-28 manager: AC-16 failure reproduced on an Android 14 emulator, then fixed with one hook used by the three modals. The manager wrote it itself: a few lines, along balmonderb's proposal. Retest passed on Android 14 and 17, independent review APPROVE. AC-22 also passed on Android 14. The posted iOS, Android and web results were added to test-report.md.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
@@ -115,3 +118,4 @@ Permissions, backup, keys, privacy policy, signing, service terms, attribution a
 - Text on screens did not follow the font size although the header did; only the comparison with a fresh start, element by element, showed it. Worth repeating for similar settings.
 - The time estimate given to Baran was too short because it left no room for a failed check.
 - The AC-22 check of 2026-12-25 passed by luck: it covered one way of changing the setting, once. A setting that can change with the app on screen or in the background needs both, and the test must first be seen to fail on the old build.
+- AC-16 passed on Android 17 only, although requirements.md asked for one version below 15. System bar behavior differs between Android versions, so such criteria need both from the start.

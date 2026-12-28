@@ -76,6 +76,18 @@ Fix: check the labels with the result open. If they stay old, put the same Andro
 
 Checked: order (the measurement already uses the new scale), first and repeated measurements, no loop, no lost state or focus, startup cost, modals through context, iOS and web unchanged, React Compiler.
 
+## Re-review — `7eb24b8`, status bar icons in modals (2026-12-28)
+**Verdict: APPROVE** (1 MINOR, 1 NIT, both fixed). Written by the manager from the reviewer's report. Read from the code only.
+
+- **Cause:** on API 30–34, androidx.core 1.18.0 reads the icon color from `decorView.systemUiVisibility`, while React Native writes it through the platform `insetsController` from API 31. A new modal therefore copies "light icons" from a correct main window. API 35 and later read the platform value.
+
+| Finding | Result |
+| --- | --- |
+| **[MINOR]** D-012 asked new modals only for `key={scale}`, so the next modal would bring the defect back | Fixed: D-012 also asks for `onShow={useModalStatusBar()}` |
+| **[NIT]** The hook's comment named Android 14 only; Android 12–14 are affected | Fixed |
+
+Checked: the window is registered before `onShow` reaches JavaScript; the style stack stays correct with the opening screen, after closing, on a theme change and after the `key={scale}` remount; iOS and web get no `onShow`; no other modals in `src/`. Icons may be white for a few frames until `onShow` arrives; accepted.
+
 ## Assumptions
 None.
 ## Risks and open questions
