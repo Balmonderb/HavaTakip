@@ -7,7 +7,9 @@
 Four of the five fixes do what they should, and complete weather data is rated as before. The place search fix goes too far: it also moves a state behind a town of the same name elsewhere in the world, so a wrong place can now come first where the right one did before.
 
 ## Verdict
-CHANGES REQUIRED: "A state is moved behind unrelated towns of the same name"
+APPROVE after re-review 1 at `7be5ebf` (no BLOCKER or MAJOR; 1 MINOR open, see the end of this file).
+
+First review at `823742b`: CHANGES REQUIRED, "A state is moved behind unrelated towns of the same name". The sections up to "Handoff notes" describe that commit.
 
 ## Blockers
 None
@@ -96,3 +98,23 @@ Fix: compare with the time the user selected (`plan.date`), not the adjusted one
 ## Handoff notes
 - Manager: FR-3 and AC-6 need the narrower wording, because the code follows their present text.
 - For the re-review I need only the diff of `places.ts`, `suggest.ts`, the strings and the tests.
+
+## Re-review 1 — `823742b..7be5ebf` (2026-12-28)
+**Verdict: APPROVE** (no BLOCKER or MAJOR; 1 new MINOR)
+
+| Finding | State |
+| --- | --- |
+| [MAJOR] A state is moved behind unrelated towns | Resolved. The city must have the same name, the same country and the region's name as its `state`. Five more live searches (Aydın, Ordu, Batman, Salzburg, Valencia) put the right city first. |
+| [MINOR] "Already the best weather" | Resolved. `planner.none` makes no such claim in any of the six languages; `noneIncomplete` is gone from code and texts. |
+| [MINOR] A gap that moves to another point | Resolved. `losesValue` is stricter than my suggestion: it also stops a gap that moves to another value at the same point. A candidate with complete data is never rejected by it. |
+| [MINOR] Arrival target lost when the time passes | Resolved. The target is matched with `plan.date`, which does not move by itself. Arrive mode and a closed plan section give `null`, so the old target is not used there. |
+
+**[MINOR] src/lib/places.ts:59 - A result between the state and its city still comes first**
+Problem: the region moves behind the city, so everything between them moves up. AC-6 says the city comes first. Two tests expect the opposite: with "Aydın" (province, village in Adana, city) the village comes first, and with "Izmir" the gulf does. A link with only a name would then use the village. The first review missed this, and its suggested fix kept it. In all my live answers the city came directly after its province, so I have not seen it happen.
+Fix: move the city in front of the region instead. In a scratch copy this put the city first in both cases; the only tests that failed were those two, because of the order they expect.
+
+```suggestion
+if (city > from) ordered.splice(from, 0, ...ordered.splice(city, 1));
+```
+
+**Checks.** `npm test`: `ℹ pass 108`, `ℹ fail 0`; typecheck and lint printed no problems. In a scratch copy I undid five rules one at a time (country, state, `ı`, `losesValue`, selected time); each made a test fail, so the `ı` gap from the first review is closed too. Nothing was run on a device; the new prop was checked by reading. The new es, fr, hi and zh texts have had no native review.
