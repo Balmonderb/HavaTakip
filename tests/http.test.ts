@@ -17,7 +17,7 @@ const STOPS = [{ latitude: 41, longitude: 29 }, { latitude: 39.9, longitude: 32.
 const LINE = { type: 'LineString', coordinates: [[29, 41], [32.8, 39.9]] };
 const DIR = 'https://www.google.com/maps/dir/Izmir/Ankara/';
 
-test('her servise giden istek uygulamanin kimligini tasir, kendi basliklari, yontemi ve govdesi degismez', async (t) => {
+test('her servise giden istek uygulamanin kimligini tasir, cerezsiz ve onbelleksizdir, kendi basliklari, yontemi ve govdesi degismez', async (t) => {
   t.mock.method(console, 'warn', () => {});
   let googleFails = false;
   const calls: { url: string; init: RequestInit }[] = [];
@@ -50,10 +50,12 @@ test('her servise giden istek uygulamanin kimligini tasir, kendi basliklari, yon
     const matching = calls.filter(({ url }) => new URL(url).hostname === host);
     assert.equal(matching.length, 1, host);
     const { init } = matching[0];
-    return { method: init.method, body: init.body, headers: Object.fromEntries(new Headers(init.headers)) };
+    const { method, body, credentials } = init;
+    return { method, body, credentials, headers: Object.fromEntries(new Headers(init.headers)) };
   };
-  const agent = { 'user-agent': 'HavaTakip/1.0.0' };
-  const plainGet = { method: undefined, body: undefined, headers: agent };
+  // Telefonda `cache` secenegi yok sayildigi icin onbellegi kapatan sey basliktir.
+  const appHeaders = { 'user-agent': 'HavaTakip/1.0.0', 'cache-control': 'no-store' };
+  const plainGet = { method: undefined, body: undefined, credentials: 'omit', headers: appHeaders };
   setUserAgent(userAgentFor('1.0.0'));
 
   assert.deepEqual(await sent('photon.komoot.io', () => searchPlaces('Ankara', 'tr')), plainGet);
@@ -62,9 +64,10 @@ test('her servise giden istek uygulamanin kimligini tasir, kendi basliklari, yon
 
   const google = await sent('routes.googleapis.com', () => fetchRoute(STOPS, new Date()));
   assert.equal(google.method, 'POST');
+  assert.equal(google.credentials, 'omit');
   assert.deepEqual(JSON.parse(String(google.body)).origin, { location: { latLng: STOPS[0] } });
   const { 'x-goog-fieldmask': fields, ...googleHeaders } = google.headers;
-  assert.deepEqual(googleHeaders, { ...agent, 'content-type': 'application/json', 'x-goog-api-key': 'test-key' });
+  assert.deepEqual(googleHeaders, { ...appHeaders, 'content-type': 'application/json', 'x-goog-api-key': 'test-key' });
   assert.match(fields, /^routes\.distanceMeters,routes\.duration,/);
 
   googleFails = true;
@@ -77,7 +80,8 @@ test('her servise giden istek uygulamanin kimligini tasir, kendi basliklari, yon
   assert.deepEqual(await sent('docs.google.com', () => sendFeedback(form!, feedback)), {
     method: 'POST',
     body: 'entry.1=Merhaba&entry.2=bug&entry.3=1.0.0&entry.4=2026-12-25',
-    headers: { ...agent, 'content-type': 'application/x-www-form-urlencoded' },
+    credentials: 'omit',
+    headers: { ...appHeaders, 'content-type': 'application/x-www-form-urlencoded' },
   });
 });
 
@@ -91,7 +95,7 @@ test('surum bilinmiyorsa kimlik yalnizca uygulama adidir', async (t) => {
   }
 });
 
-test('kimlik ayarlanmamissa (web) basliklar oldugu gibi gider', async (t) => {
+test('kimlik ayarlanmamissa (web) basliklar oldugu gibi, cerezsiz ve onbelleksiz gider', async (t) => {
   const fetch = t.mock.method(globalThis, 'fetch', async (_url: string, _init?: RequestInit) => new Response('ok'));
   const headers = { 'Content-Type': 'text/plain' };
   await request('https://example.com/');
@@ -100,6 +104,25 @@ test('kimlik ayarlanmamissa (web) basliklar oldugu gibi gider', async (t) => {
   assert.equal(plain.headers, undefined);
   assert.equal(post.headers, headers);
   assert.equal(new Headers(post.headers).has('User-Agent'), false);
+  assert.equal(new Headers(post.headers).has('Cache-Control'), false);
+  for (const init of [plain, post]) {
+    assert.equal(init.credentials, 'omit');
+    assert.equal(init.cache, 'no-store');
+  }
+});
+
+test('goo.gl linklerinden yalnizca /maps/ ile baslayanlar acilir', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async (_url: string) =>
+    Object.defineProperty(new Response(''), 'url', { value: DIR })
+  );
+  for (const link of ['https://goo.gl/abc', 'http://goo.gl/abc', 'https://goo.gl/mapsx/abc', 'https://goo.gl/maps/../abc']) {
+    await assert.rejects(readSharedRoute(link), { key: 'noMapsLink' }, link);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+
+  const route = await readSharedRoute('https://goo.gl/abc https://goo.gl/maps/abc');
+  assert.equal(route.destination.name, 'Ankara');
+  assert.deepEqual(fetch.mock.calls.map((call) => call.arguments[0]), ['https://goo.gl/maps/abc']);
 });
 
 test('cagiranin verdigi User-Agent ezilmez, nesnesi degistirilmez ve iptali korunur', async (t) => {

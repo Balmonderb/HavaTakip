@@ -74,7 +74,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done, approved 2026-12-28 | requirements.md |
 | 3–4 Design and plan | mobile-architect | done; approved by both, revised after Baran's review | design.md |
-| 5 Implementation | software-developer | – | implementation.md |
+| 5 Implementation | software-developer | T-1 done; T-2 waits for Baran, T-3 for PR #14 | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
 | 8 Documentation | docs-release-engineer | – | release.md |
@@ -95,7 +95,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 ## File ownership
 | Task | Files | Owner | Status |
 | --- | --- | --- | --- |
-| T-1 | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | software-developer | next |
+| T-1 | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | software-developer | done; phone and web checks open (AC-25 to AC-28) |
 | T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | waits for Baran (P4) |
 | T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | software-developer | waits for PR #14 and the language task |
 | T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | after T-3 |
@@ -191,6 +191,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-29 mobile-architect: design.md complete, with five questions (P1 to P5). Manager read it and checked that every AC is covered. Waiting for both stakeholders.
 - 2026-12-29 balmonderb: approved the design and P2 to P4. Manager corrected the outdated text, pushed, and asked Baran for G2.
 - 2026-12-29 mobile-architect: design.md and requirements.md revised after Baran's review (24 FR, 9 NFR, 33 AC). Manager read the changes. A separate task for the extension privacy manifests still has to be opened.
+- 2026-12-29 software-developer: T-1 done (request settings, `goo.gl/maps/` rule). Manager read the diff and reran the checks: lint, typecheck, 93 of 93 tests PASS. Not tried on a phone or in a browser yet.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play

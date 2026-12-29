@@ -18,18 +18,24 @@ export const userAgentFor = (version?: string | null): string => (version ? `Hav
 
 /**
  * Uygulama acilirken cagrilir; Photon, Android'in varsayilan kimligini (okhttp) reddediyor.
- * Web'de null kalir: tarayici kendi kimligini gonderir, ozel baslik OSRM'in CORS iznine takilir.
+ * null "tarayici" demektir (web): tarayici kendi kimligini gonderir, ozel baslik OSRM'in CORS iznine takilir.
  */
 export function setUserAgent(value: string | null) {
   userAgent = value;
 }
 
-/** Kimlik ayarliysa ve cagiran kendisininkini vermediyse basliklara ekler. */
-function withUserAgent(init: RequestInit): RequestInit {
-  if (!userAgent) return init;
+/**
+ * Her istek cerezsiz gider ve yaniti HTTP onbellegine yazilmaz. Telefonda Expo'nun fetch'i `cache`
+ * secenegini yok sayar, bu yuzden baslik da gerekir; web'de baslik CORS iznine takilir, secenek yeter.
+ * Kimlik, cagiran kendisininkini vermediyse eklenir.
+ */
+function withAppSettings(init: RequestInit): RequestInit {
+  const settings: RequestInit = { ...init, credentials: 'omit', cache: 'no-store' };
+  if (!userAgent) return settings;
   const headers = new Headers(init.headers);
   if (!headers.has('User-Agent')) headers.set('User-Agent', userAgent);
-  return { ...init, headers };
+  headers.set('Cache-Control', 'no-store');
+  return { ...settings, headers };
 }
 
 export async function request(url: string, init: RequestInit = {}): Promise<Response> {
@@ -39,7 +45,7 @@ export async function request(url: string, init: RequestInit = {}): Promise<Resp
   if (init.signal?.aborted) abort();
   init.signal?.addEventListener('abort', abort);
   try {
-    return await fetch(url, { ...withUserAgent(init), signal: controller.signal });
+    return await fetch(url, { ...withAppSettings(init), signal: controller.signal });
   } catch (error) {
     if (init.signal?.aborted) throw error;
     throw new UserError('network');
