@@ -7,7 +7,7 @@
 | File | What changed |
 | --- | --- |
 | `docs/knowledge/decisions.md` | D-012 revised: the text key applies on iOS too, with the reason for the `Marker` key and what to recheck after React Native upgrades. |
-| `docs/knowledge/known-issues.md` | KI-15 removed (fixed here). KI-13 extended with the iPhone header problem at the accessibility text sizes. |
+| `docs/knowledge/known-issues.md` | KI-15 removed (fixed here). KI-16 removed after the VoiceOver check on a real iPhone. KI-13 extended with the iPhone header problem at the accessibility text sizes. |
 | `docs/knowledge/architecture.md` | The `TextSizeProvider` description names iOS and Android. |
 
 README and testing.md: no change; neither describes this behavior.
@@ -35,10 +35,11 @@ On iPhone, most text on the plan and forecast screens kept its old size when the
 
 **The two checks you asked for:**
 - **Feedback window: done on the simulator.** All 14 texts take the new size, both larger and back to normal. The window stays open and the typed message is kept.
-- **VoiceOver and "00000000": still open.** It needs a real iPhone. On the simulator, "00000000" is not in the accessibility tree on the plan screen, the forecast screen or in the feedback window, but VoiceOver itself was not tried.
+- **VoiceOver and "00000000": done on a real iPhone** (iPhone 17 Pro, iOS 27.3.1, by balmonderb). It is not read on the plan or forecast screen. The feedback window was not tried with VoiceOver; on the simulator, "00000000" is not in its accessibility tree.
 
 **Tested:** iPhone 18 Pro simulator (iOS 27.2): plan and forecast screens, map labels, help window, feedback window and language menu. On the plan screen, also with the change made in the background.
-**Not tested:** a real iPhone, VoiceOver, Android and web.
+**Tested by hand on the same iPhone:** text size with the app open (both screens, map labels, chosen places kept) and the language menu with VoiceOver, so KI-16 from #13 is removed.
+**Not tested:** Android and web.
 
 **Found, not fixed here:** at the accessibility text sizes the header does not fit on iPhone, also after a fresh start. Added to KI-13.
 
@@ -55,8 +56,8 @@ Task record: `docs/sdlc/tasks/2026-12-29-ios-text-size/`
 ## Verify on each platform
 
 **iOS**
-- [ ] VoiceOver on a real iPhone, before merging: swipe through the plan and forecast screens from the top. "00000000" is not read.
-- [ ] On a real iPhone, change the text size with the app open. The text on both screens takes the new size, and the map labels stay on their points after going back.
+- [x] VoiceOver on a real iPhone, before merging: swipe through the plan and forecast screens from the top. "00000000" is not read.
+- [x] On a real iPhone, change the text size with the app open. The text on both screens takes the new size, and the map labels stay on their points after going back.
 
 **Android** (the logic is unchanged, so a quick check is enough)
 - [ ] Change the font size with the app open. The text on the plan and forecast screens and the map labels still take the new size.
@@ -74,7 +75,7 @@ Task record: `docs/sdlc/tasks/2026-12-29-ios-text-size/`
 | G2 Design ready | PASS | task.md "Design"; approved by both stakeholders |
 | G3 Implementation complete | PASS | implementation.md |
 | G4 Automated checks pass | not recorded yet | for the manager; checks.md is PASS at `01e1932` |
-| G5 Acceptance verified | PASS in task.md | simulator only; VoiceOver (part of AC-6), a real iPhone, Android and web are open |
+| G5 Acceptance verified | PASS in task.md | simulator, and a real iPhone with VoiceOver (2026-12-29); Android and web are open |
 | G6 Review clear | not recorded yet | for the manager; review.md re-review of `01e1932`: APPROVE, no new findings |
 | G7 Docs updated | not recorded yet | for the manager; this file |
 | G8 Ready for review | not recorded yet | for the manager |
@@ -101,14 +102,13 @@ Final automated checks, with the documentation changes included:
 ## Manual steps remaining
 - [ ] Commit the documentation and task record.
 - [ ] Push the branch and open the pull request.
-- [ ] VoiceOver check on a real iPhone (Baran asked for it before merging).
+- [x] VoiceOver check on a real iPhone (balmonderb, 2026-12-29).
 - [ ] The other device checks in the pull request text.
 - [ ] Merge into `main` after the device checks.
 
 ## Assumptions
 None.
 ## Risks and open questions
-- **blocking for the merge, not for the pull request**: VoiceOver has not been tried on a real iPhone.
 - **non-blocking**: the cause on iOS was not investigated; D-012 lists what to recheck after React Native upgrades.
 ## Knowledge updates proposed
 None beyond the updates above.

@@ -73,10 +73,10 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | G2 Design ready | PASS | "Design" above; the change was approved by both stakeholders | 2026-12-28 |
 | G3 Implementation complete | PASS | implementation.md; only the T-1 files changed | 2026-12-29 |
 | G4 Automated checks pass | PASS | checks.md: lint, typecheck, 92 of 92 tests | 2026-12-29 |
-| G5 Acceptance verified | PASS | "Test evidence" below; VoiceOver, a real iPhone and Android are open | 2026-12-29 |
+| G5 Acceptance verified | PASS | "Test evidence" below: simulator, and VoiceOver and text size on a real iPhone; Android is open | 2026-12-29 |
 | G6 Review clear | PASS | review.md: APPROVE; the MINOR is corrected and re-reviewed | 2026-12-29 |
 | G7 Docs updated | PASS | D-012 revised, KI-15 removed, KI-13 extended, architecture.md | 2026-12-29 |
-| G8 Ready for review | PASS | release.md. VoiceOver on a real iPhone is still open and blocks the merge | 2026-12-29 |
+| G8 Ready for review | PASS | release.md. The VoiceOver check that Baran asked for is done; Baran's review and the Android check are open | 2026-12-29 |
 
 ## Test evidence
 XCUITest on the iPhone 18 Pro simulator (iOS 27.2), development build. "Fresh" means the app was started again at that text size. The test is not in the repository.
@@ -88,10 +88,12 @@ XCUITest on the iPhone 18 Pro simulator (iOS 27.2), development build. "Fresh" m
 | AC-3 | Changed in the background: all 12 texts have the fresh size |
 | AC-4 | Feedback window: all 14 texts have the fresh size, both ways; the window stays open and the typed message is kept. Help window: all 20 texts. Language menu: same as fresh (screenshots; its row height does not depend on this size) |
 | AC-5 | Start and destination are kept |
-| AC-6 | "00000000" is not in the accessibility tree on the plan and forecast screens and in the feedback window. VoiceOver itself: not tried |
+| AC-6 | "00000000" is not in the accessibility tree on the plan and forecast screens and in the feedback window. VoiceOver on a real iPhone does not read it on the plan and forecast screens; the feedback window was not tried with VoiceOver |
 | AC-7 | review.md; 92 of 92 tests pass. Not run on Android or web |
 
 AC-1 and AC-3 to AC-6 ran on `7cf9f46`; the forecast and map checks ran again after the marker correction, which changes only `route-map.tsx`.
+
+**Real iPhone (iPhone 17 Pro, iOS 27.3.1, Release build `4430309`, by hand, balmonderb, 2026-12-29), all OK:** VoiceOver does not read "00000000" on the plan and forecast screens; with the app open, the text on both screens gets bigger and smaller again, the map labels stay on their points and the chosen places are kept. The language menu check from PR #13 was done with the same build.
 
 **Found, older than this task:** at the accessibility text sizes the header breaks "HavaTakip" into up to 5 lines on iPhone, the "?" button is cut off and the lamp label is shortened, also after a fresh start. This belongs with KI-13.
 
@@ -107,10 +109,11 @@ AC-1 and AC-3 to AC-6 ran on `7cf9f46`; the forecast and map checks ran again af
 - 2026-12-29 code-reviewer: re-review of `01e1932`: APPROVE, no new findings.
 - 2026-12-29 docs-release-engineer: knowledge files and release.md done; manager read the diff. Ready for review; not pushed.
 - 2026-12-29 balmonderb: "Text size fix: push the branch, open its PR and ask Baran to review it."
+- 2026-12-29 balmonderb: real iPhone checks: "all results are ok, add them to PR #15". Manager recorded them and removed KI-16.
 
 ## Remaining manual steps
-- [ ] VoiceOver on a real iPhone: swipe through the plan screen from the top; "00000000" is not read (also on the forecast screen)
-- [ ] Change the text size on a real iPhone with the app open
+- [x] VoiceOver on a real iPhone (balmonderb, 2026-12-29): swipe through the plan screen from the top; "00000000" is not read (also on the forecast screen)
+- [x] Change the text size on a real iPhone with the app open (balmonderb, 2026-12-29)
 - [ ] Android: a quick check that the text size still follows the setting
 - [x] Push branch and open pull request (balmonderb, 2026-12-29)
 - [ ] Merge into main (stakeholders, after device checks)
