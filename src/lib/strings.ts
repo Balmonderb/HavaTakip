@@ -1,7 +1,4 @@
 import es from './locales/es.ts';
-import fr from './locales/fr.ts';
-import hi from './locales/hi.ts';
-import zh from './locales/zh.ts';
 
 /** Secilebilen diller; listedeki sira menudeki siradir. Adlar kendi dillerinde yazilir, bayrak
  * dilin en bilinen ulkesini gosterir. */
@@ -9,9 +6,6 @@ export const LANGUAGES = [
   { code: 'tr', flag: '🇹🇷', name: 'Türkçe' },
   { code: 'en', flag: '🇬🇧', name: 'English' },
   { code: 'es', flag: '🇪🇸', name: 'Español' },
-  { code: 'fr', flag: '🇫🇷', name: 'Français' },
-  { code: 'hi', flag: '🇮🇳', name: 'हिन्दी' },
-  { code: 'zh', flag: '🇨🇳', name: '中文' },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]['code'];
@@ -356,4 +350,4 @@ const en: Strings = {
   },
 };
 
-export const STRINGS: Record<Language, Strings> = { tr, en, es, fr, hi, zh };
+export const STRINGS: Record<Language, Strings> = { tr, en, es };

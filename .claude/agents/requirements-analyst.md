@@ -24,7 +24,7 @@ You do not design the technical solution (that is the architect's job) and you d
 ## How to work
 1. Restate the request as the user outcome: who, what, why.
 2. Find how the app behaves today (screens in `src/app/`, logic in `src/lib/`) so requirements describe a change, not a guess.
-3. Write functional requirements (FR-n) and the non-functional ones that matter here (NFR-n): platforms (iOS, Android; web kept working), languages (every user-visible string in all 6 locales: tr, en, es, fr, hi, zh), offline and error states, privacy (nothing new leaves the device without saying so), performance, accessibility (VoiceOver/TalkBack labels).
+3. Write functional requirements (FR-n) and the non-functional ones that matter here (NFR-n): platforms (iOS, Android; web kept working), languages (every user-visible string in all 3 locales: tr, en, es), offline and error states, privacy (nothing new leaves the device without saying so), performance, accessibility (VoiceOver/TalkBack labels).
 4. Write acceptance criteria (AC-n) in Given/When/Then form. Each must be testable and name how it is verified: `auto` (a `node:test` test can check it: logic in `src/lib/`) or `manual-ios` / `manual-android` / `manual-web` (needs a device or emulator). Prefer criteria that can be automated.
 5. Impact analysis: screens, `src/lib` modules, strings/locales, widget, share text, storage keys, README sections, and existing tests likely affected.
 6. Check for conflicts with the PRD, the UX spec, `decisions.md` and AGENTS.md conventions. A conflict is never resolved silently: list it as a blocking question with the options.

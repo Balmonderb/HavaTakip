@@ -68,9 +68,15 @@ test('geri bildirim formu onceden doldurulmus linkten cozulur ve arka planda gon
   );
 });
 
+test('yalnizca tr, en ve es sunulur; kaldirilan diller kabul edilmez', () => {
+  assert.deepEqual(LANGUAGES.map(({ code }) => code), ['tr', 'en', 'es']);
+  assert.deepEqual(Object.keys(STRINGS).sort(), ['en', 'es', 'tr']);
+  for (const { code } of LANGUAGES) assert.ok(isLanguage(code), code);
+  // Kayitli tercih kaldirilan bir dilse telefonun diline donulur.
+  for (const code of ['ar', 'fr', 'hi', 'zh']) assert.ok(!isLanguage(code), code);
+});
+
 test('tum diller tam ve kendi tarih bicimini kullanir', () => {
-  assert.equal(LANGUAGES.length, 6);
-  assert.ok(!isLanguage('ar'), 'Arapca kaldirildi: kayitli tercih telefonun diline doner');
   const monday = new Date(2026, 11, 14, 9, 0);
   for (const { code } of LANGUAGES) {
     const t = STRINGS[code];
@@ -81,7 +87,13 @@ test('tum diller tam ve kendi tarih bicimini kullanir', () => {
     assert.equal(t.locale.days.length, 7, code);
     assert.equal(t.locale.months.length, 12, code);
   }
-  assert.equal(formatDay(monday, STRINGS.zh), '12月14日 周一');
+  assert.equal(formatDay(monday, STRINGS.tr), 'Pzt 14 Ara');
+  assert.equal(formatDay(monday, STRINGS.en), 'Mon 14 Dec');
+  assert.equal(formatDay(monday, STRINGS.es), 'lun 14 dic');
+  // Uc dilin sirasi ayni; siranin dilden geldigini farkli sirali bir ornek gosterir.
+  const { locale } = STRINGS.en;
+  const monthFirst = { ...STRINGS.en, locale: { ...locale, date: (w: string, d: number, m: string) => `${m} ${d}, ${w}` } };
+  assert.equal(formatDay(monday, monthFirst), 'Dec 14, Mon');
 });
 
 test('daha iyi kalkis saati onerir, iyilesme yoksa onermez', () => {
