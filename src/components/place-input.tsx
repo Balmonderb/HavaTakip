@@ -6,7 +6,7 @@ import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/http';
-import { searchPlaces, type Place } from '@/lib/places';
+import { searchPlaces, type Place, type PlaceResult } from '@/lib/places';
 
 /** `place`, kullanici listeden bir yer secene kadar bostur. */
 export type PlaceField = { text: string; place: Place | null };
@@ -18,7 +18,7 @@ type Props = {
   onChange: (value: PlaceField) => void;
 };
 
-type Results = { query: string; places: Place[]; error?: unknown };
+type Results = { query: string; places: PlaceResult[]; error?: unknown };
 
 const DEBOUNCE_MS = 400;
 const MIN_QUERY_LENGTH = 3;
@@ -79,7 +79,7 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
           {current.error ? errorMessage(current.error, t) : t.form.noResults}
         </ThemedText>
       )}
-      {current?.places.map((place, i) => (
+      {current?.places.map(({ place, region }, i) => (
         <Pressable
           accessibilityRole="button"
           key={i}
@@ -90,6 +90,11 @@ export function PlaceInput({ label, placeholder, value, onChange }: Props) {
             pressed && { backgroundColor: theme.backgroundSelected },
           ]}>
           <ThemedText type="small">{place.name}</ThemedText>
+          {region && (
+            <ThemedText testID="place-region" type="small" themeColor="textSecondary">
+              {t.form.region}
+            </ThemedText>
+          )}
         </Pressable>
       ))}
     </View>

@@ -34,7 +34,7 @@ async function locate(stop: LinkStop, language: Language): Promise<Place> {
   }
   const [match] = await searchPlaces(stop.name ?? '', language);
   if (!match) throw new UserError('linkPlaceNotFound');
-  return { ...match, query: stop.name };
+  return { ...match.place, query: stop.name };
 }
 
 export default function TripForm() {
@@ -255,6 +255,7 @@ export default function TripForm() {
       <SuggestButton
         build={() => buildRequest()}
         formKey={formKey}
+        selectedDeparture={planOpen && plan.mode === 'depart' ? plan.date.getTime() : null}
         onApply={(date) => {
           // Gecmis oneri buraya gelmez: SuggestButton uygulamadan once kontrol eder, yeniden aratir.
           setPlan({ mode: 'depart', date });

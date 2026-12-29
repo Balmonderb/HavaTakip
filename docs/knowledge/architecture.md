@@ -77,15 +77,15 @@ The `trip` parameter of `/result` is untrusted: any web page can open `havatakip
 | Module | Responsibility |
 | --- | --- |
 | `trip.ts` | `planTrip`: route → timeline → sample points → weather per point at its ETA; arrive-by planning (`routeArrivingBy`, `arrivalRequeryTime`). Types `TripRequest`, `Trip`, `TripPoint`. |
-| `routing.ts` | Route providers in order Apple (native module) → Google Routes (if `EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY`) → OSRM; `fetchRouteCached` / `peekRoute`; `supportedAvoid`. |
+| `routing.ts` | Route providers in order Apple (native module) → Google Routes (if `EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY`) → OSRM; `fetchRouteCached` / `peekRoute`; `supportedAvoid`. An OSRM route is refused (`noRoad`) if a stop is more than 25 km from its road, because OSRM moves any point to a road, even across an ocean. |
 | `route-cache.ts` | `RouteCache`: FIFO, max 20 entries; traffic-aware results 30 min per hour slot, OSRM fallback 5 min; errors never cached. Shared by planner and results. |
 | `route-estimate.ts` | Duration estimates for the planner (arrive-by), failure status, permanent-error detection. |
-| `weather.ts` | Open-Meteo hourly forecast, `weatherAt`, `severityOf` (good / caution / danger / unknown), `describe` (icon + text key). `FORECAST_DAYS = 14`. |
+| `weather.ts` | Open-Meteo hourly forecast, `weatherAt`, `severityOf` (good / caution / danger / unknown; missing rain, snow or gusts is unknown, never good), `describe` (icon + text key). `FORECAST_DAYS = 14`. |
 | `departure.ts` | Time math: next quarter hour, plan limits (now … 14 days), stepping, day index, DST-safe. |
-| `suggest.ts` | Better departure within ±3 h in 30-min steps, reusing the already downloaded forecast (no extra requests). |
+| `suggest.ts` | Better departure within ±3 h in 30-min steps, reusing the already downloaded forecast (no extra requests). Never offers a time that misses the arrive-by target, or one where a value known at the chosen time is missing. |
 | `trip-text.ts` | Title, times, arrive-by note, summary, share message (WhatsApp etc.). |
 | `maps-link.ts` | Find and parse Google Maps / Apple Maps direction links. |
-| `places.ts` | Photon place search. |
+| `places.ts` | Photon place search. A city comes before the province or state of the same name it lies in; provinces and states are marked as regions; repeated rows are dropped. |
 | `geo.ts` | Haversine, timeline building and sampling along the route. |
 | `feedback.ts` | Parses `EXPO_PUBLIC_FEEDBACK_FORM_URL` (prefilled Google Form link) and posts feedback to `formResponse`. |
 | `http.ts` | `request` with a 20 s timeout and the User-Agent `HavaTakip/<version>` on iOS and Android (`setUserAgent`, called in `_layout.tsx`): Photon refuses Android's default `okhttp/…` with HTTP 403. Not set on web, where OSRM's CORS answer does not allow the header; `UserError` (error key → localized message via `errorMessage`). |
@@ -101,7 +101,7 @@ The `trip` parameter of `/result` is untrusted: any web page can open `havatakip
 - UI state lives in React hooks; there is no global store. Language is a React context (`use-language.tsx`).
 - AsyncStorage keys (local, not secret): `recent-trips` (JSON list, parsed defensively by `history.parseRecent`), `language`, `tutorial-seen`.
 - In-memory: the route cache (`routing.ts`) and the shared-inbox text.
-- The widget gets its data pushed from the Forecast screen (`updateTripWidget(widgetTimeline(...))`).
+- The widget gets its data pushed from the Forecast screen (`updateTripWidget(widgetTimeline(...))`). Before the first trip it shows `EMPTY_WIDGET`, which a build step of `expo-widgets` embeds. That step does not resolve `@/`, so widget files must use relative imports. In an incremental Android build, Gradle does not notice changed widget sources; use a clean build for a release.
 
 ## Platform matrix
 

@@ -1,7 +1,7 @@
 import { formatDay, formatDecimal, formatDuration, formatKm, formatTime } from './format.ts';
 import type { Strings } from './strings.ts';
 import type { Trip, TripPoint, TripRequest } from './trip.ts';
-import { describe, type Severity } from './weather.ts';
+import { describe, isIncomplete, type Severity } from './weather.ts';
 
 export const tripTitle = ({ origin, destination }: TripRequest) =>
   `${origin.name.split(',')[0]} → ${destination.name.split(',')[0]}`;
@@ -29,10 +29,14 @@ export function arrivalNote(trip: Trip, t: Strings): string | null {
 
 export function summarize(points: TripPoint[], { result: t }: Strings): string {
   const count = (severity: Severity) => points.filter((point) => point.severity === severity).length;
-  const missing = count('unknown');
+  // Bilinmeyen noktalar ikiye ayrilir: tahmini hic olmayan ve tahmini eksik olan.
+  const unknown = points.filter((point) => point.severity === 'unknown');
+  const partial = unknown.filter((point) => point.weather).length;
+  const missing = unknown.length - partial;
   const parts = [
     count('danger') > 0 && t.danger(count('danger')),
     count('caution') > 0 && t.caution(count('caution')),
+    partial > 0 && t.partial(partial),
     missing > 0 && t.missing(missing),
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(', ') : t.allGood;
@@ -42,10 +46,11 @@ export function details({ weather }: TripPoint, t: Strings): string {
   if (!weather) return t.result.outOfRange;
   const { precipitation, precipitationProbability, snowfall, gusts, visibility } = weather;
   return [
-    precipitation > 0 && t.result.precipitation(formatDecimal(precipitation, t)),
+    isIncomplete(weather) && t.result.partialData,
+    precipitation !== null && precipitation > 0 && t.result.precipitation(formatDecimal(precipitation, t)),
     precipitationProbability !== null && t.result.probability(precipitationProbability),
-    snowfall > 0 && t.result.snowfall(formatDecimal(snowfall, t)),
-    t.result.gusts(Math.round(gusts)),
+    snowfall !== null && snowfall > 0 && t.result.snowfall(formatDecimal(snowfall, t)),
+    gusts !== null && t.result.gusts(Math.round(gusts)),
     visibility !== null && visibility < 5000 && t.result.visibility(formatDecimal(visibility / 1000, t)),
   ]
     .filter(Boolean)
