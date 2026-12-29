@@ -3,7 +3,7 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 3 design
+stage: 4 waiting for design approval (G2)
 status: active
 branch: privacy-policy
 base: main
@@ -73,7 +73,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done, approved 2026-12-28 | requirements.md |
-| 3–4 Design and plan | mobile-architect | – | design.md |
+| 3–4 Design and plan | mobile-architect | done, waiting for approval | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
@@ -84,7 +84,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (22 FR, 9 NFR, 29 AC, all testable). balmonderb approved it with all decisions on 2026-12-27; Baran approved `e006295` with G1-a, G1-b, G1-c and decisions 9 and 10 in the PR #10 review | 2026-12-28 |
-| G2 Design ready | – | needs approval from Baran and balmonderb (track L) | |
+| G2 Design ready | waiting | design.md (T-1 to T-7, all 29 ACs covered, no file shared by parallel tasks); needs approval from Baran and balmonderb (track L) | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
 | G5 Acceptance verified | – | | |
@@ -95,6 +95,13 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 ## File ownership
 | Task | Files | Owner | Status |
 | --- | --- | --- | --- |
+| T-1 | `src/lib/http.ts`, `tests/http.test.ts` | software-developer | waiting for G2 |
+| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | waiting for G2 |
+| T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/*.ts`, `tests/privacy-texts.test.ts` | software-developer | waiting for G2 |
+| T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | waiting for G2 |
+| T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | waiting for G2 |
+| T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | waiting for G2 |
+| T-7 | `tests/{privacy-policy,data-inventory}.test.ts` | software-developer | waiting for G2 |
 
 ## Decisions
 | # | Decision | By | Date | Recorded in decisions.md? |
@@ -132,6 +139,11 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | G1-b | How long is feedback kept, and who can read it? Recommended: 12 months, only the people who run the app | yes | 2026-12-27 | as recommended (balmonderb, Baran) |
 | G1-c | Did anyone outside the team get a build? If not, testers reinstall and no cleanup code is needed | no; before release | 2026-12-27 | no (balmonderb, Baran) |
 | 6 | Show "Clear history" also when only the widget holds a trip? Recommended: yes | no | 2026-12-27 | yes (balmonderb) |
+| P1 | Approve the design and plan (G2)? | yes | 2026-12-29 | |
+| P2 | Add one privacy manifest entry to `app.json` for the storage shared with the widget, and make a separate task for the widget and share extensions? Recommended: yes to both | before T-6 | 2026-12-29 | |
+| P3 | Add a GitHub workflow that publishes only the policy folder (an admin sets the Pages source to "GitHub Actions")? Recommended: yes | before merging | 2026-12-29 | |
+| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | |
+| P5 | Will the repository keep its name and owner after release? Decide with the app name | before the store | 2026-12-29 | |
 
 ## Stakeholder feedback
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
@@ -169,6 +181,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-27 balmonderb: agreed to all recommendations. Manager recorded the answers (FR-13, AC-9 updated), pushed, and answered Baran on PR #10.
 - 2026-12-28 Baran: G1 approved.
 - 2026-12-29 manager: two corrections made, `main` merged into this branch. G1 PASS. Next: design.
+- 2026-12-29 mobile-architect: design.md complete, with five questions (P1 to P5). Manager read it and checked that every AC is covered. Waiting for both stakeholders.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
