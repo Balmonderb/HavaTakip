@@ -75,7 +75,7 @@ export function RouteMap({ points, selected, onSelect }: RouteMapProps) {
             onPress={() => onSelect(i)}
             zIndex={i === selected ? 2 : 1}>
             <View style={[styles.marker, { borderColor: color }, i === selected && styles.selected]}>
-              {/* Android: yazi boyutu ayari degisince yeniden kurulur (bkz. text-size-provider). */}
+              {/* Yazi boyutu ayari degisince yeniden kurulur (bkz. text-size-provider). */}
               <Text key={textSizeKey} style={styles.label}>
                 {icon}
                 {point.weather && ` ${Math.round(point.weather.temperature)}°`}

@@ -1,0 +1,97 @@
+---
+id: 2026-12-29-ios-text-size
+title: Text follows the text size setting on iPhone while the app is open
+type: bug
+track: L
+stage: 5 implementation
+status: active
+branch: fix/ios-text-size
+base: main
+requested_by: balmonderb
+created: 2026-12-29
+updated: 2026-12-29
+---
+
+# Text follows the text size setting on iPhone while the app is open
+
+## Objective
+When someone changes the text size on an iPhone while HavaTakip is open, all text takes the new size at once. Today most text on the plan and forecast screens keeps its old size until a restart (KI-15).
+
+## Request
+balmonderb, 2026-12-28:
+> yes, make both changes, reply to Baran, then start iOS fixes
+
+balmonderb, 2026-12-28, asked to approve using the Android fix on iPhone:
+> yes, approve it, push the branch, open the PR and ask Baran
+
+Baran, 2026-12-28, in PR #13:
+> **Baran's answer on D-012: yes.** The text size fix may be used on iPhone too, in its own branch and PR, with D-012 and KI-15 updated there. Before that PR is merged, please check with VoiceOver that the hidden "00000000" measuring text is not read out, and try the feedback window, which was not covered in your trial.
+
+balmonderb, 2026-12-29:
+> you can choose all problems wit agent for just my branch
+
+## Track
+L, because it changes a recorded decision (D-012: "on Android only"). Both stakeholders approved this exact one-line change before the task started, which serves as G1 and G2. There are no separate requirements.md and design.md: the change is one condition in code that already exists and is described in D-012, and balmonderb left the way of working to the manager. All other stages run.
+
+## Design
+`TextSizeProvider` returns its children without the measuring text on every platform except Android. It will do so only on web. `ThemedText` and the map labels already use `useTextSizeKey()`, so nothing else changes.
+
+- **Tried on 2026-12-28** (iPhone 18 Pro simulator, iOS 27.2, `b38ffa4` plus this change): all text sizes on the plan screen and in the help window match a fresh start, after making the text larger, after going back, and (plan screen) after a change in the background. On the forecast screen the text matches, and the map labels and visible rows look right in screenshots.
+- **Alternative:** `useWindowDimensions().fontScale` as the key. Rejected in D-012 for Android; one mechanism for both platforms is simpler.
+- **Modals:** `key={scale}` stays Android only. It exists for the display size, which iPhones cannot change while an app is open in the same way, and the help window already resizes.
+
+## Acceptance criteria
+| # | Criterion | How |
+| --- | --- | --- |
+| AC-1 | Given the plan screen, when the text size is made larger and then normal again while the app is on screen, then every text has the size it has after a fresh start | manual-ios (simulator) |
+| AC-2 | The same for the forecast screen, with map labels and list rows | manual-ios (simulator) |
+| AC-3 | The same when the size changes while the app is in the background | manual-ios (simulator) |
+| AC-4 | Given the help window, the feedback window or the language menu is open, when the text size changes, then its text takes the new size, the window stays open, and a typed feedback message is kept | manual-ios (simulator) |
+| AC-5 | The form keeps its places when the text size changes | manual-ios (simulator) |
+| AC-6 | The measuring text "00000000" is not in the iOS accessibility tree, and VoiceOver does not read it | manual-ios (tree on the simulator, VoiceOver on an iPhone) |
+| AC-7 | Android and web behave as before | review, `npm test` |
+
+## Baseline
+Automated checks on the base before any change: lint PASS, typecheck PASS, test PASS (92 tests: 92 pass, 0 fail), overall PASS at `53aadf7`.
+
+## Stage board
+| Stage | Owner | Status | Artifact |
+| --- | --- | --- | --- |
+| 1 Intake | manager | done | task.md |
+| 2 Requirements | manager | done | task.md |
+| 3–4 Design and plan | manager | done | task.md |
+| 5 Implementation | software-developer | in progress | implementation.md |
+| 6 Testing | manager (simulator), qa-engineer (if tests are needed) | – | task.md, checks.md |
+| 7 Review | code-reviewer | – | review.md |
+| 8 Documentation | docs-release-engineer | – | release.md |
+| 9 Release readiness | docs-release-engineer, manager | – | release.md, checks.md |
+
+## Quality gates
+| Gate | Result | Evidence | Date |
+| --- | --- | --- | --- |
+| G1 Requirements ready | PASS | AC-1 to AC-7; approved by both stakeholders (see Request and Track) | 2026-12-29 |
+| G2 Design ready | PASS | "Design" above; the change was approved by both stakeholders | 2026-12-28 |
+| G3 Implementation complete | – | | |
+| G4 Automated checks pass | – | | |
+| G5 Acceptance verified | – | | |
+| G6 Review clear | – | | |
+| G7 Docs updated | – | | |
+| G8 Ready for review | – | | |
+
+## File ownership
+| Task | Files | Owner | Status |
+| --- | --- | --- | --- |
+| T-1 | `src/components/text-size-provider.tsx`, comments in `src/hooks/use-text-size.ts`, `src/components/themed-text.tsx`, `src/components/route-map.tsx`, one test name in `tests/use-text-size.test.ts` | software-developer | in progress |
+
+## Activity log
+- 2026-12-29 manager: task created on branch `fix/ios-text-size` from `53aadf7`.
+
+## Remaining manual steps
+- [ ] VoiceOver on a real iPhone: swipe through the plan screen from the top; "00000000" is not read (also on the forecast screen)
+- [ ] Change the text size on a real iPhone with the app open
+- [ ] Android: a quick check that the text size still follows the setting
+- [ ] Push branch and open pull request (stakeholder decides)
+- [ ] Merge into main (stakeholders, after device checks)
+
+## Retrospective
+Filled in at stage 9.
