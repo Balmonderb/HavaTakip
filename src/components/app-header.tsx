@@ -19,7 +19,7 @@ export function AppHeader() {
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
-  const { scale } = useWindowDimensions();
+  const { scale, width } = useWindowDimensions();
   const { language, setLanguage, t, ready } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const tutorial = useTutorial(ready);
@@ -103,7 +103,12 @@ export function AppHeader() {
           accessibilityRole="menu"
           style={[
             styles.menu,
-            { top: insets.top + 52, backgroundColor: theme.background, borderColor: theme.backgroundSelected },
+            {
+              top: insets.top + 52,
+              maxWidth: width - 2 * Spacing.three,
+              backgroundColor: theme.background,
+              borderColor: theme.backgroundSelected,
+            },
           ]}>
           {LANGUAGES.map(({ code, flag, name }) => (
             <Pressable
@@ -119,7 +124,10 @@ export function AppHeader() {
                 (pressed || code === language) && { backgroundColor: theme.backgroundSelected },
               ]}>
               <ThemedText style={styles.flag}>{flag}</ThemedText>
-              <ThemedText style={styles.menuName}>{name}</ThemedText>
+              {/* En buyuk yazi boyutunda ad ekrana sigmazsa bolunmez, sigacak kadar kucultulur. */}
+              <ThemedText numberOfLines={1} adjustsFontSizeToFit style={styles.menuName}>
+                {name}
+              </ThemedText>
               {code === language && <ThemedText themeColor="accent">✓</ThemedText>}
             </Pressable>
           ))}
@@ -167,5 +175,6 @@ const styles = StyleSheet.create({
   },
   menuItem: { flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingHorizontal: Spacing.three },
   flag: { fontSize: 22, lineHeight: 28, marginRight: 12 },
-  menuName: { flex: 1 },
+  // flex: 1 olmaz: menunun genisligi olculurken adi 0 genislikte sayar, buyuk yazida ad kaybolur.
+  menuName: { flexGrow: 1, flexShrink: 1 },
 });
