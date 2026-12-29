@@ -3,7 +3,7 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 5 implementation (T-1 merged); T-2 to T-5 done; T-6 and T-7 in progress
+stage: 6-7 testing and review (T-1 merged; T-2 to T-7 done)
 status: active
 branch: feature/privacy-policy-pages
 base: main

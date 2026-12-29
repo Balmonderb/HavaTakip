@@ -8,7 +8,17 @@
     "scheme": "havatakip",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.havatakip.app"
+      "bundleIdentifier": "com.havatakip.app",
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "1C8F.1"
+            ]
+          }
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {

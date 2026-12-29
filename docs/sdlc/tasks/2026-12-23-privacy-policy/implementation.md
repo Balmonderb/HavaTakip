@@ -1,5 +1,5 @@
 # Implementation — 2026-12-23-privacy-policy
-- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 to T-5 complete; T-6 and T-7 not started)
+- Agent: software-developer · Stage: 5 Implementation · Status: complete (T-1 to T-7)
 - Inputs read: task.md, design.md (section 3, plan task T-1), requirements.md (FR-21, FR-23, AC-18, AC-22, AC-23, AC-31), docs/knowledge/testing.md, installed source of expo and react-native; for T-4: design.md (section 4, tests, PR #12, PR #14 and PR #15), requirements.md (FR-13 to FR-16, AC-7, AC-9, AC-10, AC-30), installed source of expo-widgets; for T-3 and T-5: design.md (sections 1, 2, 4, 5), requirements.md (FR-10 to FR-16, FR-24, AC-5, AC-6, AC-8 to AC-13, AC-33), review.md (T-4), the SDK 58 page of expo-web-browser and its installed source, installed source of react-native (Modal) and react-native-web
 - Date: 2026-12-29
 
@@ -289,6 +289,86 @@ Added beyond the requirements, from the code: "Clear history" does not delete wh
 
 **Overall: PASS**
 
+## T-6: iOS privacy manifest
+By software-developer, 2026-12-29.
+
+`app.json` now has `1C8F.1` for `UserDefaults` under `ios.privacyManifests`. Nothing else in the file changed: no permission and no `allowBackup` (AC-15).
+
+**Checked in the documentation and the installed source** (no prebuild or iOS build was run)
+- Shape: the SDK 58 app config page and `@expo/config-types` agree on `NSPrivacyAccessedAPITypes` with `NSPrivacyAccessedAPIType` and `NSPrivacyAccessedAPITypeReasons`.
+- Expo (`@expo/config-plugins`, `ios/PrivacyInfo.js`, `mergePrivacyInfo`) adds the reason to an existing entry of the same type, without duplicates. Other entries stay.
+- Expo's iOS template has no manifest. In a clean prebuild Expo therefore writes only `1C8F.1`; `pod install` then adds the reasons of React Native and the pods, including `CA92.1`, and keeps the existing ones (`react-native/scripts/cocoapods/privacy_manifest_utils.rb`).
+
+**Test** in `tests/app-config.test.ts`: the exact entry is in the final app config, and Expo's own merge function keeps `CA92.1` and `C617.1`, also when it runs twice.
+
+**Not in this task:** the widget and share extensions still have no manifest (separate task, design section 6). It blocks the first upload to Apple.
+
+## T-7: policy and inventory tests, web export
+By software-developer, 2026-12-29.
+
+**`tests/privacy-policy.test.ts`** (11 tests) parses both pages with happy-dom, which is already a dev dependency:
+
+| Covers | Check |
+| --- | --- |
+| AC-1 | language, one `h1`, viewport, no script; no file from another site |
+| AC-2 | both dates valid, equal in both pages, and the visible date matches `datetime`; no date is hard-coded. Publisher and e-mail present and equal in both pages |
+| AC-3 | the eight service names in the services section |
+| AC-19 | backups in both sections; Android restore in the deletion section |
+| Structure | same elements, ids, section order and external links in both pages; internal links resolve |
+| App and pages | the address for every app language is a page in the repository; the language links lead to the address the app uses for the other page; the page quotes the real name of the clear button; the pages name every app language without its own page |
+
+**`tests/data-inventory.test.ts`** (7 tests) reads the code as a syntax tree, so comments do not count. A failure names what is new or gone and says what to update, in which order.
+
+| Guard | Check |
+| --- | --- |
+| Hosts | every host in `src/` and `modules/` is listed and its service is named in both pages; `http://` and hosts built at run time fail |
+| AC-24 | `fetch` only in `http.ts`; other network, browser, map and native module calls only in the known files. A parameter named `fetch` is not counted |
+| Storage | the four AsyncStorage keys, each described in both pages, with the number of recent trips taken from `MAX_RECENT`; a key the test cannot read fails; no other storage |
+| Packages | the names in `dependencies`; packages used without being listed there |
+| Settings | no permission or usage text in `app.json` and `app.config.js`; `allowBackup` not set |
+| Location, microphone, native code | no such API in the code; the Swift module has no network, storage, location or microphone code of its own |
+
+**What the inventory test cannot see:** a new field sent to a known service, changed content in the widget or the shared text, and whether the wording is right. Review has to cover these.
+
+**Proof that the tests can fail.** Each break was made in the real file, tested, and undone by writing the previous content back; the diff was identical before and after.
+
+| Test | Breaks that made it fail |
+| --- | --- |
+| `app-config` | `CA92.1` instead of `1C8F.1` |
+| `data-inventory` (19) | new host; `http://`; host built at run time; new short link host; service name removed from a page; `fetch` in `weather.ts`; `globalThis.fetch` in `trip.ts`; `WebSocket`; changed key; computed key; `localStorage`; 5 recent trips; new dependency; import of an unlisted package; location text; Android permission; `allowBackup: false`; `showsUserLocation`; `URLSession` in Swift |
+| `privacy-policy` (16) | wrong `lang`; script; second `h1`; date changed in one page; date text unlike `datetime`; e-mail filled in one page only; publisher filled in one page only; service name removed; heading removed in one page; different external link; broken internal link; wrong language link; changed app address; Android restore removed; clear button renamed; `@import` in the CSS |
+
+Correctly still passing: both placeholders filled in on both pages, new dates in both pages, and an address or `fetch()` in a comment.
+
+**Web export** (`npx expo export -p web`, into a temporary folder, now deleted): succeeded. It was served locally and driven once in headless Chrome, with real requests to the public services:
+
+| Step (AC-28) | Result |
+| --- | --- |
+| Search "Ankara" and "Eskişehir" | suggestions shown; Photon 200 |
+| Plan the trip | OSRM 200; 235 km, 2 h 54 min |
+| Weather and map | Open-Meteo 200; forecast shown; 9 map tiles loaded |
+| Console | empty: no CORS error, no warning |
+
+This build had no `.env`, so Google Routes and feedback were not tried. AC-28 in a normal browser stays a manual check.
+
+**Deviation:** the design wants the test to require both placeholders. As the manager asked, it accepts them or real values, but both pages must match. The test therefore does not stop a release with placeholders; that depends on the checklist in `release.md` (FR-18).
+
+**Pages and app code:** no error found by the tests.
+
+### Automated checks (T-6 and T-7)
+
+- Commit: `0ef979c` on `feature/privacy-policy-pages`
+- Uncommitted changes: 4 uncommitted file(s) included: app.json, tests/app-config.test.ts, tests/data-inventory.test.ts, tests/privacy-policy.test.ts
+- Run at: 2026-12-29T20:56:16.321Z · node v26.14.0 on darwin
+- Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
+
+| Check | Command | Result | Exit | Time | Summary |
+| --- | --- | --- | --- | --- | --- |
+| lint | `npm run lint` | PASS | 0 | 1.3s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.2s | no errors |
+| test | `npm test` | PASS | 0 | 0.8s | 165 tests: 165 pass, 0 fail |
+
+**Overall: PASS**
 ## Platform notes
 All device checks are MANUAL and have not been run.
 - iOS and Android: no cookies or cached responses after normal use (AC-25); Google and Apple short links still give the same stops, also from the EU, and feedback still arrives (AC-26). On Android this has only been checked in source code.
@@ -323,6 +403,10 @@ T-5:
 | `privacy-link-error` | link error | its text |
 
 T-4, possible now that T-5 is done: AC-8 to AC-10, AC-27, and the three extra checks in design.md "Platform Impact" (old Android link, second Plan screen, missing note).
+
+T-6 and T-7:
+- iOS: after a new build, the app's `PrivacyInfo.xcprivacy` lists both `CA92.1` and `1C8F.1` for `UserDefaults`.
+- Web: AC-28 in a normal browser.
 
 ## Assumptions
 None.
