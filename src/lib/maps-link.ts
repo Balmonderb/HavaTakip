@@ -28,6 +28,8 @@ function isMapsHost(host: string): boolean {
 function toMapsUrl(text: string): URL | undefined {
   try {
     const url = new URL(text);
+    // goo.gl genel bir kisaltici; yalnizca Haritalar linkleri acilir.
+    if (url.hostname === 'goo.gl' && !url.pathname.startsWith('/maps/')) return undefined;
     return url.protocol === 'https:' && isMapsHost(url.hostname) ? url : undefined;
   } catch {
     return undefined;

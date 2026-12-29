@@ -93,6 +93,7 @@ iPhone 18 Pro simulator, iOS 27.2, Release build, UI test run by the manager. No
 - 2026-12-29 manager: simulator check; AC-3 passes, AC-4 fails at the accessibility text sizes (KI-17, older than this task). Fixed here because AC-4 covers it and the change is small.
 - 2026-12-29 software-developer: menu fixed, commit `451cccf`. code-reviewer: APPROVE, no findings. manager: AC-4 passes at seven text sizes.
 - 2026-12-29 docs-release-engineer: README and knowledge files, release text; the manager added the results and updated KI-17.
+- 2026-12-29 manager: merged `main` (`67e5089`, PR #10 and PR #15) into the branch; conflicts only in decisions.md and known-issues.md.
 
 ## Remaining manual steps
 - [ ] Android: language menu, also at text size 2.0, and a saved removed language (Baran)

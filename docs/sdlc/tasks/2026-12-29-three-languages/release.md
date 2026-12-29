@@ -96,4 +96,4 @@ None.
 ## Knowledge updates proposed
 None; all are applied.
 ## Handoff notes
-- `fix/ios-text-size` also edits known-issues.md, in the rows next to KI-17, so a merge conflict there is likely.
+- `main` with PR #10 and PR #15 was merged into this branch; the conflicts were only in decisions.md and known-issues.md.

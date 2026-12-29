@@ -46,7 +46,7 @@ test('yalnizca genislik ya da yukseklik degisse de fark edilir', async () => {
   assert.equal(hook.last().revision, 2);
 });
 
-test('saglayici yokken (iOS, web) anahtar sabit kalir', async () => {
+test('saglayici yokken (web) anahtar sabit kalir', async () => {
   const hook = await renderHook(() => useTextSizeKey(), {});
   await hook.rerender({});
   assert.deepEqual([...new Set(hook.renders)], [0]);
