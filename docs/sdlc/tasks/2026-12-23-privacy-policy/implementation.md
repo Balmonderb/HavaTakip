@@ -191,6 +191,53 @@ Baseline at `8bbca5d` before the change: PASS, 111 tests. `npx expo export --pla
 
 **Overall: PASS**
 
+## Rework after review
+All four findings of the T-3/T-5 review are fixed. Texts and testIDs are unchanged. Where this section differs from the ones above, this section is current.
+
+| Finding | Change |
+| --- | --- |
+| 1. Errors not announced | Both errors sit in a view with `accessibilityLiveRegion="polite"` (Android) and are announced with `announceForAccessibility` on iOS, as in `suggest-button.tsx`. A new clear first removes the old error, so a second failure is a new message too; for this, `onDone` became `onFailedChange` |
+| 2. "Both run" untested | New `src/hooks/use-clear-history.ts`: `useClearHistory()` returns the function. It is a hook because the React Compiler loader of the hook tests refuses files in `src/hooks/` without a component or hook, and because `clear` is only available through `useRecentTrips()` |
+| 3. Untrue widget line | `useWidgetTrip()` also returns `emptied`: the widget was emptied but the note could not be saved. The line is then hidden and the button stays. A new trip on the widget resets it |
+| 4. Link error covered | It is now above the link |
+
+**Finding 3, why not only `!clearFailed`:** that state belongs to one screen. A second Plan screen, or one opened again while the app keeps running, would still show the line. `emptied` is in the shared store.
+
+**Limit of finding 3:** after a full restart the app has only the saved note, which still says `'1'`, so the line can appear although the widget is empty. The same is true if the app closed between saving the note and filling the widget, or if the note cannot be read. Clearing again removes it. Only a more careful text ("may be saved") would close this gap.
+
+**Tests added**
+- `tests/use-clear-history.test.ts` (3): both succeed, in the right order; the widget fails, the list is still deleted, result `false`; the list fails, the widget is still emptied, result `false`.
+- `tests/use-widget-trip.test.ts` (2 added, none changed): `emptied` is set on every screen, also one opened later, and survives another failed try; a new trip resets it.
+
+**Proof that they can fail** (changes made in a scratch copy; the unchanged copy passed 20 of 20):
+
+| Change | Failing tests |
+| --- | --- |
+| `(await clearWidgetTrip()) && (await clear())` | widget fails |
+| Result of the widget ignored | widget fails |
+| Result of the list ignored | list fails |
+| `emptied` never set | both new widget tests |
+| `emptied` lost on a second failed try | the first new widget test |
+
+The web export succeeded and the headless Chrome script was run again: earlier results unchanged, the link error is above the link, and with a note that cannot be saved the line is gone while error and button stay.
+
+**Check on a device:** VoiceOver after a failed clear, because closing the dialog may cut the announcement off; if so, announce after the dialog has closed. TalkBack reads both errors.
+
+### Automated checks (rework)
+
+- Commit: `e18606e` on `feature/privacy-policy-pages`
+- Uncommitted changes: 7 uncommitted file(s) included: src/app/index.tsx, src/components/clear-history.tsx, src/components/privacy-link.tsx, src/hooks/use-widget-trip.ts, tests/use-widget-trip.test.ts, src/hooks/use-clear-history.ts, tests/use-clear-history.test.ts
+- Run at: 2026-12-29T17:16:24.109Z · node v26.14.0 on darwin
+- Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
+
+| Check | Command | Result | Exit | Time | Summary |
+| --- | --- | --- | --- | --- | --- |
+| lint | `npm run lint` | PASS | 0 | 2.5s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 2.2s | no errors |
+| test | `npm test` | PASS | 0 | 1.9s | 146 tests: 146 pass, 0 fail |
+
+**Overall: PASS**
+
 ## Platform notes
 All device checks are MANUAL and have not been run.
 - iOS and Android: no cookies or cached responses after normal use (AC-25); Google and Apple short links still give the same stops, also from the EU, and feedback still arrives (AC-26). On Android this has only been checked in source code.

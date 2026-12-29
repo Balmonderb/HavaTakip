@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
@@ -57,7 +57,7 @@ export default function TripForm() {
   const timeAt = (now = new Date()): TripTime =>
     planOpen ? { timing: plan.mode, date: effectivePlan(plan, FORECAST_DAYS, now).date } : { timing: 'now' };
   const { recent, remember } = useRecentTrips();
-  const { onWidget } = useWidgetTrip();
+  const { onWidget, emptied } = useWidgetTrip();
   const [clearFailed, setClearFailed] = useState(false);
   const [link, setLink] = useState('');
   const [importing, setImporting] = useState(false);
@@ -116,6 +116,12 @@ export default function TripForm() {
   /** Plan bolumunu acar / kapatir; gecmiste kalan secim `effectivePlan` ile one alinir. */
   function togglePlan() {
     setPlanOpen(!planOpen);
+  }
+
+  function showClearFailed(failed: boolean) {
+    setClearFailed(failed);
+    // Android'de canli bolge okur; iOS'ta (VoiceOver) ayrica duyurulur.
+    if (failed && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t.errors.clearHistory);
   }
 
   /** Son aramalardan birini forma yazar; kalkis zamani oldugu gibi kalir. */
@@ -227,22 +233,25 @@ export default function TripForm() {
                   {t.form.recent}
                 </ThemedText>
               ) : (
-                onWidget && (
+                onWidget &&
+                !emptied && (
                   <ThemedText testID="widget-trip-note" type="small" style={styles.recentTitle}>
                     {t.history.widgetOnly}
                   </ThemedText>
                 )
               )}
-              <ClearHistory onDone={(cleared) => setClearFailed(!cleared)} />
+              <ClearHistory onFailedChange={showClearFailed} />
             </View>
             {clearFailed && (
-              <ThemedText
-                testID="clear-history-error"
-                accessibilityRole="alert"
-                type="small"
-                themeColor="error">
-                {errorMessage(new UserError('clearHistory'), t)}
-              </ThemedText>
+              <View accessibilityLiveRegion="polite">
+                <ThemedText
+                  testID="clear-history-error"
+                  accessibilityRole="alert"
+                  type="small"
+                  themeColor="error">
+                  {errorMessage(new UserError('clearHistory'), t)}
+                </ThemedText>
+              </View>
             )}
             {recent.map((trip, i) => (
               <Pressable

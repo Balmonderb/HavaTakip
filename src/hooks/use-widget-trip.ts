@@ -11,13 +11,16 @@ import { clearTripWidget, updateTripWidget } from '@/widgets/update';
 const STORAGE_KEY = 'widget-trip';
 
 let onWidget = false;
+/** Widget bosaltildi ama kayit yazilamadi: silme yeniden denenebilir, widget'ta yolculuk yoktur. */
+let emptied = false;
 let clears = 0;
 /** Adimlar sirayla calisir; ilki kaydi okumaktir. */
 let queue: Promise<unknown> | null = null;
 const listeners = new Set<() => void>();
 
-function show(next: boolean) {
+function show(next: boolean, isEmptied = false) {
   onWidget = next;
+  emptied = isEmptied;
   listeners.forEach((listener) => listener());
 }
 
@@ -34,10 +37,13 @@ async function save(note: '0' | '1'): Promise<boolean> {
 /** Once widget bosaltilir: uygulama arada kapanirsa silme dugmesi bosuna gorunur, yolculuk gizli kalmaz. */
 async function empty(): Promise<boolean> {
   if (!clearTripWidget()) {
-    show(true);
+    show(true, emptied);
     return false;
   }
-  if (!(await save('0'))) return false;
+  if (!(await save('0'))) {
+    show(onWidget, true);
+    return false;
+  }
   show(false);
   return true;
 }
@@ -72,10 +78,14 @@ function subscribe(listener: () => void) {
 }
 
 const getOnWidget = () => onWidget;
+const getEmptied = () => emptied;
 
-/** `onWidget`: widget'ta silinebilecek bir yolculuk olabilir. */
+/** `onWidget`: silme dugmesi gerekir, widget'ta yolculuk olabilir. `emptied`: widget'in bos oldugu biliniyor. */
 export function useWidgetTrip() {
-  return { onWidget: useSyncExternalStore(subscribe, getOnWidget, getOnWidget) };
+  return {
+    onWidget: useSyncExternalStore(subscribe, getOnWidget, getOnWidget),
+    emptied: useSyncExternalStore(subscribe, getEmptied, getEmptied),
+  };
 }
 
 /** Her silmede artar; tahmin ekrani planlamaya baslarken not eder. */

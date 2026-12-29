@@ -1,5 +1,5 @@
 # Review — 2026-12-23-privacy-policy
-- Agent: code-reviewer · Stage: 7 Review (T-4 only) · Status: complete for T-4
+- Agent: code-reviewer · Stage: 7 Review (T-4, T-3 and T-5) · Status: complete for these tasks
 - Inputs read: task.md (header), design.md (section 4, PR #12/#14, Platform Impact, plan), requirements.md (FR-13 to FR-16, AC-7 to AC-10, AC-27, AC-30), implementation.md, commit `b2a7549`, the changed files in full, `src/app/index.tsx`, `src/lib/{history,widget-data}.ts`, installed source of expo-widgets 58.0.33 and async-storage 2.2.0
 - Date: 2026-12-29
 
@@ -91,3 +91,94 @@ None.
 ## Handoff notes
 - T-5 must run both clear functions even if the first fails, and show the error if either returns `false`.
 - If a new trip is planned while a failing clear is still running, `clear` returns `false` although the old trips are already overwritten. The error is then overcautious, not wrong in a harmful way.
+
+# T-3 and T-5: texts, dialog, clear button and privacy link (`9af587d`, `e18606e`)
+- Inputs read: design.md, requirements.md (FR-10 to FR-16, FR-24 and their criteria), implementation.md, D-012, `git diff 57507ca..e18606e`, both history hooks, `app-header.tsx`, `place-input.tsx`, installed source of react-native 0.88.2 (Modal, Android accessibility), react-native-web and expo-web-browser
+- Date: 2026-12-29
+
+## Summary
+Adds the texts, a confirmation dialog, the "Clear history" button, the privacy link and the search note to the Plan screen. Both clear functions always run, and a failure of either is shown. Safe to continue; the native dialog still needs the device checks in implementation.md.
+
+## Verdict
+APPROVE (no BLOCKER or MAJOR; 2 MINOR, 2 NIT)
+
+## Blockers
+None
+
+## Detailed Findings
+
+**[MINOR] src/app/index.tsx:239 and src/components/privacy-link.tsx:42 - Screen readers are not told about the error**
+Problem: both errors rely on `accessibilityRole="alert"`. In React Native 0.88.2 on Android this only adds a role description (`ReactAccessibilityDelegate.kt:678`); it sets no live region. I found no announcement for it on iOS either. A VoiceOver or TalkBack user who confirms a clear that fails may believe the history is gone. implementation.md names this risk for iOS only. Older errors on this screen have the same gap; they are outside this change.
+Fix: use the pattern of `suggest-button.tsx:82,95` for both errors: `accessibilityLiveRegion="polite"` for Android, `announceForAccessibility` on iOS.
+Verify on an iPhone: the announcement may be cut off by the focus change when the dialog closes. If so, announce after the dialog has closed.
+
+```suggestion
+<ClearHistory
+  onDone={(cleared) => {
+    setClearFailed(!cleared);
+    // Android'de canli bolge okur; iOS'ta ayrica duyurulur.
+    if (!cleared && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t.errors.clearHistory);
+  }}
+/>
+```
+
+**[MINOR] src/components/clear-history.tsx:22 - "Both run, either failure counts" has no test**
+Problem: this is the central promise of the button, but it sits inside a component, and the project has no component tests. A later `(await clearWidgetTrip()) && (await clear())` would skip the list after a widget error, and all tests would stay green.
+Fix: move the two calls into a small function under `src/hooks/` (for example `clearHistory()`) and test it with `fake-async-storage.ts`: widget fails, list still deleted, result `false`; delete fails, widget still emptied, result `false`; both work, `true`. `clear` must be exported for this.
+
+**[NIT] src/app/index.tsx:230 - The widget line can be untrue after a failed clear**
+Problem: if the widget is emptied but the note cannot be saved, `empty()` returns `false` and leaves `onWidget` as it was. If it was `true` and the list is empty, the screen says "The last trip is saved for the widget" although the widget is empty. Deviation 1 describes only the case where it was `false`. The error below the line is still right.
+Fix: show the line only while `!clearFailed`; the error and the button are enough then.
+
+**[NIT] src/components/privacy-link.tsx:41 - The error can be partly covered**
+Problem: the link is the last item, so the error appears below the visible part of the content. By calculation from the styles, not measured: with the screen scrolled to the end, a second line of the error reaches the height of the floating buttons until the user scrolls.
+Fix: render the error above the link.
+
+## What was checked
+
+| Topic | Result |
+| --- | --- |
+| Clearing | Neither function throws. The widget goes first, then the list, whatever the first returned. `onDone` belongs to the screen, so the error survives when the button is removed. If only one part fails, the button stays for another try |
+| Dialog removed while closing, iOS | By source, no blocked touches: `visible={false}` starts the dismissal and marks the modal as not presented; removing the view afterwards does not cancel it (`RCTModalHostViewComponentView.mm`). If the view is removed while still visible, it dismisses too. MANUAL check stays |
+| The same on Android and web | Android stops rendering the modal at once. On web, the closing layer ignores touches |
+| Double taps | A second confirm only repeats a harmless clear. A second tap on the link on iOS returns `locked`, without an error |
+| D-012 | `key={scale}` on Android only, `onShow={useModalStatusBar()}`, all text through `ThemedText`. The backdrop is a sibling, with label and `onAccessibilityTap` |
+| Large text, small screens | The box shrinks to the safe area and scrolls, with both buttons inside. The clear button wraps below the heading. By reading; the developer tested the dialog on web |
+| Reading order | The backdrop comes first and reads "Cancel", as the design says. Activating it is safe. MANUAL: first focus, and focus after closing, because the button that opened the dialog may be gone |
+| Colors | `theme.error` with `theme.background` text is readable in both themes |
+| Privacy link | Phones: opens over the app; a missing Android browser is caught. Web: new tab with `noopener`, called directly in the tap. A blocked popup is not reported by the browser call, so no error appears there |
+| Layout | With recent trips, the heading row grows from one text line to at least 48. The note adds one or more lines above the main button. Nothing else moves |
+
+**Texts (Turkish, English, Spanish):** natural, consistent with the existing form of address, and the same in meaning. True for the code: Photon receives the text while typing (from 3 characters, after a short pause); a clear deletes the recent trips and any widget trip, and the app cannot undo it. The only untrue case is the first NIT. The Spanish link says that the page is in English.
+
+**Deviations**
+
+| Deviation | Result |
+| --- | --- |
+| 1. Button and error stay without a heading | Sound; without it the user could not try again. See the first NIT |
+| 2. `testID` on `Button` | Sound; no effect for users |
+| 3. Dialog title in body size | Sound; it is bold and still a header |
+| 4. Layout view between backdrop and box | Sound; `box-none` lets outside taps reach the backdrop, and the box is not its child |
+
+**Compliance:** AC-5 and AC-6 are covered by tests. FR-10 to FR-14 and FR-24 are implemented. AC-8 to AC-13 and AC-33 are MANUAL and open; AC-11 also needs the published pages (T-2). The changed files match the plan. Nothing unrequested was added.
+
+**Checks run in this session on `e18606e`:** `npm run lint` no problems; `npm run typecheck` no errors; `npm test` `ℹ pass 141`, `ℹ fail 0`. No simulator, device, browser or build was used.
+
+## Security Review
+- The link address is a constant plus `tr` or `en`; no user input reaches it. HTTPS only.
+- No new dependency, permission, key or `app.json` change. `expo-web-browser` was already in package.json.
+- The new log line contains only the error object.
+- Nothing is sent when history is cleared. Opening the link contacts GitHub Pages, only on a tap.
+
+## Assumptions
+None.
+
+## Risks and open questions
+- **non-blocking:** the link gives a 404 until T-2 is published (known).
+- T-4 findings: the missing test was added in `1efd8cb` (resolved). The two-tab gap on web goes to known-issues.md at stage 8 (task.md); not written yet.
+
+## Knowledge updates proposed
+- `docs/knowledge/testing.md`: on Android and iOS, `accessibilityRole="alert"` alone is not enough to have an error read out; use the pattern in `suggest-button.tsx`.
+
+## Handoff notes
+- Device checks that matter most: touches after confirming on iOS, a failed clear with VoiceOver and TalkBack, the dialog at the largest text size.

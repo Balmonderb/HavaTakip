@@ -1,6 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -24,11 +24,26 @@ export function PrivacyLink() {
       // Android'de tarayici yoksa buraya duser. Internet yoksa hatayi tarayici kendisi gosterir.
       console.warn('Gizlilik politikası açılamadı:', error);
       setFailed(true);
+      // Android'de canli bolge okur; iOS'ta (VoiceOver) ayrica duyurulur.
+      if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t.errors.openPage);
     }
   }
 
   return (
     <View>
+      {/* Baglantinin ustunde: altta olsaydi yuzen balonlar ortebilirdi. */}
+      {failed && (
+        <View accessibilityLiveRegion="polite">
+          <ThemedText
+            testID="privacy-link-error"
+            accessibilityRole="alert"
+            type="small"
+            themeColor="error"
+            style={styles.text}>
+            {errorMessage(new UserError('openPage'), t)}
+          </ThemedText>
+        </View>
+      )}
       <Pressable
         testID="privacy-link"
         accessibilityRole="link"
@@ -38,16 +53,6 @@ export function PrivacyLink() {
           {t.privacy.policy}
         </ThemedText>
       </Pressable>
-      {failed && (
-        <ThemedText
-          testID="privacy-link-error"
-          accessibilityRole="alert"
-          type="small"
-          themeColor="error"
-          style={styles.text}>
-          {errorMessage(new UserError('openPage'), t)}
-        </ThemedText>
-      )}
     </View>
   );
 }

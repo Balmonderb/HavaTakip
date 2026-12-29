@@ -243,3 +243,35 @@ test('update.ts: yalnizca widget a yazinca true doner, Expo Go da ve web de zara
   assert.equal(web.updateTripWidget(), false);
   assert.equal(web.clearTripWidget(), true);
 });
+
+test('widget bosaldi ama kayit yazilamadiysa butun ekranlar widget in bos oldugunu bilir', async (t) => {
+  quiet(t);
+  reset({ 'widget-trip': '1' });
+  widget.title = 'A';
+  const store = await start();
+  const screen = await store.render();
+  assert.deepEqual(screen.last(), { onWidget: true, emptied: false });
+  fail('setItem');
+  assert.equal(await act(() => store.clearWidgetTrip()), false);
+  assert.equal(widget.title, null);
+  assert.deepEqual(screen.last(), { onWidget: true, emptied: true });
+  // Sonradan acilan ekran da bilir; yeniden deneme basarisiz olsa da widget bos kalir.
+  assert.deepEqual((await store.render()).last(), { onWidget: true, emptied: true });
+  widget.works = false;
+  assert.equal(await act(() => store.clearWidgetTrip()), false);
+  assert.deepEqual(screen.last(), { onWidget: true, emptied: true });
+});
+
+test('bosalan widget a yeni yolculuk yazilinca widget bos sayilmaz', async (t) => {
+  quiet(t);
+  reset({ 'widget-trip': '1' });
+  const store = await start();
+  const screen = await store.render();
+  fail('setItem');
+  await act(() => store.clearWidgetTrip());
+  assert.equal(screen.last().emptied, true);
+  reset({ 'widget-trip': '1' }); // depolama yeniden calisiyor
+  await act(() => store.showTripOnWidget(timeline('B'), store.widgetClears()));
+  assert.equal(widget.title, 'B');
+  assert.deepEqual(screen.last(), { onWidget: true, emptied: false });
+});

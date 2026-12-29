@@ -4,28 +4,25 @@ import { Pressable, StyleSheet } from 'react-native';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useClearHistory } from '@/hooks/use-clear-history';
 import { useLanguage } from '@/hooks/use-language';
-import { useRecentTrips } from '@/hooks/use-recent-trips';
-import { clearWidgetTrip } from '@/hooks/use-widget-trip';
 
 type Props = {
-  /** Silme bitince cagrilir. Liste bosalinca bu bilesen kalkabildigi icin hatayi ekran gosterir. */
-  onDone: (cleared: boolean) => void;
+  /** Silme baslarken false, basarisiz olursa true. Bu bilesen kalkabildigi icin hatayi ekran gosterir. */
+  onFailedChange: (failed: boolean) => void;
 };
 
 /** Son aramalari ve widget'taki yolculugu, sorduktan sonra siler. */
-export function ClearHistory({ onDone }: Props) {
+export function ClearHistory({ onFailedChange }: Props) {
   const { t } = useLanguage();
-  const { clear } = useRecentTrips();
+  const clearHistory = useClearHistory();
   const [asking, setAsking] = useState(false);
 
   async function confirm() {
     setAsking(false);
-    // Ikisi de hata firlatmaz; ilki basarisiz olsa da ikincisi calisir. Once widget: tersi olsaydi
-    // liste kalkinca "widget icin saklaniyor" satiri bir an gorunurdu.
-    const widgetCleared = await clearWidgetTrip();
-    const listCleared = await clear();
-    onDone(widgetCleared && listCleared);
+    // Eski hata kalkar ki ikinci basarisizlik da yeni bir hata olarak okunsun.
+    onFailedChange(false);
+    if (!(await clearHistory())) onFailedChange(true);
   }
 
   return (
