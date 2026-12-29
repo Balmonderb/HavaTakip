@@ -7,7 +7,7 @@
 Four of the five fixes do what they should, and complete weather data is rated as before. The place search fix goes too far: it also moves a state behind a town of the same name elsewhere in the world, so a wrong place can now come first where the right one did before.
 
 ## Verdict
-APPROVE after re-review 1 at `7be5ebf` (no BLOCKER or MAJOR; 1 MINOR open, see the end of this file).
+APPROVE after re-review 2 at `a17e977` (no open finding, see the end of this file).
 
 First review at `823742b`: CHANGES REQUIRED, "A state is moved behind unrelated towns of the same name". The sections up to "Handoff notes" describe that commit.
 
@@ -118,3 +118,21 @@ if (city > from) ordered.splice(from, 0, ...ordered.splice(city, 1));
 ```
 
 **Checks.** `npm test`: `ℹ pass 108`, `ℹ fail 0`; typecheck and lint printed no problems. In a scratch copy I undid five rules one at a time (country, state, `ı`, `losesValue`, selected time); each made a test fail, so the `ı` gap from the first review is closed too. Nothing was run on a device; the new prop was checked by reading. The new es, fr, hi and zh texts have had no native review.
+
+## Re-review 2 — `940fa4c..a17e977` (2026-12-29)
+**Verdict: APPROVE** (no open finding)
+
+**[MINOR] A result between the state and its city still comes first:** resolved. The city now moves in front of its region and nothing else changes place. I also ran `searchPlaces` on made-up answers with two regions, with the city already first, without a city, and with no results: the order was right each time.
+
+**Guide (`src/components/tutorial.tsx`)**, read together with the installed React Native sources, not run:
+
+| Question | Result |
+| --- | --- |
+| Text that fits | Still centred. The content container and `body` both grow to the height of the scroll area. |
+| Text that does not fit | `body` takes its full height, so it scrolls. Header, dots and buttons are outside and keep their place. |
+| Start of a step | `goTo` scrolls to the top without animation before the step changes, forwards and backwards. Closing unmounts the content, so the guide opens at the top again. |
+| Live region | The same view with the same content as before, only inside the scroll area. I see no reason for a changed announcement; TalkBack has to confirm it. |
+| Swipe-down on iOS | `onRequestClose` still closes the guide (`RCTModalHostViewComponentView.mm:328`). With `alwaysBounceVertical={false}`, text that fits does not scroll, so the gesture should reach the sheet. For text that scrolls, a pull from the top should do the same; this is an expectation about iOS and needs a device. |
+| Header at large text | The step number can shrink and wrap, "Skip" keeps its width, there is a gap between them, and the row can grow. The icon can no longer cover it, because the scroll area clips its content. |
+
+**Checks.** `npm test`: `ℹ pass 108`, `ℹ fail 0`; typecheck and lint printed no problems. The guide has no automated test, so its device checks (AC-14, swipe-down, TalkBack) stay with QA.
