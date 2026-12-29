@@ -223,3 +223,126 @@ No security-relevant change: no new data, network call, link, key or dependency.
 
 ## Knowledge updates proposed
 - `docs/knowledge/testing.md`: on Android, a `View` with only `accessibilityLiveRegion` needs `collapsable={false}`.
+
+# Whole branch (`ea7f68f..d195974`): policy pages, workflow, manifest entry and tests
+- Agent: code-reviewer · Stage: 7 Review · Status: complete
+- Inputs read: task.md, requirements.md, design.md, implementation.md, the earlier rounds above; both pages, `pages.yml`, `app.json`, `app.config.js`, the three test files; `src/lib/`, the hooks and components that send, store or share data, `AppleRoutingModule.swift`; installed source of expo (fetch), expo-sharing, expo-widgets, async-storage and react-native-maps; the pages of Google (Maps SDK disclosure), Open-Meteo, FOSSGIS and OSRM that the policy relies on
+- Date: 2026-12-30
+
+## Summary
+Adds the two policy pages, the workflow that publishes them, one privacy manifest entry, and tests that tie the pages to the code. I found no false statement in the pages, and the Turkish and English pages say the same. Two statements are incomplete, and the inventory test has gaps. Safe to merge after the known steps (dates, repository settings); fix the two texts before publishing, because they are part of a public legal statement.
+
+## Verdict
+APPROVE (no BLOCKER or MAJOR; 3 MINOR, 2 NIT)
+
+## Blockers
+None
+
+## Detailed Findings
+
+**[MINOR] docs/site/privacy/en/index.html:42,90 and tr/index.html:42,90 - The weather service also gets the start and destination**
+Problem: the pages say that "points along your route" go to Open-Meteo. `sampleTimeline` (`src/lib/geo.ts`) always includes the first and last point of the route, so the start and destination (often a home address, to about 11 meters) are sent too. Open-Meteo keeps coordinates in logs for 90 days. A reader can take the present text to mean only points in between.
+Fix: say it in both places, in both languages.
+
+```suggestion
+<dd>Points along your route, including its start and end, rounded to about 11 meters, and the dates of the forecast.</dd>
+<dd>Başlangıcı ve sonu dahil yol üzerindeki noktalar (yaklaşık 11 metreye yuvarlanmış) ve tahminin tarihleri.</dd>
+```
+
+**[MINOR] docs/site/privacy/en/index.html:195 and tr/index.html:195 - Deletion does not mention old iPhone backups**
+Problem: the paragraph says only for Android that a cleared trip can stay in a backup. Line 184 says that an iPhone backup may include the widget's last trip, so the same is true there. An iPhone user who clears the history is not told this. FR-5 names only Android, so this gap comes from the requirements.
+Fix: add one sentence in each language.
+
+```suggestion
+On iPhone, an older backup may still contain the widget’s last trip.
+iPhone’da eski bir yedekte widget’taki son yolculuk kalmış olabilir.
+```
+
+**[MINOR] tests/data-inventory.test.ts:122,286 - Three changes that make the policy false pass the test**
+Problem: I made each change in a scratch copy; all 21 tests of the three files stayed green.
+1. `handle-share.tsx` uses `getResolvedSharedPayloadsAsync` instead of `getSharedPayloads`. That expo-sharing function requests every shared address itself (`ResolveUrlContentDetails.swift`, `ResolvingShareIntentDataParser.kt`), outside `http.ts` and for any site. "Only short Maps links are opened" and the cookie statement would be false. This is a likely edit, because the names are so close.
+2. `ios.infoPlist.RCTAsyncStorageExcludeFromBackup: false` in `app.json`. The trips and settings would then be in iPhone backups, which line 184 denies.
+3. A host without its scheme in the same text, such as `'//example.com/x'`.
+
+Fix: add `getResolvedSharedPayloadsAsync` and `useIncomingShare` to `NETWORK`; assert in the settings test that `RCTAsyncStorageExcludeFromBackup` is not set; let `hostsIn` also match `//host`.
+
+**[NIT] docs/site/privacy/tr/index.html:175 - Ungrammatical Turkish**
+Problem: "yolculuk olup olmayabileceğine dair" mixes two forms. The meaning is still clear.
+Fix: "Widget’ta yolculuk bulunabileceğini gösteren bir not." Change `STORAGE_KEYS` in `tests/data-inventory.test.ts` with it.
+
+**[NIT] tests/data-inventory.test.ts:100 - A harmless text can fail as a "server"**
+Problem: any lower-case text with a dot, such as `'trip.title'`, counts as a host. The message then asks for changes to the policy and the store answers. `NOT_HOSTS` is the way out, but the message does not name it.
+Fix: mention `NOT_HOSTS` in the message of this check.
+
+## Policy claims checked against the code
+
+| Claim | Result |
+| --- | --- |
+| Photon: text and language, from 3 characters, after a pause; names from links | True (`place-input.tsx`, `places.ts`, `locate` in `index.tsx`) |
+| Apple, Google Routes: fields, moments, order | True (`routing.ts`, `AppleRoutingModule.swift`, `use-route-duration.ts`, `suggest-button.tsx`). Only Google gets the ferry choice |
+| OSRM: coordinates only; run by FOSSGIS; logs requests | True. The OSRM project's wiki names FOSSGIS as sponsor of `router.project-osrm.org`, and that name points to FOSSGIS's server. The log statement is on the linked page |
+| Open-Meteo: rounded points, dates, 90 days | True, but incomplete: first finding |
+| Google Maps SDK on Android | Matches Google's page as I read it through a summarizing tool. Google's buttons on the map: on by default, not turned off |
+| No location read | True. react-native-maps contains location code, but the app sets no `showsUserLocation` and requests no permission |
+| Short links | True. Only the three hosts, `goo.gl` only under `/maps/`; `http` links are changed to `https` |
+| Feedback: message, type, app version, system name and version, date | True (`feedback-button.tsx`, `feedback.ts`) |
+| Sharing: names, times, distances, weather | True (`shareMessage`) |
+| App name and version, no cookies, "ask not to keep a copy" | Matches `http.ts`. Effect on devices: AC-25, MANUAL |
+| Stored data, including the widget and its note | Complete. expo-widgets otherwise stores only the layout |
+| Shared text on iPhone until read | True (`handle-share.tsx`, `SharingModule.swift`) |
+| Backups | True by source: AsyncStorage excludes itself on iOS, `allowBackup` keeps its default on Android. The iPhone deletion text is the second finding |
+| Clear history, uninstalling, web address | True. The page uses the button's real name |
+| Feedback kept 12 months, who reads it | Matches decision 12. A promise by people; no code enforces it |
+
+**Data sent but not named in the pages:** none found, apart from the first finding. No analytics, crash, update or notification package is among the dependencies.
+
+**Turkish against English:** compared sentence by sentence; same content, same links. The three approved services paragraphs (P4) are in the English page word for word, and the Turkish says the same.
+
+**Requirements:** FR-2 to FR-9 and FR-22 are present in both. Neither page says "never leaves the device", promises how services protect data, or denies a contract with all services. AC-4, AC-20, AC-21 and AC-29: pass, with the first two findings as improvements.
+
+**External links:** all eight distinct service links I requested answered 200.
+
+## Workflow
+- The three SHAs equal their release tags (GitHub API). `upload-pages-artifact` pins its inner action too.
+- No default permissions; the job has only `contents: read`, `pages: write`, `id-token: write`. Checkout keeps no credentials. No user input or secret is used.
+- Triggers: pushes to `main` that touch `docs/site/`, and manual start; the `if` skips other branches.
+- Published: three files, `tr/index.html`, `en/index.html`, `style.css`. Nothing else is in `docs/site`.
+- Pages is still off, and I saw no `github-pages` environment. AC-32 therefore passes for the file only; the environment rule is open.
+
+## Manifest entry and integration
+- `app.json`: only the `1C8F.1` entry; no permission, no `allowBackup` (AC-15). The test uses Expo's own merge function. The result in a real iOS build is MANUAL.
+- `bc532e7`: `collapsable={false}` is in both places. The open finding of the last round is resolved by source; TalkBack stays MANUAL.
+- App and pages fit together: address, button name and languages match, and tests hold them together.
+- No new dependency and nothing unrequested.
+
+## Tests
+- `privacy-policy.test.ts` does what its names say. It fails if only one page changes structure, even for an `<em>`. That is a fair price for keeping the pages in step. New dates or contact details in both pages pass.
+- Accepting real values or placeholders is a reported deviation from the design. Only the checklist in `release.md` then stops a release with placeholders.
+- `data-inventory.test.ts` confirms its stated limit: extra text added to the feedback message passes.
+
+**Checks run in this session**
+- `npm test` in a clean copy of `d195974`: `ℹ pass 165`, `ℹ fail 0`.
+- `npm run typecheck` and `npm run lint` in the worktree: no errors, no problems. QA's test changes were present there.
+- No simulator, device, browser or build was used, and the workflow was not run.
+
+## Security Review
+- Secrets: none in the diff; the workflow uses none.
+- Workflow: see above; it cannot write to the repository.
+- Pages: no script, form or file from another site.
+- Dependencies, permissions, deep links: unchanged. No new data is collected or logged.
+- New contact: GitHub Pages, only on a tap; disclosed in the pages.
+
+## Assumptions
+- The Turkish and English pages have equal weight; neither says which one prevails.
+
+## Risks and open questions
+- **non-blocking:** Apple and Google give publishers crash and usage data from users who agreed to this on their phone. "No analytics or crash reporting of our own" is still true. Ask the lawyer whether the page should mention it.
+- **non-blocking:** encryption by Google's map software is unconfirmed. The page rightly limits HTTPS to the app's own requests.
+
+## Knowledge updates proposed
+- `docs/knowledge/known-issues.md` or `testing.md`: do not use expo-sharing's resolved payloads; they request every shared address outside `http.ts`.
+
+## Handoff notes
+- Before the merge: set the dates in both pages; an admin turns Pages on with "GitHub Actions" and checks that `github-pages` allows only `main`.
+- The text findings go to docs-release-engineer, the test findings to software-developer. The Turkish grammar fix touches a page and a test, so do both in one commit.
+- task.md is out of date on P4: the G2 row and the P4 row say that Baran's answer is open, while the activity log records his yes on 2026-12-29.

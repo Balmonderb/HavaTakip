@@ -49,3 +49,32 @@ test('liste silinemezse widget yine bosaltilir ve hata bildirilir', async (t) =>
   assert.equal(widget.title, null);
   assert.equal(screen.last().recent.length, 1);
 });
+
+test('AC-7, AC-27: silinen yolculuktan cihazda iz kalmaz, ayarlar kalir, yeniden acilista da liste bostur', async (t) => {
+  const screen = await start(t);
+  stored.set('language', 'tr');
+  stored.set('tutorial-seen', '1');
+  assert.match(stored.get('recent-trips') ?? '', /"latitude":40/);
+  assert.equal(await act(() => screen.last().clearHistory()), true);
+  // Listenin tamami karsilastirilir: yeni bir kayit yolculuk saklamaya baslarsa bu test kirilir.
+  assert.deepEqual(Object.fromEntries(stored), { language: 'tr', 'tutorial-seen': '1', 'widget-trip': '0' });
+  assert.equal(widget.title, null);
+
+  const copy = 1; // sorgu, modulun yeni bir kopyasini yukler
+  const reopened = (await import(`../src/hooks/use-recent-trips.ts?n=${copy}`)) as typeof import('../src/hooks/use-recent-trips.ts');
+  const next = await renderHook(() => reopened.useRecentTrips(), {});
+  t.after(() => next.unmount());
+  assert.deepEqual(next.last().recent, []);
+});
+
+test('yarim kalan silme yeniden denenince tamamlanir', async (t) => {
+  const screen = await start(t);
+  widget.works = false;
+  assert.equal(await act(() => screen.last().clearHistory()), false);
+  assert.equal(widget.title, 'A');
+  widget.works = true;
+  assert.equal(await act(() => screen.last().clearHistory()), true);
+  assert.equal(widget.title, null);
+  assert.equal(stored.get('widget-trip'), '0');
+  assert.equal(stored.has('recent-trips'), false);
+});

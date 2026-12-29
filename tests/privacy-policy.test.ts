@@ -46,7 +46,9 @@ test('AC-1: her sayfanin dili, tek h1 basligi ve viewport ayari var, betik yok',
 
 test('sayfalar baska siteden dosya yuklemez', () => {
   for (const language of PAGES) {
-    assert.deepEqual(elements(language, '[src], [srcset], [style], iframe, object, embed, form'), [], language);
+    // Ogenin kendisi degil metni karsilastirilir: hata iletisi DOM agacini yazmaya calisip cokuyordu.
+    const loading = elements(language, '[src], [srcset], [style], iframe, object, embed, form');
+    assert.deepEqual(loading.map((element) => element.outerHTML), [], language);
     const files = elements(language, 'link').map((link) => link.getAttribute('href') ?? '');
     assert.deepEqual(files, ['../style.css'], language);
     const css = siteFile(new URL(files[0], privacyPolicyUrl(language)).href);
@@ -87,6 +89,15 @@ test('AC-2: yayinci ve e-posta gorunur, iki sayfada ayni; biri doldurulup digeri
   for (const language of PAGES) {
     const left = text(language, 'body').match(/\w+_TBD\b/g) ?? [];
     assert.deepEqual(left, [publisher, email].filter((value) => value.endsWith('_TBD')), language);
+  }
+});
+
+test('AC-2: yer tutucular vurgulanir ve gizli degildir', () => {
+  for (const language of PAGES) {
+    const left = text(language, 'body').match(/\w+_TBD\b/g) ?? [];
+    const marked = elements(language, 'mark').map((element) => element.textContent.trim());
+    assert.deepEqual(marked, left, language);
+    assert.equal(elements(language, '[hidden], [aria-hidden]').length, 0, language);
   }
 });
 

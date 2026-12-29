@@ -84,8 +84,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (22 FR, 9 NFR, 29 AC, all testable). balmonderb approved it with all decisions on 2026-12-27; Baran approved `e006295` with G1-a, G1-b, G1-c and decisions 9 and 10 in the PR #10 review | 2026-12-28 |
-| G2 Design ready | PASS, except P4 | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. T-2 waits until Baran has checked the services text (P4) | 2026-12-29 |
-| G3 Implementation complete | – | | |
+| G2 Design ready | PASS | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. Baran accepted the services text (P4) on PR #12, 2026-12-29 | 2026-12-29 |
+| G3 Implementation complete | PASS | T-1 to T-7, implementation.md, `d195974` | 2026-12-29 |
 | G4 Automated checks pass | – | | |
 | G5 Acceptance verified | – | | |
 | G6 Review clear | – | | |
