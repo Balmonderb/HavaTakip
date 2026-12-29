@@ -1,0 +1,120 @@
+/* Renkler uygulamayla ayni (src/constants/theme.ts). Dis dosya, yazi tipi ya da betik yuklenmez. */
+:root {
+  color-scheme: light dark;
+  --text: #000;
+  --muted: #60646c;
+  --background: #fff;
+  --panel: #f0f0f3;
+  --accent: #1769c2;
+  --mark: #ffe08a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #fff;
+    --muted: #b0b4ba;
+    --background: #000;
+    --panel: #212225;
+    --accent: #7db7f5;
+  }
+}
+
+html {
+  font-family: system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Yalnizca iPhone ve iPad: sayfa, telefonun yazi boyutu ayarina uyar. */
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
+body {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+  color: var(--text);
+  background: var(--background);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+h1 {
+  margin: 0.5rem 0;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+li {
+  margin: 0.4rem 0;
+}
+
+mark {
+  padding: 0.1em 0.3em;
+  color: #000;
+  background: var(--mark);
+  font-weight: 700;
+}
+
+.language {
+  display: inline-block;
+  padding: 0.75rem 0;
+}
+
+.dates {
+  color: var(--muted);
+}
+
+.service {
+  margin: 0.75rem 0;
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.service dl {
+  margin: 0.5rem 0 0;
+}
+
+.service dt {
+  font-weight: 700;
+}
+
+.service dd {
+  margin: 0 0 0.5rem;
+}
+
+.service p {
+  margin: 0.5rem 0 0;
+}

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HavaTakip gizlilik politikası</title>
+  <meta name="description" content="HavaTakip uygulaması verilerinizle ne yapar?">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Dil">
+    <a class="language" href="../en/" lang="en" hreflang="en">English</a>
+  </nav>
+  <h1>HavaTakip gizlilik politikası</h1>
+  <p class="dates">
+    Yürürlük tarihi: <time datetime="2026-12-29">29 Aralık 2026</time><br>
+    Son güncelleme: <time datetime="2026-12-29">29 Aralık 2026</time>
+  </p>
+</header>
+
+<main>
+<section id="summary" aria-labelledby="summary-title">
+  <h2 id="summary-title">Kısaca</h2>
+  <p>HavaTakip, araçla gideceğiniz yol boyunca havayı gösterir. Bunun için yolculuğunuzdaki yerleri arama, rota, harita ve hava durumu servislerine gönderir.</p>
+  <ul>
+    <li><strong>Hesap yok.</strong> Giriş yapmazsınız.</li>
+    <li><strong>Reklam ve takip yok.</strong> Verilerinizi satmayız, reklam için paylaşmayız.</li>
+    <li><strong>Kendi kullanım analizimiz ya da çökme raporumuz yok.</strong> Ancak Android’de Google’ın harita yazılımı bazı verileri kendisi toplar. Bkz. <a href="#google-maps">Google Haritalar</a>.</li>
+    <li><strong>Uygulama telefonunuzun konumunu okumaz.</strong> Yerler; yazdıklarınızdan, paylaştığınız ya da yapıştırdığınız bir Haritalar linkinden veya uygulamayı bir yolculukla açan bir linkten gelir. Böyle bir link yolculuğu hemen planlar.</li>
+    <li><strong>Mikrofon yok.</strong> Uygulama mikrofonu ya da ses tanımayı kullanmaz.</li>
+  </ul>
+</section>
+
+<section id="services" aria-labelledby="services-title">
+  <h2 id="services-title">Kime, ne gönderilir?</h2>
+  <p>Uygulamanın kendi sunucusu yoktur. Aşağıdaki servislere doğrudan cihazınızdan bağlanır.</p>
+  <ul>
+    <li><strong>Her servis</strong> IP adresinizi ve olağan istek bilgilerini de görür; örneğin saati ve belki cihazınızın dil ayarını.</li>
+    <li><strong>Uygulamanın adı ve sürümü:</strong> iPhone ve Android’de uygulama, kendi yaptığı isteklere adını ve sürümünü ekler: Photon, Google Routes, OSRM, Open-Meteo ve Google Forms’a giden isteklerde ve kısa bir Haritalar linkini açarken. Bu bilgi sizi ya da telefonunuzu tanıtmaz. Web sürümünde bunun yerine tarayıcınız kendi bilgilerini gönderir.</li>
+    <li><strong>Çerezler:</strong> uygulamanın bu istekleri çerez kullanmaz ve cihazınızdan yanıtın kopyasını saklamamasını ister. Bu, haritaları, Apple’ın rota servisini ve tarayıcınızı kapsamaz.</li>
+    <li><strong>Tam koordinatlar:</strong> yolculuğunuzdaki yerler ve duraklar rota servislerine tam koordinat ya da yer adı olarak gönderilir. Uygulama telefonunuzun konumunu okumasa da bu böyledir. Hava durumu için yol üzerindeki noktalar, yaklaşık 11 metreye yuvarlanarak gönderilir.</li>
+  </ul>
+
+  <div class="service">
+    <h3>Photon (komoot işletir): yer arama</h3>
+    <dl>
+      <dt>Ne</dt>
+      <dd>Yazdığınız metin ve sonuçların dili.</dd>
+      <dt>Ne zaman</dt>
+      <dd>Siz yazarken, üçüncü karakterden itibaren, kısa bir duraklamadan sonra. Ayrıca bir Haritalar linkinde koordinatsız bir yer adı varsa.</dd>
+    </dl>
+  </div>
+
+  <div class="service">
+    <h3>Apple Haritalar: iPhone’da rota</h3>
+    <dl>
+      <dt>Ne</dt>
+      <dd>Başlangıç, durak ve varış koordinatları, Haritalar linkinden gelen yer adları, kalkış saati ve ücretli yollarla otoyollardan kaçınılıp kaçınılmayacağı.</dd>
+      <dt>Ne zaman</dt>
+      <dd>Yolculuk planladığınızda. Daha önce de olabilir: uygulama yol süresini gösterirken ya da siz daha iyi bir kalkış saati ararken.</dd>
+    </dl>
+  </div>
+
+  <div class="service">
+    <h3>Google Routes: rota</h3>
+    <dl>
+      <dt>Ne</dt>
+      <dd>Apple’a gönderilenlerin aynısı ve ayrıca feribotlardan kaçınılıp kaçınılmayacağı.</dd>
+      <dt>Ne zaman</dt>
+      <dd>Aynı anlarda, ama yalnızca kullandığınız sürüm Google Routes ile çalışacak şekilde ayarlandıysa. iPhone’da yalnızca Apple rota veremediğinde.</dd>
+    </dl>
+  </div>
+
+  <div class="service">
+    <h3>OSRM (FOSSGIS e.V. işletir): rota</h3>
+    <dl>
+      <dt>Ne</dt>
+      <dd>Başlangıç, durak ve varış koordinatları.</dd>
+      <dt>Ne zaman</dt>
+      <dd>Aynı anlarda, yukarıdaki servisler kullandığınız sürümde yoksa ya da rota veremezse.</dd>
+    </dl>
+    <p>FOSSGIS, <a href="https://routing.openstreetmap.de/about.html">rota isteklerini sunucu günlüğüne kaydettiğini</a> söylüyor.</p>
+  </div>
+
+  <div class="service">
+    <h3>Open-Meteo: hava durumu</h3>
+    <dl>
+      <dt>Ne</dt>
+      <dd>Yol üzerindeki noktalar (yaklaşık 11 metreye yuvarlanmış) ve tahminin tarihleri.</dd>
+      <dt>Ne zaman</dt>
+      <dd>Yolculuk planladığınızda ya da daha iyi bir kalkış saati aradığınızda.</dd>
+    </dl>
+    <p>Open-Meteo, sunucu günlüklerinde koordinat bulunabileceğini ve bunların <a href="https://open-meteo.com/en/terms">90 gün sonra silindiğini</a> söylüyor.</p>
+  </div>
+
+  <div class="service">
+    <h3>Harita görüntüsü</h3>
+    <dl>
+      <dt>Kim</dt>
+      <dd>iPhone’da Apple Haritalar, Android’de Google Haritalar (Google Maps), web sürümünde OpenStreetMap.</dd>
+      <dt>Ne</dt>
+      <dd>Haritada baktığınız bölge.</dd>
+      <dt>Ne zaman</dt>
+      <dd>Haritalı tahmin ekranı açıkken.</dd>
+    </dl>
+  </div>
+
+  <div class="service" id="google-maps">
+    <h3>Android’de Google Haritalar: ek veriler</h3>
+    <p>Uygulamadaki Google harita yazılımı kendisi de veri toplar. <a href="https://developers.google.com/maps/documentation/android-sdk/play-data-disclosure">Google’a göre</a> bunlar kendi hizmetlerini geliştirmek için kullanılır:</p>
+    <ul>
+      <li>cihaz bilgileri (örneğin adı, markası, modeli ve Android sürümü) ve harita yazılımının sürümü</li>
+      <li>çökmelerle ilgili veriler</li>
+      <li>IP adresiniz</li>
+      <li>harita yazılımı için üretilen ve kullanıcılarını saymaya yarayan bir kimlik numarası</li>
+      <li>haritayı nasıl kullandığınız (örneğin kaydırma ve yakınlaştırma)</li>
+    </ul>
+    <p>Haritada bir noktaya dokunduğunuzda Google’ın kendi düğmeleri çıkabilir. Bunlar Google Haritalar’ı o yerle açar.</p>
+  </div>
+
+  <div class="service">
+    <h3>Google ya da Apple: kısa Haritalar linkleri</h3>
+    <dl>
+      <dt>Ne</dt>
+      <dd>Kısa linkin kendisi. Uygulama, rotayı okumak için linki açar. Uzun linkler cihazınızda okunur.</dd>
+      <dt>Ne zaman</dt>
+      <dd>Yalnızca kısa bir Google Haritalar ya da Apple Haritalar linki paylaştığınızda veya yapıştırdığınızda.</dd>
+    </dl>
+  </div>
+
+  <div class="service">
+    <h3>Google Forms: geri bildirim</h3>
+    <dl>
+      <dt>Ne</dt>
+      <dd>Mesajınız, türü (öneri ya da hata), uygulamanın sürümü, telefonunuzun işletim sisteminin adı ve sürümü, tarih ve saat.</dd>
+      <dt>Ne zaman</dt>
+      <dd>Yalnızca geri bildirim gönderdiğinizde. Bkz. <a href="#feedback">Geri bildirim</a>.</dd>
+    </dl>
+  </div>
+
+  <div class="service">
+    <h3>GitHub Pages: bu sayfa</h3>
+    <dl>
+      <dt>Ne</dt>
+      <dd>IP adresiniz ve olağan istek bilgileri. Bkz. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’ın gizlilik bildirimi</a>.</dd>
+      <dt>Ne zaman</dt>
+      <dd>Yalnızca bu politikayı açtığınızda.</dd>
+    </dl>
+  </div>
+
+  <div class="service">
+    <h3>Tahmini paylaşmak</h3>
+    <dl>
+      <dt>Ne</dt>
+      <dd>Başlangıç ve varış adlarını, saatleri, mesafeleri ve hava durumunu içeren bir metin.</dd>
+      <dt>Ne zaman</dt>
+      <dd>Yalnızca “Paylaş”a dokunduğunuzda ve yalnızca seçtiğiniz uygulamaya.</dd>
+    </dl>
+  </div>
+
+  <h3>Sorumluluk ve koşullar</h3>
+  <p>Uygulama her servise, yukarıda yazdığı gibi, işi için gerekeni gönderir. Android’de Google’ın harita yazılımı, yine yukarıda yazdığı gibi, kendisi de veri toplar. Her servis aldığı veriden kendisi sorumludur ve bu veriyi kendi gizlilik politikasına göre işler: <a href="https://www.apple.com/legal/privacy/">Apple</a>, <a href="https://policies.google.com/privacy">Google</a>, <a href="https://www.komoot.com/privacy">komoot</a>, <a href="https://open-meteo.com/en/terms">Open-Meteo</a>, <a href="https://www.fossgis.de/datenschutzerkl%C3%A4rung/" hreflang="de">FOSSGIS</a>, <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a>. Geri bildirim farklıdır: onu biz alır ve okuruz, Google bizim için saklar.</p>
+  <p>Yer arama (komoot’un işlettiği Photon), hava durumu servisi (Open-Meteo), OSRM rota sunucusu (FOSSGIS e.V. işletir) ve web sürümündeki OpenStreetMap harita görüntüleri ücretsiz, herkese açık servislerdir. Bunları yayımladıkları koşullara göre kullanırız; onlarla ayrı bir veri koruma sözleşmemiz yoktur.</p>
+  <p>Uygulamada Google Haritalar özellikleri vardır. Bunların kullanımı <a href="https://maps.google.com/help/terms_maps/">Google Haritalar ek koşullarına</a> ve <a href="https://policies.google.com/privacy">Google Gizlilik Politikası’na</a> tabidir.</p>
+</section>
+
+<section id="on-device" aria-labelledby="on-device-title">
+  <h2 id="on-device-title">Cihazınızda kalanlar</h2>
+  <p>Uygulama aşağıdakileri cihazınızda saklar. Saklanan bu verileri bize ya da bir servise göndermez. Ancak bir yolculuk planladığınızda o yolculuğun yerleri yukarıdaki servislere gider.</p>
+  <ul>
+    <li><strong>Son 3 yolculuğunuz:</strong> yer adları, koordinatlar, duraklar ve kaçınılacaklar (örneğin ücretli yollar). Saatler saklanmaz.</li>
+    <li><strong>Ayarlar:</strong> seçtiğiniz dil ve rehberi görüp görmediğiniz.</li>
+    <li><strong>Ana ekran widget’ındaki son yolculuk:</strong> başlangıç ve varış, saatler ve hava durumu. Android’de, yeni bir yolculuk planlayana ya da geçmişi temizleyene kadar kalır. iPhone’da widget varıştan bir saat sonra boş görünür, ama siz bu ikisinden birini yapana kadar yolculuk saklanıyor olabilir.</li>
+    <li><strong>Widget’ta yolculuk olup olmayabileceğine dair bir not.</strong> İçinde yolculuk bilgisi yoktur.</li>
+    <li><strong>iPhone’da, uygulamayla paylaştığınız metin,</strong> uygulama onu okuyana kadar.</li>
+  </ul>
+  <p>Apple Haritalar ve Google Haritalar telefonunuzda kendi geçici verilerini tutabilir. Uygulama bunları yönetemez ve silemez.</p>
+  <p>Web sürümünde yolculuk, sayfa adresinin içindedir. Bu yüzden tarayıcı geçmişinizde kalır ve sayfayı yenilediğinizde web sitesinin sunucusuna gönderilir.</p>
+  <h3>Telefon yedekleri</h3>
+  <p>Telefonunuzun kendi yedeği bu verileri kopyalayabilir:</p>
+  <ul>
+    <li><strong>Android:</strong> Google hesabınızdaki yedekte yolculuklarınız, ayarlarınız ve widget’taki yolculuk bulunabilir.</li>
+    <li><strong>iPhone:</strong> yedekte widget’taki son yolculuk ve uygulamanın henüz okumadığı paylaşılmış metin bulunabilir; son 3 yolculuğunuz ve ayarlarınız bulunmaz.</li>
+  </ul>
+  <p>Yedekleri telefonunuzun ayarlarından yönetirsiniz.</p>
+</section>
+
+<section id="deletion" aria-labelledby="deletion-title">
+  <h2 id="deletion-title">Verilerinizi nasıl silersiniz?</h2>
+  <ul>
+    <li><strong>Uygulamadaki “Geçmişi temizle”</strong> son 3 yolculuğunuzu siler ve widget’ı boşaltır. Diliniz ve rehberi gördüğünüz bilgisi kalır. Düğme, temizlenecek bir şey olduğunda ilk ekranda görünür.</li>
+    <li><strong>Uygulamayı kaldırmak</strong> telefonunuzda sakladıklarını siler. Web sürümünde, sitenin verilerini tarayıcınızdan silin.</li>
+  </ul>
+  <p><strong>Yedekler ayrıdır.</strong> Android’de uygulamayı yeniden yüklemek, son yedekteki verileri geri getirebilir. Temizlediğiniz bir yolculuk, yeni bir yedek onun yerini alana kadar o yedekte kalabilir. Yedekleri telefonunuzun ya da Google hesabınızın ayarlarından silebilirsiniz.</p>
+  <p>“Geçmişi temizle”, haritaların geçici verilerini, tarayıcı geçmişinizi ve servislerin zaten aldığı verileri silmez.</p>
+  <p>Gönderdiğiniz geri bildirim uygulamadan silinemez. Silmemizi isteyebilirsiniz: bkz. <a href="#feedback">Geri bildirim</a>.</p>
+</section>
+
+<section id="feedback" aria-labelledby="feedback-title">
+  <h2 id="feedback-title">Geri bildirim</h2>
+  <ul>
+    <li>Geri bildiriminizi yalnızca uygulamayı yürüten kişiler okuyabilir. Google onu bizim için Google Forms’ta saklar.</li>
+    <li>Geldikten 12 ay sonra sileriz.</li>
+    <li>Uygulama adınızı ya da e-posta adresinizi eklemez. Lütfen mesaja kişisel bilgi yazmayın.</li>
+  </ul>
+  <p>Geri bildiriminizin daha önce silinmesi için mesajınızın metnini ve yaklaşık gönderim tarihini yazarak <a href="#contact">bize ulaşın</a>. Bunlar olmadan mesajı bulamayız, çünkü kimin gönderdiğini bilmeyiz.</p>
+</section>
+
+<section id="security" aria-labelledby="security-title">
+  <h2 id="security-title">Güvenlik</h2>
+  <p>Uygulamanın kendi istekleri HTTPS kullanır; yani servise giderken şifrelenir.</p>
+</section>
+
+<section id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">İletişim</h2>
+  <ul>
+    <li>Uygulamanın yayıncısı: <mark>PUBLISHER_TBD</mark></li>
+    <li>E-posta: <mark>CONTACT_EMAIL_TBD</mark></li>
+    <li>Uygulamada: ilk ekrandaki 💬 düğmesi. Bu yolla gelen mesajlara yanıt veremeyiz.</li>
+  </ul>
+</section>
+
+<section id="changes" aria-labelledby="changes-title">
+  <h2 id="changes-title">Bu politikadaki değişiklikler</h2>
+  <p>Değişiklikleri bu sayfada, yeni bir “son güncelleme” tarihiyle yayımlarız. Önemli değişiklikleri uygulamanın sürüm notlarında da belirtiriz.</p>
+  <p>Bu politika Türkçe ve İngilizce olarak yayımlanır. Uygulama İspanyolca iken bağlantı İngilizce sayfayı açar.</p>
+</section>
+</main>
+</body>
+</html>

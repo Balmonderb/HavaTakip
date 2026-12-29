@@ -1,5 +1,5 @@
 # Implementation — 2026-12-23-privacy-policy
-- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1, T-3, T-4 and T-5 complete; T-2, T-6 and T-7 not started)
+- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 to T-5 complete; T-6 and T-7 not started)
 - Inputs read: task.md, design.md (section 3, plan task T-1), requirements.md (FR-21, FR-23, AC-18, AC-22, AC-23, AC-31), docs/knowledge/testing.md, installed source of expo and react-native; for T-4: design.md (section 4, tests, PR #12, PR #14 and PR #15), requirements.md (FR-13 to FR-16, AC-7, AC-9, AC-10, AC-30), installed source of expo-widgets; for T-3 and T-5: design.md (sections 1, 2, 4, 5), requirements.md (FR-10 to FR-16, FR-24, AC-5, AC-6, AC-8 to AC-13, AC-33), review.md (T-4), the SDK 58 page of expo-web-browser and its installed source, installed source of react-native (Modal) and react-native-web
 - Date: 2026-12-29
 
@@ -235,6 +235,57 @@ The web export succeeded and the headless Chrome script was run again: earlier r
 | lint | `npm run lint` | PASS | 0 | 2.5s | no problems |
 | typecheck | `npm run typecheck` | PASS | 0 | 2.2s | no errors |
 | test | `npm test` | PASS | 0 | 1.9s | 146 tests: 146 pass, 0 fail |
+
+**Overall: PASS**
+
+## T-2: policy pages and workflow
+By docs-release-engineer, 2026-12-29. The status line at the top was written before T-2.
+
+| File | Content |
+| --- | --- |
+| `docs/site/privacy/tr/index.html`, `docs/site/privacy/en/index.html` | The policy. Same structure, ids and external links in both |
+| `docs/site/privacy/style.css` | Shared, light and dark, colors from `theme.ts`. On iPhone it follows the text size setting |
+| `.github/workflows/pages.yml` | Publishes only `docs/site`, only from `main`, with the safeguards of design section 1 |
+
+**Action SHAs:** all three equal their release tags (`git ls-remote`, 2026-12-29), and these are the newest versions.
+
+**Where the text differs from the documents**
+
+| Point | Document | Page, and why |
+| --- | --- | --- |
+| Exact coordinates | design: "the points on your route are sent as exact coordinates" | The places and stops go to the route services as coordinates or as a place name (`routing.ts`, `googleRoute`). Points along the route go only to Open-Meteo, rounded (`weather.ts`) |
+| Weather requests | FR-3: no moment given | Also sent by the "better departure time" button (`suggest-button.tsx` calls `planTrip`) |
+| Language setting | design: "normal request data" includes it | "possibly": Expo's Android `fetch` source adds no language header; iPhone and browsers were not checked |
+| Google's map SDK | FR-3: "crash and performance data" | Only crashes. Google's page (updated 2026-12-16) does not name performance data |
+| Cache | FR-21 | "ask your device not to keep a copy". This is what `http.ts` does; the effect on Android is unproven until AC-25 |
+| Services table | design: "the FR-3 table" | One block per service, because a table does not fit 320 px with large text |
+
+Added beyond the requirements, from the code: "Clear history" does not delete what services already received; we cannot reply to feedback sent from the app; a web reload sends the trip to the web host (requirements, difference 7).
+
+**Checks**
+- Script: tags balanced, ids unique, internal links resolve, one `h1`, no script or comment; ids, tags and external links are the same in both pages; all names of AC-3 are present; the three approved paragraphs are word for word in the English page.
+- All 10 external addresses answer 200. An HTML5 validator was not run: the installed `tidy` is from 2006 and does not know HTML5.
+- Headless Chrome: no horizontal scrolling at 320 and 375 px with text at 16, 32 and 53 px. Light and dark looked at. Lowest text contrast 4.8.
+- `pages.yml` parses. The workflow itself was not run; that is possible only on `main`.
+
+**Open**
+- **Dates:** both dates are 2026-12-29. Set them to the publishing date before the merge.
+- **404:** `/HavaTakip/` and `/HavaTakip/privacy/` have no page. The design names none, so none was added.
+- **FOSSGIS:** its [privacy page](https://www.fossgis.de/datenschutzerkl%C3%A4rung/) could be read this time. It gives no retention time for server logs, and says that FOSSGIS cannot offer data processing agreements for its free services. The page states neither; the first remains unconfirmed.
+- **Manual:** AC-14 on a phone after publishing; VoiceOver and TalkBack.
+
+### Automated checks (T-2)
+
+- Commit: `bc532e7` on `feature/privacy-policy-pages`
+- Uncommitted changes: 4 uncommitted file(s) included: .github/workflows/pages.yml, docs/site/privacy/en/index.html, docs/site/privacy/style.css, docs/site/privacy/tr/index.html
+- Run at: 2026-12-29T20:48:58.808Z · node v26.14.0 on darwin
+- Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
+
+| Check | Command | Result | Exit | Time | Summary |
+| --- | --- | --- | --- | --- | --- |
+| lint | `npm run lint` | PASS | 0 | 1.2s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.3s | no errors |
+| test | `npm test` | PASS | 0 | 0.8s | 146 tests: 146 pass, 0 fail |
 
 **Overall: PASS**
 
