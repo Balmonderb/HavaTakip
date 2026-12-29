@@ -3,8 +3,8 @@ id: 2026-12-28-pre-release-bugs
 title: Fix five bugs found in the store readiness check
 type: bug
 track: M
-stage: 6 testing
-status: active
+stage: 9 release readiness
+status: ready-for-review
 branch: fix/pre-release-bugs
 base: main
 requested_by: Baran
@@ -40,10 +40,10 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 | 2 Requirements | manager (decision 1) | done | requirements.md |
 | 3–4 Design and plan | manager (decision 1) | done | design.md |
 | 5 Implementation | developer agent | done (rework 2) | implementation.md |
-| 6 Testing | QA agent | active | test-report.md, checks.md |
-| 7 Review | architect agent (decision 1) | approved at `7be5ebf`; rework 2 in review | review.md |
-| 8 Documentation | manager (decision 1) | – | release.md |
-| 9 Release readiness | manager | – | release.md, checks.md |
+| 6 Testing | QA agent | done | test-report.md, checks.md |
+| 7 Review | architect agent (decision 1) | approved at `a17e977` | review.md |
+| 8 Documentation | manager (decision 1) | done | release.md |
+| 9 Release readiness | manager | done | release.md, checks.md |
 
 ## Quality gates
 | Gate | Result | Evidence | Date |
@@ -51,11 +51,11 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 | G1 Requirements ready | PASS | requirements.md: 15 ACs, each with its check; no blocking question | 2026-12-28 |
 | G2 Design ready | PASS | design.md: files, order and verification per task; one writer | 2026-12-28 |
 | G3 Implementation complete | PASS | implementation.md; diff read by the manager; lint, typecheck, 105 of 105 tests rerun by the manager | 2026-12-28 |
-| G4 Automated checks pass | – | | |
-| G5 Acceptance verified | – | | |
-| G6 Review clear | – | | |
-| G7 Docs updated | – | | |
-| G8 Ready for review | – | | |
+| G4 Automated checks pass | PASS | checks.md, after merging `origin/main` (`53aadf7`) | 2026-12-29 |
+| G5 Acceptance verified | PASS for Android emulator; iOS open | test-report.md, build `a17e977`; key screenshots checked by the manager | 2026-12-29 |
+| G6 Review clear | PASS | review.md: APPROVE at `a17e977`, no open finding | 2026-12-29 |
+| G7 Docs updated | PASS | architecture.md, known-issues.md, release.md | 2026-12-29 |
+| G8 Ready for review | PASS | release.md; push and pull request wait for a stakeholder | 2026-12-29 |
 
 ## File ownership
 | Task | Files | Owner | Status |
@@ -98,13 +98,9 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 - 2026-12-29 manager: work paused at Baran's request. QA was stopped before it wrote test-report.md. From its screenshots of the `823742b` build (Android 17 emulator), read by the manager: the widget shows "Plan a trip" on a fresh install and after an update from the old build, and shows the trip after planning. The guide step "Read the forecast" fits on a small screen at normal text size (French seen). At the largest text size the French text runs under the buttons and the icon covers the step number.
 - 2026-12-29 developer: work resumed. Rework 2: guide text scrolls when it does not fit; the city moves ahead of its province.
 - 2026-12-29 manager: diff read, gates rerun (108 of 108). New APK, review of rework 2 and the rest of the device test started.
-
-## Next steps
-1. (done) Developer, rework 2: the `places.ts:59` fix with its two tests; the guide screen must stay readable at the largest text size on a small screen (for example, let it scroll).
-2. Manager: check the diff and gates, commit; architect looks at rework 2.
-3. Release engineer: new APK. Force the widget layout registry task to rerun, because Gradle does not track the widget sources and can keep an old widget.
-4. QA: finish the retest on that APK and write test-report.md. Open: AC-3, AC-5, AC-8, AC-9, the rest of AC-14, and the regression run. Look at all screenshots again, not only those named above.
-5. Manager: release.md, docs/knowledge updates proposed in review.md, final checks.md, then ask Baran about the push.
+- 2026-12-29 architect: APPROVE at `a17e977`.
+- 2026-12-29 QA: all five fixes confirmed on the Android 17 emulator. Four MINOR findings, none looks new; recorded as KI-18 to KI-20, the language menu one is KI-17.
+- 2026-12-29 manager: `origin/main` (PR #13) merged into the branch without conflicts. The tested build does not contain PR #13, which changes only `app-header.tsx`. Documentation and final checks done.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
@@ -113,4 +109,4 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
-Filled in at stage 9.
+Two rework loops. The first came from the requirement: "city before province" did not say that the city must lie in the province, so "California" went wrong. Ten live searches before writing the rule would have shown it. The second came from a longer text on a screen that did not scroll; the design should have checked that.
