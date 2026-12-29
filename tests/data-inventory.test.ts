@@ -16,7 +16,7 @@ const ROOT = new URL('../', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, ROOT), 'utf8');
 
 /** Iki listeyi karsilastirir; hata, neyin degistigini ve ne yapilacagini soyler. */
-function sameList(actual: Iterable<string>, expected: Iterable<string>, what: string) {
+function sameList(actual: Iterable<string>, expected: Iterable<string>, what: string, hint = '') {
   const now = new Set(actual);
   const known = new Set(expected);
   const added = [...now].filter((item) => !known.has(item));
@@ -25,7 +25,8 @@ function sameList(actual: Iterable<string>, expected: Iterable<string>, what: st
     added.length + removed.length === 0,
     `${what} degisti. Yeni: ${added.join(', ') || '-'}. Artik yok: ${removed.join(', ') || '-'}. ` +
       'Sirayla guncelleyin: gizlilik politikasi (docs/site/privacy, iki dil), App Store ve Google Play ' +
-      'yanitlari (taslaklar: docs/sdlc/tasks/2026-12-23-privacy-policy), sonra bu testteki liste.'
+      'yanitlari (taslaklar: docs/sdlc/tasks/2026-12-23-privacy-policy), sonra bu testteki liste.' +
+      hint
   );
 }
 
@@ -96,22 +97,28 @@ const HOSTS: Record<string, Wording> = {
 /** Sunucu adina benzeyen ama olmayan metinler. */
 const NOT_HOSTS = ['routes.duration'];
 
-/** Metindeki sunucular; https disindaki adresler semasiyla, calisirken kurulan adlar `${…}` ile doner. */
+/**
+ * Metindeki sunucular; https disindaki adresler semasiyla, semasiz olanlar `//` ile, calisirken kurulan
+ * adlar `${…}` ile doner.
+ */
 function hostsIn(node: ts.LiteralLikeNode): string[] {
   const { text } = node;
   if (/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(text)) return NOT_HOSTS.includes(text) ? [] : [text];
   const open = ts.isTemplateHead(node) || ts.isTemplateMiddle(node);
-  return [...text.matchAll(/\b([a-z][a-z0-9+.-]*):\/\/([^/\s"'<>?#\\]*)/gi)].map((match) => {
+  // Semasiz adres ya metnin basindadir ya da metnin icinde noktali bir adla baslar (`src="//ornek.com"`).
+  const pattern = /(?:\b([a-z][a-z0-9+.-]*):|(?<=^:?)|(?<=[\s"'(=])(?=\/\/[\w-]+\.))\/\/([^/\s"'<>?#\\]*)/gi;
+  return [...text.matchAll(pattern)].map((match) => {
     const [address, scheme, host] = match;
     const unknown = host === '' || (open && match.index + address.length === text.length);
-    return `${scheme === 'https' ? '' : `${scheme}://`}${host}${unknown ? '${…}' : ''}`;
+    return `${scheme === 'https' ? '' : scheme ? `${scheme}://` : '//'}${host}${unknown ? '${…}' : ''}`;
   });
 }
 
 test('koddaki her sunucu politikada adiyla gecer', () => {
   const hosts: string[] = [];
   for (const { tree } of sources) visit(tree, (node) => void (isText(node) && hosts.push(...hostsIn(node))));
-  sameList(hosts, Object.keys(HOSTS), 'Koddaki sunucular');
+  const hint = ' Metin bir sunucu degilse (ornegin noktali bir alan adi) yalnizca NOT_HOSTS listesine ekleyin.';
+  sameList(hosts, Object.keys(HOSTS), 'Koddaki sunucular', hint);
   assertCovered(HOSTS, 'services');
   for (const path of files('src', /\.css$/)) assert.doesNotMatch(read(path), /\/\/[\w-]+\./, path);
 });
@@ -123,6 +130,8 @@ const NETWORK = new Set([
   'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport', 'RTCPeerConnection', 'sendBeacon', 'importScripts',
   'openURL', 'openBrowserAsync', 'openAuthSessionAsync', 'MapView', 'tileLayer', 'WebView', 'iframe', 'prefetch',
   'requireNativeModule', 'requireOptionalNativeModule', 'NativeModules',
+  // expo-sharing: paylasilan her adresi http.ts disinda kendisi acar.
+  'getResolvedSharedPayloadsAsync', 'useIncomingShare',
 ]);
 const NETWORK_FILES = [
   'src/lib/http.ts: fetch',
@@ -184,7 +193,7 @@ const STORAGE_KEYS: Record<string, Wording> = {
   'recent-trips': { tr: `Son ${MAX_RECENT} yolculuğunuz`, en: `Your last ${MAX_RECENT} trips` },
   language: { tr: 'seçtiğiniz dil', en: 'the language you chose' },
   'tutorial-seen': { tr: 'rehberi görüp görmediğiniz', en: 'whether you have seen the guide' },
-  'widget-trip': { tr: 'Widget’ta yolculuk olup olmayabileceğine dair bir not', en: 'A note of whether the widget may hold a trip' },
+  'widget-trip': { tr: 'Widget’ta yolculuk bulunabileceğini gösteren bir not', en: 'A note of whether the widget may hold a trip' },
 };
 const OTHER_STORAGE = new Set(['localStorage', 'sessionStorage', 'indexedDB', 'cookie', 'cookieStore', 'caches']);
 
@@ -287,6 +296,9 @@ test('uygulama ayarlari izin istemez, yedek ayarini degistirmez', () => {
   for (const path of ['app.json', 'app.config.js']) {
     const found = read(path).match(/\w*UsageDescription|\w*(?<!blocked)permissions?\b|android\.permission\.\w+/gi) ?? [];
     sameList(found, [], `${path} icindeki izinler`);
+    // Politika, iPhone yedeginde son yolculuklarin ve ayarlarin bulunmadigini soyler.
+    const backup = read(path).match(/RCTAsyncStorageExcludeFromBackup/g) ?? [];
+    sameList(backup, [], `${path} icindeki iPhone yedek ayari`);
   }
   const appConfig = createRequire(import.meta.url)('../app.config.js') as (input: object) => {
     android: { allowBackup?: boolean };

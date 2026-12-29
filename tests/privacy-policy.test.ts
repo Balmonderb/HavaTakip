@@ -163,6 +163,13 @@ test('AC-19: cihazda kalanlar ve silme bolumleri yedekleri, silme bolumu Android
   }
   assert.match(text('tr', '#deletion'), /Android[^.]*yeniden yükle[^.]*geri getirebilir/);
   assert.match(text('en', '#deletion'), /Android[^.]*reinstall[^.]*may bring back/);
+  assert.match(text('tr', '#deletion'), /iPhone[^.]*yedekte[^.]*widget/);
+  assert.match(text('en', '#deletion'), /iPhone[^.]*backup[^.]*widget/);
+});
+
+test('hava durumu servisine rotanin baslangici ve sonunun da gittigi iki yerde yazar', () => {
+  assert.equal(text('tr', '#services').match(/başlangıcı ve sonu dahil/gi)?.length, 2);
+  assert.equal(text('en', '#services').match(/including its start and end/gi)?.length, 2);
 });
 
 test('silme bolumu dugmeyi uygulamadaki adiyla anlatir', () => {

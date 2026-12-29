@@ -369,6 +369,38 @@ This build had no `.env`, so Google Routes and feedback were not tried. AC-28 in
 | test | `npm test` | PASS | 0 | 0.8s | 165 tests: 165 pass, 0 fail |
 
 **Overall: PASS**
+## Rework after the whole-branch review
+By software-developer, 2026-12-30, for the five findings on `ea7f68f..d195974` in review.md.
+
+| Finding | Change |
+| --- | --- |
+| Weather gets the start and end | Both pages say so in both places ("Exact coordinates" and the Open-Meteo block) |
+| Older iPhone backups | One sentence in the deletion section of both pages, and in FR-5 |
+| Changes the inventory test missed | `getResolvedSharedPayloadsAsync` and `useIncomingShare` count as network calls; `RCTAsyncStorageExcludeFromBackup` may not appear in `app.json` or `app.config.js`; addresses without a scheme (`//host`) count as hosts |
+| Turkish widget note | "Widget’ta yolculuk bulunabileceğini gösteren bir not", in the page and in the test |
+| Harmless text taken for a host | The message of the host check now names `NOT_HOSTS` |
+
+Added beyond the findings: `privacy-policy.test.ts` checks the new weather and iPhone texts in both pages. The dates, the placeholders and the approved services paragraphs are unchanged.
+
+**Proof.** Each break was made in the real file and undone by writing the previous content back.
+- Made the tests fail: both sharing functions; the backup key as `false` and `true` in `app.json`, and in `app.config.js`; five forms of an address without a scheme; the old meaning of the widget note; each new page text removed, per language.
+- `'trip.title'` still fails, now with the hint to `NOT_HOSTS`. `'a // b'` and `'a//b.c'` pass.
+
+### Automated checks (whole-branch rework)
+
+- Commit: `1734902` on `feature/privacy-policy-pages`
+- Uncommitted changes: 4 uncommitted file(s) included: docs/site/privacy/en/index.html, docs/site/privacy/tr/index.html, tests/data-inventory.test.ts, tests/privacy-policy.test.ts
+- Run at: 2026-12-29T21:04:41.414Z · node v26.14.0 on darwin
+- Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
+
+| Check | Command | Result | Exit | Time | Summary |
+| --- | --- | --- | --- | --- | --- |
+| lint | `npm run lint` | PASS | 0 | 1.5s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.3s | no errors |
+| test | `npm test` | PASS | 0 | 0.8s | 171 tests: 171 pass, 0 fail |
+
+**Overall: PASS**
+
 ## Platform notes
 All device checks are MANUAL and have not been run.
 - iOS and Android: no cookies or cached responses after normal use (AC-25); Google and Apple short links still give the same stops, also from the EU, and feedback still arrives (AC-26). On Android this has only been checked in source code.
