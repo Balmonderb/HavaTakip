@@ -182,3 +182,44 @@ None.
 
 ## Handoff notes
 - Device checks that matter most: touches after confirming on iOS, a failed clear with VoiceOver and TalkBack, the dialog at the largest text size.
+
+# Re-review of the T-3/T-5 rework (`19d388e`)
+- Scope: the four findings above and `git diff e18606e..19d388e -- src tests`
+- Date: 2026-12-29
+
+## Verdict
+APPROVE (no BLOCKER or MAJOR). Three findings are resolved. The first is resolved on iOS by reading, but not on Android: 1 MINOR stays open.
+
+| Finding | Result |
+| --- | --- |
+| 1. Errors not announced | **Partly resolved.** iOS announces both errors. Android: see below |
+| 2. "Both run" untested | Resolved. `useClearHistory()` has three tests: order, widget fails, list fails |
+| 3. Untrue widget line | Resolved while the app runs; limit accepted, see below |
+| 4. Link error covered | Resolved; the error is above the link |
+
+**[MINOR] src/app/index.tsx:245 and src/components/privacy-link.tsx:36 - On Android the live region is probably removed**
+Problem: the new wrapper `View` has only `accessibilityLiveRegion`. React Native does not create a native view for a `View` that only affects layout, and a live region is not in its list of reasons to keep one (`ViewShadowNode.cpp:44-69`, Android's `HostPlatformViewTraitsInitializer.h`). The setting is then lost and TalkBack is not told about the error. In `suggest-button.tsx` the same pattern works on a view that also has a background color, which keeps it. Found in source, not tried on a device.
+Fix: keep the view with `collapsable={false}`, in both places.
+
+```suggestion
+<View accessibilityLiveRegion="polite" collapsable={false}>
+```
+
+Verify with TalkBack: a failed clear and a failed link are read out. implementation.md says "TalkBack reads both errors"; that is not shown yet.
+
+## Regressions checked
+- **`emptied`:** set only after the widget was really emptied and the note failed. Kept when a later clear fails, because nothing was written in between. Reset by a successful clear or a trip written to the widget. If writing a new trip fails, it stays, which is right: the widget is still empty.
+- **Rest of `use-widget-trip.ts`:** queue, clear count, order of note and widget, and return values are unchanged. Each snapshot is a plain boolean, so no render loop.
+- **Old error removed first:** if only that error kept the section on screen, the section and its dialog go in the same step. By the iOS source, the dialog is still dismissed; the clear goes on and a new failure is shown. Include this case in the touch check on iOS.
+
+## The reported limit
+Acceptable. After a full restart, the line can be untrue only if the widget was emptied and saving the note had failed (or in the two similar cases in implementation.md). It errs on the safe side: it says that data may remain, never that data is gone. The button is there, and a successful clear removes the line. No change to code or text is needed.
+
+## Checks run in this session on `19d388e`
+`npm run lint` no problems; `npm run typecheck` no errors; `npm test` `ℹ pass 146`, `ℹ fail 0`. No simulator, device, browser or build.
+
+## Security Review
+No security-relevant change: no new data, network call, link, key or dependency.
+
+## Knowledge updates proposed
+- `docs/knowledge/testing.md`: on Android, a `View` with only `accessibilityLiveRegion` needs `collapsable={false}`.

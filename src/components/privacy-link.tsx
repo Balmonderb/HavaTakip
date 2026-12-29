@@ -31,9 +31,10 @@ export function PrivacyLink() {
 
   return (
     <View>
-      {/* Baglantinin ustunde: altta olsaydi yuzen balonlar ortebilirdi. */}
+      {/* Baglantinin ustunde: altta olsaydi yuzen balonlar ortebilirdi. `collapsable` olmazsa Android bu
+          View'i hic olusturmaz ve TalkBack hatayi okumaz. */}
       {failed && (
-        <View accessibilityLiveRegion="polite">
+        <View collapsable={false} accessibilityLiveRegion="polite">
           <ThemedText
             testID="privacy-link-error"
             accessibilityRole="alert"

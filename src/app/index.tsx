@@ -243,7 +243,7 @@ export default function TripForm() {
               <ClearHistory onFailedChange={showClearFailed} />
             </View>
             {clearFailed && (
-              <View accessibilityLiveRegion="polite">
+              <View collapsable={false} accessibilityLiveRegion="polite">
                 <ThemedText
                   testID="clear-history-error"
                   accessibilityRole="alert"
