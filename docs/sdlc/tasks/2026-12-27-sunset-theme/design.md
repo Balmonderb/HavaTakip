@@ -1,7 +1,7 @@
 # Design and plan — 2026-12-27-sunset-theme
 - Agent: mobile-architect · Stage: 3–4 Design and plan · Status: complete
 - Inputs read: task.md, requirements.md, `reference/` (images and SVGs), AGENTS.md, workflow §4, docs/knowledge/{architecture,testing,decisions,known-issues}.md, the affected files in `src/`, `app.json`, `app.config.js` and `tests/`; `preview/sunset-theme` (8c097bd), `origin/fix/language-menu-voiceover` (PR #13), `origin/privacy-policy` (PR #10); installed source of expo-widgets 58.0.33, react-native-maps 1.29.11, expo-splash-screen, react-native 0.88.2, react-native-web; Expo SDK 58 docs for [splash screen](https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/), [app config](https://docs.expo.dev/versions/v58.0.0/config/app/) and [widgets](https://docs.expo.dev/versions/v58.0.0/sdk/widgets/)
-- Date: 2026-12-28
+- Date: 2026-12-28, updated by the manager on 2026-12-29: A1 to A4, T-7, T-9 and T-12 after Baran's review of `94efd28`
 
 ## Summary for Baran and balmonderb
 
@@ -20,10 +20,10 @@
 
 | # | Question | Recommendation | Needed before |
 | --- | --- | --- | --- |
-| A1 | Do you approve this design and plan (G2)? | Yes | the first code change |
-| A2 | If VoiceOver cannot read the iPhone map labels without a visible bubble, may the list alone give this information? | Yes. The same points, weather and warnings are in the list | the end of T-5 |
-| A3 | balmonderb: can you export the guide pictures larger? The files we have are too small for the big circle in the guide and would look blurry. Needed: `partly-cloudy` (light and dark) at 324 px; `pin`, `map`, `clock`, `lamp`, `chat` at 228 px | Yes. Without them we show the pictures smaller | T-8 |
-| A4 | May PR #13 (language menu for VoiceOver) be merged before step T-7? | Yes. Both change the same menu | T-7 |
+| A1 | Do you approve this design and plan (G2)? balmonderb: yes (2026-12-29). Baran: – | Yes | the first code change |
+| A2 | (balmonderb: yes, 2026-12-29. Baran: –) If VoiceOver cannot read the iPhone map labels without a visible bubble, may the list alone give this information? | Yes. The same points, weather and warnings are in the list | the end of T-5 |
+| A3 | **Settled:** balmonderb has no larger guide pictures (2026-12-29), so the guide shows them smaller: the weather picture at 72 pt, the others at 48 pt | – | – |
+| A4 | **Settled:** PR #13 (language menu for VoiceOver) was merged on 2026-12-28 | – | – |
 
 Q4 and Q7 to Q11 have no answer, so their recommendations are built.
 
@@ -189,12 +189,12 @@ One developer, one commit per task, in the order listed. Every task ends with li
 | **T-4** | App icon, adaptive layers, splash, favicon, header logo, opening screen; then a native build on both platforms and the splash measurement | `app.json`, `assets/logo/*`, `assets/images/{icon,logo,splash-icon,favicon,android-icon-*}.png`, `src/components/opening-screen.tsx`, `tests/app-icon.test.ts` | T-2 | with T-3 | AC-21 (auto); AC-22, AC-23, AC-38, opening screen in AC-30 (manual) | M |
 | **T-5** | Icon files and components, map label, both maps. **Early because it has the most unknowns.** Includes the VoiceOver trial and the Android marker check; stop and report if either fails | `assets/images/{ui,weather}/*`, `src/components/{icon,weather-icon,map-label,route-map,route-map.web}.tsx`, `tests/icons.test.ts` | T-3 | no | AC-6 (auto); map part of AC-5, AC-8, AC-9, AC-17, AC-33 (manual) | L |
 | **T-6** | Shared parts: card, error box, button with icon and `onAccent` text | `src/components/{card,error-box,button}.tsx` | T-5 | no | part of AC-4 | S |
-| **T-7** | Header and language menu: codes, no flags, drawn icons, 44-point buttons. `flag` is removed from the language list, and the flag test with it (allowed by AC-25). Keep PR #13's structure, with the backdrop beside the menu | `src/components/app-header.tsx`, `src/lib/strings.ts`, `tests/features.test.ts` | T-6, **PR #13 merged** | no | AC-11, header in AC-24, AC-26, AC-27 (manual) | S |
-| **T-8** | Guide pictures and texts, feedback window. The step-icon line of the guide test changes (allowed by AC-25). Larger guide pictures if A3 delivers them | `src/components/{tutorial,feedback-button}.tsx`, `src/lib/{guide-pictures,strings}.ts`, `src/lib/locales/*.ts`, `assets/images/guide/*`, `tests/features.test.ts` | T-7 | no | AC-18 (auto); AC-19, AC-31 (manual) | M |
+| **T-7** | Header and language menu: codes, no flags, drawn icons, 44-point buttons. `flag` is removed from the language list, and the flag test with it (allowed by AC-25). Keep PR #13's structure, with the backdrop beside the menu. Make the menu box fit all 6 languages at the largest text size (KI-17; likely cause, not tested: `menuName` has `flex: 1`) | `src/components/app-header.tsx`, `src/lib/strings.ts`, `tests/features.test.ts` | T-6 | no | AC-11, header in AC-24, AC-26, AC-27 (manual) | S |
+| **T-8** | Guide pictures and texts, feedback window. The step-icon line of the guide test changes (allowed by AC-25). Pictures at the smaller sizes (A3) | `src/components/{tutorial,feedback-button}.tsx`, `src/lib/{guide-pictures,strings}.ts`, `src/lib/locales/*.ts`, `tests/features.test.ts` | T-7 | no | AC-18 (auto); AC-19, AC-31 (manual) | M |
 | **T-9** | Plan screen: form card with bordered fields, results card, error box, recent trips, link card, time planner, share spinner | `src/app/{index,handle-share}.tsx`, `src/components/{place-input,place-results,trip-planner}.tsx`, `src/hooks/use-place-search.ts`, `tests/use-place-search.test.ts` | T-6 | no | search hook (auto); AC-34, Plan in AC-4 and AC-24 (manual) | L |
 | **T-10** | Round lamp button with label and help line | `src/components/suggest-button.tsx` | T-9 | no | AC-12, AC-13, AC-39 (manual) | S |
 | **T-11** | Result screen: boxes, note, plain summary, list rows, overlap. Removes the `SeverityColors` alias | `src/app/result.tsx`, `src/constants/theme.ts` | T-6 | no | AC-9 list, AC-17, AC-29, AC-32, Result in AC-4, AC-24 and AC-26 (manual) | M |
-| **T-12** | Widgets: colors, symbols, refresh | `src/widgets/*`, `src/hooks/use-widget-refresh.ts`, `src/app/_layout.tsx`, `tests/widget-colors.test.ts` | T-2 | could run beside T-5 to T-11, but one developer does it here | widget colors in AC-3 (auto); AC-20, AC-35, AC-36 (manual) | M |
+| **T-12** | Widgets: colors, symbols, refresh. The refresh redraws what the widget holds and never writes a trip, so an empty or cleared widget stays empty | `src/widgets/*`, `src/hooks/use-widget-refresh.ts`, `src/app/_layout.tsx`, `tests/widget-colors.test.ts` | T-2 | could run beside T-5 to T-11, but one developer does it here | widget colors in AC-3 (auto); AC-20, AC-35, AC-36 (manual) | M |
 | **T-13** | Closing: search for old colors, web export, full gates, check that `package.json` is unchanged | `tests/colors.test.ts` | all | no | AC-3, AC-25 (auto); AC-37 (command) | S |
 
 QA then runs the checks that cover all screens: AC-4, AC-5, AC-24, AC-27 and AC-30. The docs stage updates the README sections named in the requirements and `docs/knowledge/`.
@@ -213,14 +213,13 @@ QA then runs the checks that cover all screens: AC-4, AC-5, AC-24, AC-27 and AC-
 
 ## Assumptions
 - PR #11 is in this branch, and the `src/lib` files for texts, summary, weather and widget data are unchanged between `4337b86` and this branch (`git diff --stat` shows only `http.ts`, `shared-inbox.ts` and `trip.ts`).
-- If A3 is not answered, the guide shows the weather picture at 72 pt and the others at 48 pt.
+- The guide shows the weather picture at 72 pt and the others at 48 pt.
 - PNG files are made on the Mac; the Windows machine only uses the results.
 
 ## Risks and open questions
-- **A1 — blocking for implementation:** G2 approval by both stakeholders.
-- **A4 — blocking for T-7 only:** PR #13 merged first.
+- **A1 — blocking for implementation:** G2 approval by Baran.
+- **KI-15 — blocking for AC-24 on iPhone:** fixed on `fix/ios-text-size`.
 - **A2 — non-blocking now:** needed only if both VoiceOver attempts in T-5 fail. Without an answer, FR-4 and AC-9 cannot be closed in that case.
-- **A3 — non-blocking:** has a fallback.
 
 **Problems found in requirements.md** (none stops the design)
 1. The spinner in `trip-planner.tsx:272` also has no color; Impact lists only three spinners. Covered in T-9.
@@ -238,6 +237,5 @@ QA then runs the checks that cover all screens: AC-4, AC-5, AC-24, AC-27 and AC-
 - README "Logo": how to make the PNG files from `assets/logo/`.
 
 ## Handoff notes
-- Ask balmonderb for the larger guide pictures (A3) now; they are needed only in T-8.
 - Good moments for device checks: after T-4 (icon, splash), T-5 (map) and T-12 (widgets).
 - Nothing was built, and no test, lint or typecheck was run for this design. Statements about library behavior come from reading the source; the device checks above confirm them.

@@ -9,7 +9,7 @@ branch: feature/sunset-theme
 base: main
 requested_by: balmonderb
 created: 2026-12-27
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Sunset theme (Gün batımı) and new app icon
@@ -57,7 +57,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (fourth revision). Both stakeholders answered yes to Q1 and Q2, the only blocking questions. Q3 did not block G1 and is answered too | 2026-12-28 |
-| G2 Design ready | waiting for balmonderb and Baran | design.md; the plan covers all 37 active acceptance criteria | |
+| G2 Design ready | waiting for Baran | balmonderb approved on 2026-12-29 (see the feedback table). design.md; the plan covers all 37 active acceptance criteria | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
 | G5 Acceptance verified | – | | |
@@ -106,6 +106,8 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 | 2026-12-28 | Baran | Q1 yes, Q2 yes; two small changes that do not block G1: keep a sign for picked places, and remove "Baran agrees" from Q6. Not an approval to merge | small; the border change is today's behavior | stage 2, by the manager |
 | 2026-12-28 | balmonderb | "yes, make both changes, reply to Baran, then start iOS fixes" | agrees with both changes | stage 2, by the manager |
 | 2026-12-28 | balmonderb | Q3: "Chat gpt.", and for the concept picture "yes, also ChatGPT, go ahead with all three steps" | terms read by the manager's web agent; no conflict | stage 2, by the manager; design starts |
+| 2026-12-28 | Baran | review of `94efd28`: nothing blocks the design; three additions (KI-15, PR #13, PR #10) and outdated text | all valid, all made on 2026-12-29 (fifth revision) | stage 2, by the manager |
+| 2026-12-29 | balmonderb | asked to approve the design: "you can choose all problems wit agent for just my branch"; on the larger guide pictures: "I dont have bigger picture for icons" | the choice is left to the manager: design approved as recommended, A2 yes, A3 smaller pictures | G2 (Baran pending) |
 
 ## Activity log
 - 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
@@ -116,6 +118,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-28 manager: Baran answered Q1 and Q2 and asked for two small changes, both made (fourth revision). G1 PASS. Next: merge `main` into this branch, then the design.
 - 2026-12-28 manager: Q3 answered (ChatGPT) and recorded. `main` merged into this branch.
 - 2026-12-28 mobile-architect: design.md with 13 tasks. Manager checked that the plan covers every active AC, that the preview has the 38 weather files, and spot-checked claims in the code and library source; removed two outdated sentences from requirements.md. G2 needs both stakeholders.
+- 2026-12-29 manager: Baran's three points added to requirements.md and design.md, KI-17 added to T-7, `main` with PR #13 merged into this branch.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)

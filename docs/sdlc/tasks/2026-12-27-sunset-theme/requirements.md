@@ -1,7 +1,15 @@
 # Requirements — 2026-12-27-sunset-theme
 - Agent: requirements-analyst · Stage: 2 Requirements · Status: complete
 - Inputs read: task.md, the five images in `reference/`, AGENTS.md, README.md, docs/sdlc/workflow.md, docs/knowledge/{decisions,known-issues,architecture,testing}.md, docs/HavaTakip-PRD.docx, docs/HavaTakip-UX-Flow-Spec.docx, app.json, `src/` screens, components, widgets and strings on `main`; the preview branch `preview/sunset-theme` (8c097bd) as evidence only; the PR #10 requirements (scope only); PR #11 at `1a832f9` (`decisions.md` D-012, `src/hooks/`, `src/components/`, `src/app/_layout.tsx`); for the second revision, Baran's review of `8e179ad` and the source of expo-widgets 58.0.33 and react-native-maps 1.29.11
-- Date: 2026-12-27, revised four times on 2026-12-28
+- Date: 2026-12-27, revised four times on 2026-12-28, once on 2026-12-29
+
+## Changed on 2026-12-29
+**Fifth revision, after Baran's review of `94efd28`.** All three points are included:
+- the text size bug on iPhone (KI-15) is a dependency of AC-24;
+- the language menu keeps the screen reader fix from PR #13 (FR-8, AC-11);
+- what this task shares with PR #10 is listed under Dependencies, and FR-22 never brings back a cleared trip.
+
+Also: the language menu must fit the largest text sizes (KI-17, AC-11), and outdated sentences about Q1, Q2 and PR #11 are corrected.
 
 ## Changed on 2026-12-28
 
@@ -67,6 +75,7 @@ The other open questions (Q4 and Q7 to Q11, at the end) do not block approval. I
 | In the pictures | What we build |
 | --- | --- |
 | Colored warning banner with a time on the result screen | Plain text summary (FR-18) |
+| The start and destination fields without borders | Each field has a border, which also shows a picked place (FR-19) |
 | Widgets without the departure line; the small one shows only "Tahmin: 17:16" | Both dates, as today (FR-21) |
 | The old sunset road icon: app icon, opening screen and header | "Ufuktaki yol", as in [app-icon.jpg](reference/app-icon.jpg) (FR-15) |
 | Drawn weather icons in the widgets | Emoji, as today (FR-14, Q6) |
@@ -138,7 +147,7 @@ The design images are the reference for layout and color. Where they differ from
 - **FR-7** The shared text stays exactly as it is today, emoji included.
 
 **Header and lamp button**
-- **FR-8** The header button and the language menu show language codes instead of flags. The menu still shows each language's own name and marks the current one.
+- **FR-8** The header button and the language menu show language codes instead of flags. The menu still shows each language's own name and marks the current one. It keeps the structure from PR #13 (the menu beside the pressable backdrop, not inside it), and its box fits all 6 languages at the largest text size (KI-17).
 - **FR-9** The lamp button is a round button showing only the lamp. A tap does what it does today. The button also shows its label and a help line **exactly while the card above it is open**. Screen readers always hear the label. In detail:
 
   | Situation | Card | Button |
@@ -168,7 +177,7 @@ The design images are the reference for layout and color. Where they differ from
 **Widgets**
 - **FR-14** Both widgets use the theme colors in light and dark; the background is the card color. Caution and danger rows carry a text symbol as well as a color, wherever the widget shows severity per row. Weather icons stay emoji (Q6).
 - **FR-21** The content of both widgets stays as it is today, in every size, including both dates: the departure day and time under the title, and the day and time of the forecast at the bottom. The widget does not refresh its forecast itself, so without the day an old forecast would look current. Decided by balmonderb on 2026-12-28, as Baran suggested. This is today's behavior, so it is not part of Q2.
-- **FR-22** A widget that is already on the home screen changes to the right colors at the latest when the app is next opened, also from the background. The user does not have to plan a trip. This applies after the update to the new theme (both platforms) and after the phone switches between light and dark (Android; the iPhone widget should follow the phone by itself). Only the look changes: the trip, the forecast and its date stay the same. See Q10.
+- **FR-22** A widget that is already on the home screen changes to the right colors at the latest when the app is next opened, also from the background. The user does not have to plan a trip. This applies after the update to the new theme (both platforms) and after the phone switches between light and dark (Android; the iPhone widget should follow the phone by itself). Only the look changes: the trip, the forecast and its date stay the same. An empty widget stays empty: a redraw never brings back a trip that was cleared (PR #10). See Q10.
 
 **App icon and opening**
 - **FR-15** The app icon is "Ufuktaki yol" in the theme colors, as in [app-icon.jpg](reference/app-icon.jpg). It is used on both platforms, in the header, on the splash and opening screen, and as the browser tab icon (favicon). Android gets background, foreground and single-color (themed icon) layers. The drawings are [app-icon.svg](reference/app-icon.svg) and the Android layers [background](reference/app-icon-android-background.svg), [foreground](reference/app-icon-android-foreground.svg) and [single color](reference/app-icon-android-monochrome.svg). Its ground (`#A450AE`) is lighter than the splash purple, so the icon stays visible there.
@@ -207,7 +216,7 @@ Source: **D** = written or drawn in the design images. **P** = read from the pre
 
 ## Non-functional requirements
 - **NFR-1 Contrast.** In both modes: text at least 4.5:1; symbols and borders that carry meaning at least 3:1. An automated test checks the color pairs the app uses, so a later color change cannot break this unnoticed. Decorative lines and disabled controls are exempt.
-- **NFR-2 Large text.** At the largest system text size, no text is lost and every button stays reachable. PR #11's Android fixes (D-012 on its branch) stay and also cover new parts:
+- **NFR-2 Large text.** At the largest system text size, no text is lost and every button stays reachable. PR #11's Android fixes (D-012) stay and also cover new parts:
   - text on screens uses `ThemedText`, which has `key={useTextSizeKey()}`; a plain `Text`, as in the map labels, needs the same key;
   - `TextSizeProvider` stays around the app, outside the `Stack`;
   - the guide, feedback and language menu modals keep `key={scale}` (Android only) and `onShow={useModalStatusBar()}`. A new modal needs both.
@@ -227,7 +236,7 @@ Source: **D** = written or drawn in the design images. **P** = read from the pre
 | --- | --- | --- | --- |
 | AC-1 | Given the light and dark colors, when the test computes contrast for every text pair in the color table (including severity-colored text, such as the widget status line), then each is at least 4.5:1; and the test fails if a theme color is in no pair of AC-1 or AC-2 and not on a short list of exempt colors with a reason | auto | NFR-1, FR-1 |
 | AC-2 | Given the same colors, when the test checks severity symbols and field borders on the backgrounds they appear on, then each is at least 3:1 | auto | NFR-1 |
-| AC-3 | Given `app.json` and all files in `src/`, when the test searches for the old colors (`#1769C2`, `#7DB7F5`, `#2E8B57`, `#E08A00`, `#D32F2F`, `#7A7F87`, in upper or lower case), then none is found; and the widget colors equal the theme colors | auto | FR-1, FR-14 |
+| AC-3 | Given `app.json` and all files in `src/`, when the test searches for the old colors (`#1769C2`, `#7DB7F5`, `#2E8B57`, `#E08A00`, `#D32F2F`, `#7A7F87`, `#3C87F7`, in upper or lower case), then none is found; and the widget colors equal the theme colors | auto | FR-1, FR-14 |
 | AC-4 | Given each screen and overlay in scope, when opened in light and in dark, then it matches the design images, apart from the differences listed in this document; and each state in FR-20 has today's layout with the theme colors and drawn icons | phones, manual-web | FR-1, FR-6, FR-20 |
 | AC-5 | Given the app is open, when the system switches between light and dark, then colors and weather icons change without a restart | phones, manual-web | FR-2 |
 | AC-6 | Given any weather code from 0 to 99, day or night, or no forecast, when the icon is chosen, then it is the icon for the condition that `describe()` returns; over all these inputs each of the 19 icons is chosen at least once; and the light and dark files of each exist | auto | FR-5 |
@@ -235,7 +244,7 @@ Source: **D** = written or drawn in the design images. **P** = read from the pre
 | AC-8 | Given a route with good, caution and danger points and a point without a forecast, when the result opens, then list and map show the FR-3 symbols for all four, and can be read with the screen set to grayscale | phones, manual-web | FR-3 |
 | AC-9 | Given that route, when a caution or danger list row gets focus with VoiceOver or TalkBack, or a caution or danger map label gets focus with VoiceOver, then weather and severity are spoken | phones | FR-4 |
 | AC-10 | Given expected full texts saved from commit `4337b86` in each of the 6 languages, when the shared text is built for the same trips, then every text is identical, character by character. The trips: good, caution, danger and missing points; arrival on the next day; planned by arrival time, once on time and once too late | auto | FR-7 |
-| AC-11 | Given the header, when the language menu opens and another language is picked, then codes and names show, no flag shows, and all texts change; when the menu opens again, then only the new language is marked | phones, manual-web | FR-8 |
+| AC-11 | Given the header, when the language menu opens and another language is picked, then codes and names show, no flag shows, and all texts change; when the menu opens again, then only the new language is marked. With VoiceOver and TalkBack, each language and "Kapat" is a separate element, and all 6 can be reached, also at the largest text size | phones, manual-web | FR-8 |
 | AC-12 | Given the Plan screen, when the lamp is tapped, then label, help line and result card appear; when the card is closed, then only the round lamp remains | phones, manual-web | FR-9 |
 | AC-13 | Given a screen reader, when the untapped lamp gets focus, then its full label is spoken | phones | FR-9 |
 | AC-14 | Given a trip arriving the same day, and one arriving the next day, when the box values are built, then the arrival has no weekday in the first case and has it in the second | auto | FR-10 |
@@ -286,15 +295,20 @@ NFR-6 has no device check: code review (G6) confirms that no request or storage 
 
 **Dependencies**
 - **PR #11** (`fix/android-release-defects`) changes the same screens. It was merged on 2026-12-28 and is in this branch.
-- **PR #10** (privacy policy) is separate. Whichever lands second styles PR #10's link and "clear history" button with this theme.
+- **PR #13** (language menu for screen readers) was merged on 2026-12-28. FR-8 changes the same part of `app-header.tsx` and starts from that version.
+- **KI-15** (on iPhone, most text keeps its old size until a restart) must be fixed before AC-24 can pass on iPhone. The fix has its own branch, `fix/ios-text-size`; both stakeholders approved it on 2026-12-28.
+- **PR #10** (privacy policy) is separate, but it shares code with this task. Whichever lands second:
+  - styles PR #10's privacy link and "clear history" button with this theme;
+  - gives PR #10's confirmation dialog the theme and the modal rules of NFR-2;
+  - makes sure that a widget redraw (FR-22) never brings back a cleared trip. Both tasks change `src/widgets/update.ts`.
 - **New development builds** are needed on both machines to check the icon, splash and widgets.
 
 ## Conflicts with existing decisions or docs
 - **Flags (settled by Q2).** The UX spec asks for a language button and menu with flags. The design uses codes. Options: (a) codes only; (b) keep the flags. Recommendation: (a). A flag stands for a country, not a language, and it is another emoji that looks different on each phone. Both accepted (a) on 2026-12-28.
-- **💡 and 💬 on the round buttons (blocking until Baran answers Q1).** The UX spec asks for these emoji. Theme B draws the lamp and the speech bubble instead (FR-6, FR-13). Options: (a) drawn icons; (b) keep the emoji. Recommendation: (a). Accepting theme B in Q1 accepts this. The round floating shape itself matches the UX spec.
-- **Warning banner: the design images disagree with this document.** balmonderb rejected the banner on 2026-12-28, so this document wins (FR-18). Baran is asked in Q2.
+- **💡 and 💬 on the round buttons (settled by Q1).** The UX spec asks for these emoji. Theme B draws the lamp and the speech bubble instead (FR-6, FR-13). Options: (a) drawn icons; (b) keep the emoji. Recommendation: (a). Both accepted this with theme B on 2026-12-28. The round floating shape itself matches the UX spec.
+- **Warning banner: the design images disagree with this document.** balmonderb rejected the banner on 2026-12-28, so this document wins (FR-18). Baran agreed in Q2.
 - **Widget dates: the design images disagree with this document.** Decided: both dates stay (FR-21).
-- **`decisions.md` and the PRD: no conflict.** D-012 (on PR #11's branch) sets rules for text and modals; NFR-2 follows them. This theme becomes a new decision once Q1 and Q2 are answered.
+- **`decisions.md` and the PRD: no conflict.** D-012 sets rules for text and modals; NFR-2 follows them. This theme becomes a new decision after G2.
 
 ## Recommended track
 L — it changes `app.json`, needs a new native build and restyles every screen.
@@ -316,12 +330,12 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 
 ## Risks and open questions
 
-**Blocking G1**
+**Blocked G1, now answered**
 
-| # | Question | Options | Recommendation |
-| --- | --- | --- | --- |
-| Q1 | Baran: do you accept theme B (with drawn icons instead of 💡 and 💬) and the app icon "Ufuktaki yol"? (balmonderb chose the theme on 2026-12-27 and this icon on 2026-12-28) | (a) yes; (b) discuss A or C, or another icon | (a). The preview shows that the theme works on the iPhone simulator in both modes. The new icon has only been drawn, not tried on a phone |
-| Q2 | Baran: do you accept the three behavior changes (language codes, round lamp, three boxes), and do you agree to leave out the warning banner? (balmonderb, 2026-12-28: yes to the three, no to the banner) | (a) yes to all of this; (b) name what you want different, and you and balmonderb settle it together | (a). One drawback: before the first tap, a new user sees only a lamp. The guide explains it |
+| # | Question | Answer |
+| --- | --- | --- |
+| Q1 | Theme B with drawn icons instead of 💡 and 💬, and the app icon "Ufuktaki yol"? | Yes: balmonderb (theme 2026-12-27, icon 2026-12-28) and Baran (2026-12-28) |
+| Q2 | Language codes, round lamp and three boxes, without the warning banner? | Yes: balmonderb and Baran (2026-12-28). One drawback: before the first tap, a new user sees only a lamp. The guide explains it |
 
 **Blocked the merge of PR #12, now answered**
 
@@ -377,4 +391,4 @@ For the architect:
 - **Expected texts (AC-10, AC-28)** must be saved from `4337b86` before any text code changes, with a fixed time zone. The current share test accepts any icon (`.+` in `tests/lib.test.ts:325`).
 - The box values (duration, distance, arrival with weekday) belong in `src/lib/` so that AC-14 can be automated. `tripTimes` must keep its output, because the shared text uses it (AC-10).
 - Drawn pictures are needed for all 7 guide steps (FR-6). The design images show only the first one.
-- New text and modals follow the NFR-2 rules. Read D-012 on PR #11's branch, or in `decisions.md` once it is merged.
+- New text and modals follow the NFR-2 rules. Read D-012 in `decisions.md`.
