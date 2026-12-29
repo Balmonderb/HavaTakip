@@ -81,7 +81,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 
 ## Risks and blockers
 - **Overlap with PR #11** (`fix/android-release-defects`): it changes the same screens. It was merged on 2026-12-28 (`b38ffa4`), and `main` was then merged into this branch.
-- **Overlap with PR #10** (`privacy-policy`, requirements stage): it adds a privacy policy link and "clear history", which must be styled with this theme by whichever task lands second.
+- **Overlap with the privacy task** (`feature/privacy-policy-pages`; first part merged with PR #10): the clear and widget logic exists, its button, dialog, link and texts are planned. design.md, "Working with the privacy task", says what the second task does in either order.
 - **Splash color jump, seen in the preview:** on the iPhone simulator the first splash frame is slightly brighter than the app's own opening screen, although both are set to `#7A2F86`. FR-16 and AC-23 cover it; the design stage finds the cause.
 - **Preview code is not the implementation.** The branch `preview/sunset-theme` exists only on balmonderb's Mac, was made to show the theme in the simulator, and has not been through design, QA or review. The design stage may reuse it.
 
@@ -124,6 +124,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-29 manager: G2 PASS. Both agreed on 3 languages. Code waits for PR #14 and the language task.
 - 2026-12-29 manager: merged `main` (`67e5089`: PR #10, #14, #15) into the branch. balmonderb: "yes, update the theme plan now" (3 languages and current `main`; documents only). PR #16 (three languages) is still open.
 - 2026-12-29 requirements-analyst: sixth revision for 3 languages and current `main`; no new scope, new AC-40, new question Q13 for both stakeholders (sign for an incomplete forecast on the map). Manager read the diff.
+- 2026-12-29 mobile-architect: design.md revised for 3 languages, current `main`, PR #16 and the privacy branch. The approved solution and the 13 tasks stay. Manager read it, checked that every active AC has a task and that `reload()` in expo-widgets only redraws. Open: Q13 (needed before T-5). Code still waits for PR #16.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
