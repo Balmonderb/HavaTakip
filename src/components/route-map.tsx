@@ -68,14 +68,15 @@ export function RouteMap({ points, selected, onSelect }: RouteMapProps) {
         const { icon, text } = describe(point.weather);
         return (
           <Marker
-            key={`marker-${i}`}
+            // iOS'ta isaretci buyur ama kuculmez, etiket noktasindan kayar; yazi boyutu degisince yeniden kurulur.
+            key={Platform.OS === 'ios' ? `marker-${i}-${textSizeKey}` : `marker-${i}`}
             accessibilityLabel={t.weather[text]}
             coordinate={{ latitude: point.latitude, longitude: point.longitude }}
             anchor={{ x: 0.5, y: 0.5 }}
             onPress={() => onSelect(i)}
             zIndex={i === selected ? 2 : 1}>
             <View style={[styles.marker, { borderColor: color }, i === selected && styles.selected]}>
-              {/* Android: yazi boyutu ayari degisince yeniden kurulur (bkz. text-size-provider). */}
+              {/* Yazi boyutu ayari degisince yeniden kurulur (bkz. text-size-provider). */}
               <Text key={textSizeKey} style={styles.label}>
                 {icon}
                 {point.weather && ` ${Math.round(point.weather.temperature)}°`}

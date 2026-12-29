@@ -70,6 +70,8 @@ export type Trip = {
   source: Route['source'];
   /** Varisa gore planlandiysa hedeflenen varis. */
   arriveBy?: Date;
+  /** Saklanan varis hedefiyle gelir: ilk hesaplanan kalkis; oneri bundan sonraya gecemez (bkz. suggest.ts). */
+  latestDeparture?: Date;
   /** Gereken kalkis saati gecmisse true; yolculuk simdi baslar ve varis gecikir. */
   late?: boolean;
   /**

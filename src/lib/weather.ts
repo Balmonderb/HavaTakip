@@ -8,10 +8,11 @@ export type Weather = {
   code: number;
   isDay: boolean;
   temperature: number;
-  precipitation: number;
+  /** `precipitation`, `snowfall`, `gusts`: serviste deger yoksa null (0 degil). */
+  precipitation: number | null;
   precipitationProbability: number | null;
-  snowfall: number;
-  gusts: number;
+  snowfall: number | null;
+  gusts: number | null;
   visibility: number | null;
 };
 
@@ -41,10 +42,10 @@ export function weatherAt(hourly: Hourly, time: Date): Weather | null {
     code,
     temperature,
     isDay: hourly.is_day[index] !== 0,
-    precipitation: hourly.precipitation[index] ?? 0,
+    precipitation: hourly.precipitation[index] ?? null,
     precipitationProbability: hourly.precipitation_probability[index] ?? null,
-    snowfall: hourly.snowfall[index] ?? 0,
-    gusts: hourly.wind_gusts_10m[index] ?? 0,
+    snowfall: hourly.snowfall[index] ?? null,
+    gusts: hourly.wind_gusts_10m[index] ?? null,
     visibility: hourly.visibility[index] ?? null,
   };
 }
@@ -82,10 +83,22 @@ export async function fetchHourly(points: LatLon[], from: number, to: number): P
   return locations.map((location) => location.hourly);
 }
 
-/** Surus acisindan onem derecesi (WMO kodlari ve esik degerler). */
+/** Tahmin hic yok ya da yagis, kar ya da hamle degeri eksik. */
+export function isIncomplete(weather: Weather | null): boolean {
+  return !weather || weather.precipitation === null || weather.snowfall === null || weather.gusts === null;
+}
+
+/**
+ * Surus acisindan onem derecesi (WMO kodlari ve esik degerler). Once bilinen degerlere bakilir;
+ * onlar sorun gostermiyor ama veri eksikse "good" denmez, "unknown" doner.
+ */
 export function severityOf(weather: Weather | null): Severity {
   if (!weather) return 'unknown';
-  const { code, gusts, visibility, snowfall, precipitation, temperature } = weather;
+  const { code, visibility, temperature } = weather;
+  // Eksik deger hicbir esigi gecmez; eksiklik asagida ayrica degerlendirilir.
+  const gusts = weather.gusts ?? 0;
+  const snowfall = weather.snowfall ?? 0;
+  const precipitation = weather.precipitation ?? 0;
   if (
     [56, 57, 66, 67, 75, 82, 86, 95, 96, 99].includes(code) ||
     gusts >= 75 ||
@@ -103,7 +116,7 @@ export function severityOf(weather: Weather | null): Severity {
   ) {
     return 'caution';
   }
-  return 'good';
+  return isIncomplete(weather) ? 'unknown' : 'good';
 }
 
 export function describe(weather: Weather | null): { icon: string; text: WeatherKey } {
