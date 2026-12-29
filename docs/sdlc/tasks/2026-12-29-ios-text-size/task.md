@@ -3,8 +3,8 @@ id: 2026-12-29-ios-text-size
 title: Text follows the text size setting on iPhone while the app is open
 type: bug
 track: L
-stage: 8 documentation
-status: active
+stage: 9 release readiness
+status: ready-for-review
 branch: fix/ios-text-size
 base: main
 requested_by: balmonderb
@@ -63,8 +63,8 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 5 Implementation | software-developer | done | implementation.md |
 | 6 Testing | manager (simulator); no new unit test, because `node --test` cannot run these components | done | task.md, checks.md |
 | 7 Review | code-reviewer | done | review.md |
-| 8 Documentation | docs-release-engineer | in progress | release.md |
-| 9 Release readiness | docs-release-engineer, manager | – | release.md, checks.md |
+| 8 Documentation | docs-release-engineer | done | release.md |
+| 9 Release readiness | docs-release-engineer, manager | done | release.md, checks.md |
 
 ## Quality gates
 | Gate | Result | Evidence | Date |
@@ -72,11 +72,11 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | G1 Requirements ready | PASS | AC-1 to AC-7; approved by both stakeholders (see Request and Track) | 2026-12-29 |
 | G2 Design ready | PASS | "Design" above; the change was approved by both stakeholders | 2026-12-28 |
 | G3 Implementation complete | PASS | implementation.md; only the T-1 files changed | 2026-12-29 |
-| G4 Automated checks pass | – | | |
+| G4 Automated checks pass | PASS | checks.md: lint, typecheck, 92 of 92 tests | 2026-12-29 |
 | G5 Acceptance verified | PASS | "Test evidence" below; VoiceOver, a real iPhone and Android are open | 2026-12-29 |
-| G6 Review clear | – | | |
-| G7 Docs updated | – | | |
-| G8 Ready for review | – | | |
+| G6 Review clear | PASS | review.md: APPROVE; the MINOR is corrected and re-reviewed | 2026-12-29 |
+| G7 Docs updated | PASS | D-012 revised, KI-15 removed, KI-13 extended, architecture.md | 2026-12-29 |
+| G8 Ready for review | PASS | release.md. VoiceOver on a real iPhone is still open and blocks the merge | 2026-12-29 |
 
 ## Test evidence
 XCUITest on the iPhone 18 Pro simulator (iOS 27.2), development build. "Fresh" means the app was started again at that text size. The test is not in the repository.
@@ -104,6 +104,8 @@ AC-1 and AC-3 to AC-6 ran on `7cf9f46`; the forecast and map checks ran again af
 - 2026-12-29 manager: task created on branch `fix/ios-text-size` from `53aadf7`.
 - 2026-12-29 software-developer: T-1 done, committed as `7cf9f46`.
 - 2026-12-29 code-reviewer: APPROVE with 1 MINOR (iPhone map labels may move off their points). Manager confirmed it on the simulator; the developer corrected it and the manager tested it again.
+- 2026-12-29 code-reviewer: re-review of `01e1932`: APPROVE, no new findings.
+- 2026-12-29 docs-release-engineer: knowledge files and release.md done; manager read the diff. Ready for review; not pushed.
 
 ## Remaining manual steps
 - [ ] VoiceOver on a real iPhone: swipe through the plan screen from the top; "00000000" is not read (also on the forecast screen)
@@ -113,4 +115,5 @@ AC-1 and AC-3 to AC-6 ran on `7cf9f46`; the forecast and map checks ran again af
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
-Filled in at stage 9.
+- One rework loop: the text fix alone moved the map labels on iPhone. The reviewer found it by reading the map library; the first simulator check compared text sizes only, not positions.
+- Next time a view is resized inside a native map marker, compare screenshots after growing and after shrinking.

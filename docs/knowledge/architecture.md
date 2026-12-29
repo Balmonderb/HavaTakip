@@ -47,7 +47,7 @@ flowchart TB
 | `/result` | `src/app/result.tsx` | Forecast screen: `planTrip(request)` → map (`RouteMap`), one card per point, share text, widget update. |
 | `/handle-share` | `src/app/handle-share.tsx` | Receives OS share payloads (expo-sharing), stores the text in `shared-inbox`, returns to `/` with `sharedAt`. No UI. |
 | — | `src/app/+native-intent.ts` | Redirects `expo-sharing` launches to `/handle-share`. |
-| — | `src/app/_layout.tsx` | Stack navigator, theme, `LanguageProvider`, `TextSizeProvider` (Android font size, D-012), header, opening screen; registers the Apple router (`setAppleRouter`). |
+| — | `src/app/_layout.tsx` | Stack navigator, theme, `LanguageProvider`, `TextSizeProvider` (text size changes on iOS and Android, D-012), header, opening screen; registers the Apple router (`setAppleRouter`). |
 
 ```mermaid
 sequenceDiagram

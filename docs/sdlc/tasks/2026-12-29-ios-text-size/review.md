@@ -62,3 +62,15 @@ None.
 - `docs/knowledge/known-issues.md` KI-15: remove once the iOS checks pass. If the map label problem is confirmed and not fixed here, add it as its own entry.
 ## Handoff notes
 Add the map label check to AC-2 on the simulator before closing G5.
+
+## Re-review — 2026-12-29
+Scope: `git diff 7cf9f46 -- src` (commit `01e1932`, only `src/components/route-map.tsx`).
+
+**Verdict: APPROVE.** No new findings.
+
+- **[MINOR] Map labels may sit off their point: resolved.** On iOS the `Marker` key now contains the text size key, so each marker gets a new native view with fresh bounds. The manager confirmed the problem on the simulator and retested the fix there: labels sit on their points, the selected label stays highlighted and the panned map does not move. I did not repeat that check.
+- **State:** the selection comes from the `selected` prop and the camera effect depends only on `points` and `selected`, so rebuilding the markers neither loses the selection nor moves the map.
+- **Cost:** markers are rebuilt only when the text size changes.
+- **Android and web:** the Android marker key is unchanged; web uses `route-map.web.tsx`, which this change does not touch.
+- **Checks run at `01e1932`:** `npm test` `ℹ pass 92`, `ℹ fail 0`; `npx tsc --noEmit` exit 0; `npm run lint` printed no problems.
+- **Security:** no security-relevant change; only a React key changed.
