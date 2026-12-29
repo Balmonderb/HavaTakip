@@ -106,12 +106,13 @@ AC-1 and AC-3 to AC-6 ran on `7cf9f46`; the forecast and map checks ran again af
 - 2026-12-29 code-reviewer: APPROVE with 1 MINOR (iPhone map labels may move off their points). Manager confirmed it on the simulator; the developer corrected it and the manager tested it again.
 - 2026-12-29 code-reviewer: re-review of `01e1932`: APPROVE, no new findings.
 - 2026-12-29 docs-release-engineer: knowledge files and release.md done; manager read the diff. Ready for review; not pushed.
+- 2026-12-29 balmonderb: "Text size fix: push the branch, open its PR and ask Baran to review it."
 
 ## Remaining manual steps
 - [ ] VoiceOver on a real iPhone: swipe through the plan screen from the top; "00000000" is not read (also on the forecast screen)
 - [ ] Change the text size on a real iPhone with the app open
 - [ ] Android: a quick check that the text size still follows the setting
-- [ ] Push branch and open pull request (stakeholder decides)
+- [x] Push branch and open pull request (balmonderb, 2026-12-29)
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
