@@ -84,7 +84,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (22 FR, 9 NFR, 29 AC, all testable). balmonderb approved it with all decisions on 2026-12-27; Baran approved `e006295` with G1-a, G1-b, G1-c and decisions 9 and 10 in the PR #10 review | 2026-12-28 |
-| G2 Design ready | waiting | design.md (T-1 to T-7, all 29 ACs covered, no file shared by parallel tasks); needs approval from Baran and balmonderb (track L) | |
+| G2 Design ready | waiting | design.md (T-1 to T-7, all 29 ACs covered, no file shared by parallel tasks); balmonderb approved it on 2026-12-29; needs Baran's approval (track L) | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
 | G5 Acceptance verified | – | | |
@@ -139,11 +139,11 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | G1-b | How long is feedback kept, and who can read it? Recommended: 12 months, only the people who run the app | yes | 2026-12-27 | as recommended (balmonderb, Baran) |
 | G1-c | Did anyone outside the team get a build? If not, testers reinstall and no cleanup code is needed | no; before release | 2026-12-27 | no (balmonderb, Baran) |
 | 6 | Show "Clear history" also when only the widget holds a trip? Recommended: yes | no | 2026-12-27 | yes (balmonderb) |
-| P1 | Approve the design and plan (G2)? | yes | 2026-12-29 | |
-| P2 | Add one privacy manifest entry to `app.json` for the storage shared with the widget, and make a separate task for the widget and share extensions? Recommended: yes to both | before T-6 | 2026-12-29 | |
-| P3 | Add a GitHub workflow that publishes only the policy folder (an admin sets the Pages source to "GitHub Actions")? Recommended: yes | before merging | 2026-12-29 | |
-| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | |
-| P5 | Will the repository keep its name and owner after release? Decide with the app name | before the store | 2026-12-29 | |
+| P1 | Approve the design and plan (G2)? | yes | 2026-12-29 | yes (balmonderb, 2026-12-29); Baran open |
+| P2 | Add one privacy manifest entry to `app.json` for the storage shared with the widget, and make a separate task for the widget and share extensions? Recommended: yes to both | before T-6 | 2026-12-29 | yes (balmonderb, 2026-12-29); Baran open |
+| P3 | Add a GitHub workflow that publishes only the policy folder (an admin sets the Pages source to "GitHub Actions")? Recommended: yes | before merging | 2026-12-29 | yes (balmonderb, 2026-12-29); Baran open |
+| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | yes (balmonderb, 2026-12-29); Baran open |
+| P5 | Will the repository keep its name and owner after release? Decide with the app name | before the store | 2026-12-29 | open; decided with the app name |
 
 ## Stakeholder feedback
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
@@ -162,6 +162,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 2026-12-27 | balmonderb | "yes to all, push it and reply to baran" | agreed to fix in code, 12 months of feedback, no outside builds, and the clear control for a widget-only trip; push and replies authorized | G1 (Baran pending) |
 | 2026-12-28 | Baran | PR #10 review of `e006295`: G1 approved, all five decisions answered yes, nobody outside the team has a build; two text corrections (FR-14, difference 12) | both valid, made on 2026-12-29 | stage 2, by the manager |
 | 2026-12-29 | balmonderb | "you can choose all problems wit agent for just my branch" | Baran's corrections made and pushed; the design may start | stage 3 |
+| 2026-12-29 | Baran | PR #10: "both corrections are right, and G1 stays approved"; outdated G1 text in requirements.md and the PR description; a trip removed with "Clear history" must never come back on the widget (PR #12, FR-22) | text corrected; the design already covers the widget ("Working with PR #12") | stage 2, by the manager |
+| 2026-12-29 | balmonderb | "Yes to all four privacy questions. PR #10: fix the two old texts, push the design and ask Baran to approve it." | design approved, P2 to P4 yes | G2 (Baran pending) |
 
 ## Activity log
 - 2026-12-23 manager: data inventory (read-only) shown to balmonderb before any change; plan approved with answers.
@@ -182,6 +184,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-28 Baran: G1 approved.
 - 2026-12-29 manager: two corrections made, `main` merged into this branch. G1 PASS. Next: design.
 - 2026-12-29 mobile-architect: design.md complete, with five questions (P1 to P5). Manager read it and checked that every AC is covered. Waiting for both stakeholders.
+- 2026-12-29 balmonderb: approved the design and P2 to P4. Manager corrected the outdated text, pushed, and asked Baran for G2.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play

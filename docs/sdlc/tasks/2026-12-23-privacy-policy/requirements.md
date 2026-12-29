@@ -15,8 +15,8 @@ Second revision of 2026-12-27, after Baran's review of `c44d310`. They found two
 - **Store drafts corrected:** FR-17 and FR-20 now include search history. FR-20 no longer allows "no identifiers".
 - **Also changed:** Scope, FR-13 (the clear control also shows when only the widget holds a trip), FR-14, FR-18, NFR-4, NFR-9, AC-4, AC-7, AC-15, AC-16, AC-9, AC-18, AC-21. New: AC-22 to AC-29.
 
-## To decide at G1
-This revision needs approval from both Baran and balmonderb. balmonderb agreed to every recommendation below on 2026-12-27, including the clear control for a widget-only trip (FR-13). Baran's answers are open.
+## Decided at G1
+Both stakeholders agreed to every recommendation below: balmonderb on 2026-12-27, including the clear control for a widget-only trip (FR-13), and Baran on 2026-12-28. Nobody outside the team has a build (G1-c). The table shows the questions as they were asked.
 
 | # | Question | Recommendation | Who | Blocking? |
 | --- | --- | --- | --- | --- |
@@ -280,9 +280,8 @@ L: it is the app's public data statement and compliance for both stores (privacy
 
 ## Risks and open questions
 - **C-1 resolved:** disclose the OS name and version sent with feedback (balmonderb, 2026-12-23).
-- **blocking:** G1-a (fix or disclose), G1-b (feedback retention), G1-d and G1-e (decisions 9 and 10). See "To decide at G1".
-- **non-blocking:** G1-c (outside builds).
-- **answered (balmonderb, 2026-12-27; Baran can object at G1): a trip that is only on the widget.** A `havatakip://result?trip=…` link fills the widget but adds no recent trip. The clear control is therefore also shown when the widget holds a trip (FR-13, AC-9).
+- **answered (balmonderb 2026-12-27, Baran 2026-12-28):** G1-a to G1-e, all as recommended. See "Decided at G1".
+- **answered (balmonderb, 2026-12-27): a trip that is only on the widget.** A `havatakip://result?trip=…` link fills the widget but adds no recent trip. The clear control is therefore also shown when the widget holds a trip (FR-13, AC-9).
 - **non-blocking: Android is unverified.** The cookie and cache behavior on Android, before and after FR-21, comes from source code only. AC-25 is the first real check.
 - **non-blocking:** Should the clear control and the privacy link sit where FR-10, FR-13 and FR-14 propose (text button in the "recent" heading with an in-app confirm modal; footer link on the home screen)? These are proposed defaults; stakeholders can change them at G1 without affecting the rest.
 - **non-blocking (stage 3):** where the pages live. Publishing GitHub Pages from `/docs` would also publish `docs/sdlc/` and `docs/knowledge/` as web pages. The repository is public, so nothing secret is exposed, but it is untidy. A dedicated folder or a Pages workflow avoids this.
@@ -300,7 +299,7 @@ L: it is the app's public data statement and compliance for both stores (privacy
 - `decisions.md` (stage 8): decisions 1 and 5 from task.md, "clear history also resets the widget", and, if confirmed at G1, decisions 9 (Android backups stay on and are disclosed) and 10 (Data safety in scope), and "the app's own requests use no cookies and no HTTP cache" (FR-21).
 
 ## Handoff notes
-- G1 needs Baran's approval of this revision. balmonderb agreed to its decisions on 2026-12-27. C-1 is answered.
+- G1 is approved by both stakeholders (balmonderb 2026-12-27, Baran 2026-12-28). C-1 is answered.
 - Counts are now 22 FR, 9 NFR and 29 AC.
 - For the architect: decide the Pages layout and URL (repository `Balmonderb/HavaTakip`, so `https://balmonderb.github.io/HavaTakip/...`), `expo-web-browser` vs `Linking`, a cross-platform confirm (not `Alert` alone, FR-14), and how the widget is reset (`updateTimeline`/`updateSnapshot` with `EMPTY_WIDGET`). Confirm the App Privacy draft and the privacy manifest against Apple's current documentation, and the Data safety draft against Google's. Design the clear so that it wins over a running first load (FR-13). Keep `src/lib/http.ts` free of React Native imports when separating phone and web (FR-21). Smaller points to check:
   - the Android map toolbar (`toolbarEnabled`) can offer to open Google Maps;
