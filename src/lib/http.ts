@@ -11,6 +11,27 @@ export class UserError extends Error {
 
 const TIMEOUT_MS = 20000;
 
+let userAgent: string | null = null;
+
+/** Servislere gonderilen kimlik: yalnizca uygulama adi ve (biliniyorsa) surumu. */
+export const userAgentFor = (version?: string | null): string => (version ? `HavaTakip/${version}` : 'HavaTakip');
+
+/**
+ * Uygulama acilirken cagrilir; Photon, Android'in varsayilan kimligini (okhttp) reddediyor.
+ * Web'de null kalir: tarayici kendi kimligini gonderir, ozel baslik OSRM'in CORS iznine takilir.
+ */
+export function setUserAgent(value: string | null) {
+  userAgent = value;
+}
+
+/** Kimlik ayarliysa ve cagiran kendisininkini vermediyse basliklara ekler. */
+function withUserAgent(init: RequestInit): RequestInit {
+  if (!userAgent) return init;
+  const headers = new Headers(init.headers);
+  if (!headers.has('User-Agent')) headers.set('User-Agent', userAgent);
+  return { ...init, headers };
+}
+
 export async function request(url: string, init: RequestInit = {}): Promise<Response> {
   const controller = new AbortController();
   const abort = () => controller.abort();
@@ -18,7 +39,7 @@ export async function request(url: string, init: RequestInit = {}): Promise<Resp
   if (init.signal?.aborted) abort();
   init.signal?.addEventListener('abort', abort);
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
+    return await fetch(url, { ...withUserAgent(init), signal: controller.signal });
   } catch (error) {
     if (init.signal?.aborted) throw error;
     throw new UserError('network');

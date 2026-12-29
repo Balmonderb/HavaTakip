@@ -1,12 +1,13 @@
 import Constants from 'expo-constants';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { ThemedText } from '@/components/themed-text';
 import { FloatingButtonSize, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
+import { useModalStatusBar } from '@/hooks/use-modal-status-bar';
 import { useTheme } from '@/hooks/use-theme';
 import { FEEDBACK_FORM, sendFeedback, type FeedbackType } from '@/lib/feedback';
 
@@ -15,7 +16,9 @@ type Status = 'idle' | 'sending' | 'sent' | 'failed' | 'empty' | 'notConfigured'
 /** Sag alt kosedeki balon: oneri ya da hata bildirimi, Google Formuna arka planda gider. */
 export function FeedbackButton() {
   const theme = useTheme();
+  const onShow = useModalStatusBar();
   const insets = useSafeAreaInsets();
+  const { scale } = useWindowDimensions();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<FeedbackType>('suggestion');
@@ -67,10 +70,25 @@ export function FeedbackButton() {
         <ThemedText style={styles.balloonIcon}>💬</ThemedText>
       </Pressable>
 
-      <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
+      <Modal
+        // Android: ekran boyutu ayari degisince acik pencere eski genislikte kalir, yeniden kurulur.
+        key={Platform.OS === 'android' ? scale : undefined}
+        visible={open}
+        onShow={onShow}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={close}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={[styles.sheet, { backgroundColor: theme.background }]}>
+          style={[
+            styles.sheet,
+            { backgroundColor: theme.background },
+            // pageSheet yalnizca iOS'ta vardir; Android'de pencere sistem cubuklarinin altina uzanir.
+            Platform.OS === 'android' && {
+              paddingTop: insets.top + Spacing.three,
+              paddingBottom: insets.bottom + Spacing.three,
+            },
+          ]}>
           <View style={styles.titleRow}>
             <ThemedText accessibilityRole="header" style={styles.title}>
               {t.feedback.title}

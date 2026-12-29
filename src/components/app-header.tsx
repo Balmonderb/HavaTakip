@@ -1,12 +1,13 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { Tutorial } from '@/components/tutorial';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
+import { useModalStatusBar } from '@/hooks/use-modal-status-bar';
 import { useTheme } from '@/hooks/use-theme';
 import { useTutorial } from '@/hooks/use-tutorial';
 import { LANGUAGES } from '@/lib/strings';
@@ -14,9 +15,11 @@ import { LANGUAGES } from '@/lib/strings';
 /** Tum ekranlarin ustunde sabit duran logo, geri tusu ve dil secimi. */
 export function AppHeader() {
   const theme = useTheme();
+  const onShow = useModalStatusBar();
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
+  const { scale } = useWindowDimensions();
   const { language, setLanguage, t, ready } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const tutorial = useTutorial(ready);
@@ -78,35 +81,49 @@ export function AppHeader() {
         </ThemedText>
       </Pressable>
 
-      <Modal transparent visible={menuOpen} animationType="fade" onRequestClose={() => setMenuOpen(false)}>
-        {/* Menunun disina dokununca kapanir. */}
-        <Pressable accessibilityLabel={t.feedback.close} style={styles.backdrop} onPress={() => setMenuOpen(false)}>
-          <View
-            accessibilityRole="menu"
-            style={[
-              styles.menu,
-              { top: insets.top + 52, backgroundColor: theme.background, borderColor: theme.backgroundSelected },
-            ]}>
-            {LANGUAGES.map(({ code, flag, name }) => (
-              <Pressable
-                key={code}
-                accessibilityRole="menuitem"
-                accessibilityState={{ selected: code === language }}
-                onPress={() => {
-                  setLanguage(code);
-                  setMenuOpen(false);
-                }}
-                style={({ pressed }) => [
-                  styles.menuItem,
-                  (pressed || code === language) && { backgroundColor: theme.backgroundSelected },
-                ]}>
-                <ThemedText style={styles.flag}>{flag}</ThemedText>
-                <ThemedText style={styles.menuName}>{name}</ThemedText>
-                {code === language && <ThemedText themeColor="accent">✓</ThemedText>}
-              </Pressable>
-            ))}
-          </View>
-        </Pressable>
+      <Modal
+        // Android: ekran boyutu ayari degisince acik pencere eski genislikte kalir, yeniden kurulur.
+        key={Platform.OS === 'android' ? scale : undefined}
+        transparent
+        visible={menuOpen}
+        onShow={onShow}
+        animationType="fade"
+        onRequestClose={() => setMenuOpen(false)}>
+        {/* Menunun disina dokununca kapanir. Menu bunun icinde degil kardesi: icinde olursa iOS ekran okuyucusu
+            yalnizca "Kapat" ogesini gorur, dilleri gormez. */}
+        <Pressable
+          accessibilityLabel={t.feedback.close}
+          accessibilityRole="button"
+          style={styles.backdrop}
+          onPress={() => setMenuOpen(false)}
+          // Bu olmazsa iOS ekran okuyucusu ogenin ortasina dokunur; kucuk ekranda orada bir dil olabilir.
+          onAccessibilityTap={() => setMenuOpen(false)}
+        />
+        <View
+          accessibilityRole="menu"
+          style={[
+            styles.menu,
+            { top: insets.top + 52, backgroundColor: theme.background, borderColor: theme.backgroundSelected },
+          ]}>
+          {LANGUAGES.map(({ code, flag, name }) => (
+            <Pressable
+              key={code}
+              accessibilityRole="menuitem"
+              accessibilityState={{ selected: code === language }}
+              onPress={() => {
+                setLanguage(code);
+                setMenuOpen(false);
+              }}
+              style={({ pressed }) => [
+                styles.menuItem,
+                (pressed || code === language) && { backgroundColor: theme.backgroundSelected },
+              ]}>
+              <ThemedText style={styles.flag}>{flag}</ThemedText>
+              <ThemedText style={styles.menuName}>{name}</ThemedText>
+              {code === language && <ThemedText themeColor="accent">✓</ThemedText>}
+            </Pressable>
+          ))}
+        </View>
       </Modal>
       <Tutorial visible={tutorial.open} onClose={tutorial.close} />
     </View>

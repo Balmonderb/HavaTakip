@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, type ErrorBoundaryProps } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import { formatKm, formatTime } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
-import { planTrip, type Trip, type TripPoint, type TripRequest } from '@/lib/trip';
+import { parseTripRequest, planTrip, type Trip, type TripPoint } from '@/lib/trip';
 import { arrivalNote, details, shareMessage, summarize, tripTimes, tripTitle } from '@/lib/trip-text';
 import { describe } from '@/lib/weather';
 import { widgetTimeline } from '@/lib/widget-data';
@@ -20,13 +20,15 @@ import { updateTripWidget } from '@/widgets/update';
 /** `for`: hangi istegin sonucu oldugu; oneriyle yeni istek gelince eski sonuc gosterilmez. */
 type State = (({ trip: Trip } | { error: unknown }) & { for: string }) | null;
 
-function parseRequest(json: string | undefined): TripRequest | null {
-  try {
-    const request = JSON.parse(json ?? '') as TripRequest;
-    return request.origin && request.destination && request.departure ? request : null;
-  } catch {
-    return null;
-  }
+/** Ekran cizilirken hata olursa Expo Router bunu gosterir; uygulama kapanmaz, baslik kullanilabilir. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const { t } = useLanguage();
+  return (
+    <View style={styles.center}>
+      <ThemedText accessibilityRole="alert">{t.errors.unexpected}</ThemedText>
+      <Button title={t.result.retry} onPress={() => retry()} />
+    </View>
+  );
 }
 
 export default function Result() {
@@ -34,7 +36,7 @@ export default function Result() {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
   const params = useLocalSearchParams<{ trip?: string }>();
-  const request = useMemo(() => parseRequest(params.trip), [params.trip]);
+  const request = useMemo(() => parseTripRequest(params.trip), [params.trip]);
   const [state, setState] = useState<State>(null);
   const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);

@@ -10,8 +10,8 @@ HavaTakip runs entirely on the device: no backend, no accounts. Everything that 
 flowchart TB
   subgraph UI["Screens and UI (React Native, Expo Router)"]
     app["src/app/<br/>index (Plan) · result (Forecast) · handle-share · _layout"]
-    comp["src/components/<br/>trip-planner · place-input · route-map(.web) · suggest-button · feedback-button · app-header · tutorial"]
-    hooks["src/hooks/<br/>use-language · use-recent-trips · use-route-duration · use-tutorial · use-theme"]
+    comp["src/components/<br/>trip-planner · place-input · route-map(.web) · suggest-button · feedback-button · app-header · tutorial · text-size-provider"]
+    hooks["src/hooks/<br/>use-language · use-recent-trips · use-route-duration · use-tutorial · use-theme · use-text-size · use-modal-status-bar"]
     widget["src/widgets/<br/>trip-widget.ios (SwiftUI) · trip-widget.android (Compose) · update(.web)"]
   end
   subgraph LIB["src/lib/ (plain TypeScript, no React Native imports)"]
@@ -47,7 +47,7 @@ flowchart TB
 | `/result` | `src/app/result.tsx` | Forecast screen: `planTrip(request)` → map (`RouteMap`), one card per point, share text, widget update. |
 | `/handle-share` | `src/app/handle-share.tsx` | Receives OS share payloads (expo-sharing), stores the text in `shared-inbox`, returns to `/` with `sharedAt`. No UI. |
 | — | `src/app/+native-intent.ts` | Redirects `expo-sharing` launches to `/handle-share`. |
-| — | `src/app/_layout.tsx` | Stack navigator, theme, `LanguageProvider`, header, opening screen; registers the Apple router (`setAppleRouter`). |
+| — | `src/app/_layout.tsx` | Stack navigator, theme, `LanguageProvider`, `TextSizeProvider` (Android font size, D-012), header, opening screen; registers the Apple router (`setAppleRouter`). |
 
 ```mermaid
 sequenceDiagram
@@ -68,7 +68,9 @@ sequenceDiagram
   R->>U: map + cards, Share, widget update
 ```
 
-Shared Maps links: OS share sheet → `+native-intent` → `handle-share` → `shared-inbox.putShared` → Plan screen `takeShared` → `maps-link.readSharedRoute` (finds the Google/Apple Maps URL, parses stops, waypoints and avoid choices). The text is not passed as a route param because Expo Router decoded it again and broke `+` in links (see `shared-inbox.ts`).
+Shared Maps links: OS share sheet → `+native-intent` → `handle-share` → `shared-inbox.putShared` → Plan screen `takeShared` → `maps-link.readSharedRoute` (finds the Google/Apple Maps URL, parses stops, waypoints and avoid choices). The text is not passed as a route param because Expo Router decoded it again and broke `+` in links (see `shared-inbox.ts`). A blank share is ignored: Android can deliver the same share again without its text.
+
+The `trip` parameter of `/result` is untrusted: any web page can open `havatakip://result?trip=…`. `parseTripRequest` (`trip.ts`) validates every field; a new `TripRequest` field must be added there.
 
 ## `src/lib` modules
 
@@ -86,7 +88,7 @@ Shared Maps links: OS share sheet → `+native-intent` → `handle-share` → `s
 | `places.ts` | Photon place search. |
 | `geo.ts` | Haversine, timeline building and sampling along the route. |
 | `feedback.ts` | Parses `EXPO_PUBLIC_FEEDBACK_FORM_URL` (prefilled Google Form link) and posts feedback to `formResponse`. |
-| `http.ts` | `request` with a 20 s timeout; `UserError` (error key → localized message via `errorMessage`). |
+| `http.ts` | `request` with a 20 s timeout and the User-Agent `HavaTakip/<version>` on iOS and Android (`setUserAgent`, called in `_layout.tsx`): Photon refuses Android's default `okhttp/…` with HTTP 403. Not set on web, where OSRM's CORS answer does not allow the header; `UserError` (error key → localized message via `errorMessage`). |
 | `history.ts` | Recent trips (max 3) parse/add. |
 | `widget-data.ts` | Widget timeline props from trip points. |
 | `markers.ts` | Which map markers are visible. |
@@ -110,9 +112,11 @@ Shared Maps links: OS share sheet → `+native-intent` → `handle-share` → `s
 | Time picker | day chips + 15-min stepper (`trip-planner.tsx`); VoiceOver reads the new value itself | same; TalkBack gets an explicit announcement (not yet tried on a device) | same as Android |
 | Share into app | share extension (expo-sharing) | `text/plain` share intent | — |
 | Widget | SwiftUI (`trip-widget.ios.tsx`) | Jetpack Compose (`trip-widget.android.tsx`) | no-op (`update.web.ts`) |
-| Native config | `app.json` `ios`, `app.config.js` (team id) | `app.json` `android`, `app.config.js` (maps key) | `app.json` `web` |
+| Native config | `app.json` `ios`, `app.config.js` (team id) | `app.json` `android`, `app.config.js` (maps key, `configChanges`, see D-012) | `app.json` `web` |
 
 Native folders (`ios/`, `android/`) are generated (CNG); configure them through `app.json` and `app.config.js` only.
+
+A modal's pressable backdrop is a sibling behind its content, never its parent: as a parent, it hides the content from the iOS accessibility tree (`app-header.tsx`).
 
 ## Error handling
 
