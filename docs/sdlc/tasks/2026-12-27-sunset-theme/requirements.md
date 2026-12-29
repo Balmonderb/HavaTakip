@@ -5,7 +5,7 @@
 - Date: 2026-12-27, revised four times on 2026-12-28, twice on 2026-12-29
 
 ## Revision 2026-12-29
-**Sixth revision: the approved document now matches today's code and decisions.** No new scope. Only row 3 needs an answer from you (Q13).
+**Sixth revision: the approved document now matches today's code and decisions.** No new scope. Only row 3 needs an answer (Q13): balmonderb said yes, Baran is asked.
 
 | # | What changed | Reason | Your approval? |
 | --- | --- | --- | --- |
@@ -387,7 +387,7 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 | Q10 | When must a widget on the home screen get the new colors? The widget library redraws it only when the app asks. Today that is only when a result opens | (a) when the app is next opened; (b) only when the next result opens, as today; (c) at once, without opening the app, which would probably need our own native code | (a). Until then, an Android widget may stay light on a dark home screen, but it is still readable |
 | Q11 | The design draws one card of search results, below both fields. But today "Başlangıç" and "Varış" can both have open results. Which ones does the card show? | (a) those of the field the user typed in last; (b) no separate card: results stay under their own field, as in today's app and the preview | (a), as in the design |
 | Q12 | **Answered 2026-12-28.** How does a field show that a place was picked? The design has no sign for it; the preview has a green check mark | – | Baran asked to keep today's sign, and balmonderb agreed: the border changes to the main color (FR-19). No check mark, because in the list it means good weather |
-| Q13 | **New, 2026-12-29.** Since PR #14 a point can have an incomplete forecast: weather and temperature are known, but rain, snow or gusts are not. How does its map label show this? Today only the gray border does, so it looks like good weather to someone who does not see the color | (a) `?` after the temperature; (b) the question-mark icon instead of the weather icon; (c) only the gray border, as today | (a). It needs no new art and keeps the known weather. (c) goes against FR-3. The list already says "veri eksik". Widget rows stay as today, because there is little room. Answer needed before the map work, not before the first code |
+| Q13 | **New, 2026-12-29.** Since PR #14 a point can have an incomplete forecast: weather and temperature are known, but rain, snow or gusts are not. How does its map label show this? Today only the gray border does, so it looks like good weather to someone who does not see the color | (a) `?` after the temperature; (b) the question-mark icon instead of the weather icon; (c) only the gray border, as today | (a). It needs no new art and keeps the known weather. (c) goes against FR-3. The list already says "veri eksik". **balmonderb: (a), 2026-12-29; Baran: open.** Widget rows stay as today, because there is little room (balmonderb agrees; Baran asked for this decision): "–" instead of a temperature when there is no forecast, no extra sign when it is incomplete. The widget's status line then says "Tahmin eksik", unless there is a warning. Answer needed before the map work, not before the first code |
 
 **Risks**
 - **Android is untested.** Check first on the emulator: map labels (images inside map markers may appear late or stay blank; likely cause in the architect notes), the Google logo above the list, shadows, and the splash logo (Android 12 and later crops it to a circle).
@@ -408,7 +408,7 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 
 ## Handoff notes
 For the manager:
-- Ask both stakeholders Q13 and record the answer in task.md. Implementation waits for PR #16.
+- Q13: balmonderb answered (a) on 2026-12-29; record Baran's answer in task.md. Implementation waits for PR #16.
 - task.md, "Overlap with PR #10", still describes the requirements stage of the privacy task.
 
 For the architect:

@@ -5,7 +5,7 @@
 - Date: 2026-12-28, updated 2026-12-29, revised 2026-12-29
 
 ## Revision 2026-12-29
-You both approved this design at `4b933aa`. The solution and the 13 tasks stay. Only row 1 needs an answer.
+You both approved this design at `4b933aa`. The solution and the 13 tasks stay. Only row 1 needs an answer: balmonderb said yes, Baran is asked.
 
 | # | What changed | Why | Your approval? |
 | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ You both approved this design at `4b933aa`. The solution and the 13 tasks stay. 
 
 | # | Question | Recommendation | Needed before |
 | --- | --- | --- | --- |
-| Q13 | How does a map label show an incomplete forecast: (a) `?` after the temperature, (b) the question-mark icon instead of the weather icon, (c) only the gray border, as today? | (a). It keeps the known weather and needs no new art. (c) goes against FR-3 | T-5 (map) |
+| Q13 | How does a map label show an incomplete forecast: (a) `?` after the temperature, (b) the question-mark icon instead of the weather icon, (c) only the gray border, as today? | (a). It keeps the known weather and needs no new art. (c) goes against FR-3. **balmonderb: (a), and widget rows as today; Baran: open** | T-5 (map) |
 
 Settled: both approved the design (A1), and both accept that the list alone gives the information if VoiceOver cannot read the iPhone map labels (A2). The guide uses smaller pictures (A3).
 

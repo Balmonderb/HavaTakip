@@ -110,6 +110,8 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 | 2026-12-29 | balmonderb | asked to approve the design: "you can choose all problems wit agent for just my branch"; on the larger guide pictures: "I dont have bigger picture for icons" | the choice is left to the manager: design approved as recommended, A2 yes, A3 smaller pictures | G2 (Baran pending) |
 | 2026-12-29 | Baran | A1 yes (design approved, `4b933aa`), A2 yes. Proposes keeping only Turkish, English and Spanish: https://github.com/Balmonderb/HavaTakip/pull/12 | changes D-005, so both must agree; less to translate and check | separate task before T-1 |
 | 2026-12-29 | balmonderb | "yes, keep only 3 languages and post it on PR #12" | agreed by both; done after PR #14 is merged, because it changes the same language files | separate task, then stage 2 here |
+| 2026-12-29 | Baran | A1 and A2 still stand; four points to update before T-1: https://github.com/Balmonderb/HavaTakip/pull/12 | all four were already in the sixth revision; the first point also asks for a decision on the widget rows | requirements.md, design.md; Q13 open for Baran |
+| 2026-12-29 | balmonderb | "ask him to approve the map \"?\" and the widget \"–\" choices" | Q13 (a). Widget rows stay as today: "–" only when there is no forecast | Q13 answered by balmonderb |
 
 ## Activity log
 - 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
