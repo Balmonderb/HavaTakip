@@ -4,12 +4,12 @@
 - Date: 2026-12-23 · Revised: 2026-12-26, 2026-12-27, 2026-12-29 (twice; the second time by the mobile-architect, after Baran's design review)
 
 ## Changed in this revision
-**2026-12-29, after Baran's design review (G2).** Details and evidence are in design.md. Points marked *open* wait for balmonderb.
-- **Services text** (FR-22, AC-29): no longer says that we have no contract with any service, because Google's terms are one. *Open: P4.*
+**2026-12-29, after Baran's design review (G2).** Details and evidence are in design.md. balmonderb agreed to P4, P6 and P7; Baran still checks the corrected services text (P4).
+- **Services text** (FR-22, AC-29): no longer says that we have no contract with any service, because Google's terms are one. *P4.*
 - **Clear history** (FR-13, AC-7, new AC-30): a clear holds on every open Plan screen, and the app empties the widget once if it does not know what the widget holds.
 - **Three languages** (Scope, FR-11, NFR-6, AC-5, AC-6, AC-11): Turkish, English and Spanish, as agreed on PR #12.
 - **Publishing** (FR-1, FR-18, new AC-32): only from `main`, with pinned actions.
-- **Before the stores** (FR-2, FR-3, FR-18): exact coordinates explained, FOSSGIS e.V. named. New FR-23 with AC-31 (only `goo.gl/maps/` links; *open: P7*) and FR-24 with AC-33 (a line about the place search; *open: P6*).
+- **Before the stores** (FR-2, FR-3, FR-18): exact coordinates explained, FOSSGIS e.V. named. New FR-23 with AC-31 (only `goo.gl/maps/` links; P7) and FR-24 with AC-33 (a line about the place search; P6).
 
 **2026-12-29:** Baran approved G1 (`e006295`) and asked for two corrections, both made: a new modal also needs `onShow={useModalStatusBar()}` (FR-14), and PR #11 is merged (difference 12).
 
@@ -204,9 +204,9 @@ Requests and remaining policy content (added 2026-12-27)
   - that Photon (komoot), Open-Meteo, OSRM (FOSSGIS e.V.) and OpenStreetMap are free public services, used under their published terms without a separate data protection agreement;
   - that Google Maps features are subject to Google's additional terms and privacy policy.
 
-  It must not promise how the services protect data, and must not say that we have no contract with any of them: Google's Maps terms contain data protection terms. The exact text is in design.md section 1 (*open: P4*).
-- **FR-23 Short links (*open: P7*).** The app opens a `goo.gl` address only when its path starts with `/maps/`. Any other `goo.gl` link is treated as "no Maps link" and is not requested. `maps.app.goo.gl` and `maps.apple` work as before.
-- **FR-24 Search note (*open: P6*).** The Plan screen shows one short line near the place fields saying that place searches are sent to Photon while the user types.
+  It must not promise how the services protect data, and must not say that we have no contract with any of them: Google's Maps terms contain data protection terms. The exact text is in design.md section 1 (P4).
+- **FR-23 Short links (P7).** The app opens a `goo.gl` address only when its path starts with `/maps/`. Any other `goo.gl` link is treated as "no Maps link" and is not requested. `maps.app.goo.gl` and `maps.apple` work as before.
+- **FR-24 Search note (P6).** The Plan screen shows one short line near the place fields saying that place searches are sent to Photon while the user types.
 
 ## Non-functional requirements
 - **NFR-1 Placeholders impossible to miss.** On the published page, each placeholder appears literally (`CONTACT_EMAIL_TBD`, `PUBLISHER_TBD`), visually highlighted, and is not hidden in a comment. They also appear in the release checklist as blockers for both stores (FR-18).
@@ -318,7 +318,7 @@ L: it is the app's public data statement and compliance for both stores (privacy
 - **non-blocking:** "Feedback not linked to identity" depends on the Google Form keeping email collection and sign-in off (README step 3). A form owner could change that without any code change. FR-18 has a checklist line for it.
 - **non-blocking:** GitHub Pages is not enabled yet (task.md). AC-11 and AC-14 cannot pass until a stakeholder enables it.
 - **Linking each service's privacy policy** is now required (FR-22).
-- **open (design.md):** P4 services text, P6 search note, P7 `goo.gl` rule.
+- **open (design.md):** Baran checks the corrected services text (P4). P6 and P7 are answered: yes.
 
 ## Knowledge updates proposed
 - `architecture.md`: the policy URL and where it is defined; `recent-trips` can now be cleared; clearing resets the widget; which stored data OS backups include on Android and iOS (difference 10).

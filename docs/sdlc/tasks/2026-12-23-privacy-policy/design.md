@@ -1,5 +1,5 @@
 # Design and plan — 2026-12-23-privacy-policy
-- Agent: mobile-architect · Stage: 3–4 Design and plan · Status: complete, revised after Baran's review; approved by both stakeholders, except the points marked **open** below
+- Agent: mobile-architect · Stage: 3–4 Design and plan · Status: complete, revised after Baran's review; approved by both stakeholders; Baran still checks the corrected services text (P4)
 - Inputs read: task.md, requirements.md, AGENTS.md, workflow.md, docs/knowledge/{architecture,testing,decisions,known-issues}.md; the affected files in `src/`, `tests/`, `app.json`, `app.config.js`; PR #12's design.md (`4b933aa`); installed source of expo, expo-web-browser, expo-widgets, expo-router, expo-sharing, async-storage, react-native-maps, react-native-web; the generated `ios/` folder in the main checkout; the official pages listed under "Store answers"; for the revision also Baran's G2 review of PR #10, PR #14 (`e8e4308`), PR #15 (`92ce7ae`), the expo-router source and the pages linked in the text
 - Date: 2026-12-29 · Revised: 2026-12-29
 
@@ -16,7 +16,7 @@
 **Changed after Baran's review** (2026-12-29)
 
 Baran approved the design with four changes. All four are made:
-1. **Services text:** the sentence "we have no contract with them" is gone. The new text is in section 1. **balmonderb has not agreed to it yet (P4).**
+1. **Services text:** the sentence "we have no contract with them" is gone. The new text is in section 1. balmonderb agreed to it; Baran still checks the corrections (P4).
 2. **Clear history:** the recent trips now live in one shared place, so a second Plan screen cannot bring them back. The app also notes "the widget holds a trip" *before* it fills the widget, and empties the widget once if it finds no note (section 4).
 3. **Publishing:** only `main` can publish the pages, and the workflow's actions are pinned to exact versions (section 1).
 4. **Languages:** Turkish, English and Spanish only. The Spanish link opens the English page.
@@ -35,10 +35,10 @@ Also added from Baran's list for the stores: only Google **Maps** short links ar
 | P1 | Approve this design and plan (G2)? | yes, with the four changes | yes, to the first version | done |
 | P2 | Add one entry to `app.json` that tells Apple why the app shares storage with its widget, and make a separate task for the widget and share extensions? The separate task blocks the first upload to Apple, TestFlight included | yes to both | yes to both | done |
 | P3 | Add a GitHub workflow that publishes only the policy folder? | yes, with safeguards | yes | done; an admin does the settings before merging |
-| P4 | Use the new services text in section 1? It is Baran's text with corrections | **open:** please check the corrections | **open** | writing the pages (T-2) |
+| P4 | Use the new services text in section 1? It is Baran's text with corrections | **open:** please check the corrections | yes | writing the pages (T-2) |
 | P5 | Will the repository keep its name and owner after release? If unsure, use a custom domain before the first release | open | open | store submission |
-| P6 | Show one line on the Plan screen: "Place searches are sent to Photon while you type"? Recommended: yes | suggested it (here or in the guide) | **open** | T-3 |
-| P7 | Open only `goo.gl/maps/…` instead of every `goo.gl` address? Recommended: yes. Other `goo.gl` links then show "no Maps link found" | suggested it | **open** | T-1 |
+| P6 | Show one line on the Plan screen: "Place searches are sent to Photon while you type"? Recommended: yes | suggested it (here or in the guide) | yes | done |
+| P7 | Open only `goo.gl/maps/…` instead of every `goo.gl` address? Recommended: yes. Other `goo.gl` links then show "no Maps link found" | suggested it | yes | done |
 
 The pages go online only after merging, so opening the real page (AC-11, AC-14) is checked right after the merge. Before the merge you check that the link opens the correct address.
 
@@ -113,7 +113,7 @@ Nothing here was run on a phone.
   - **Exact coordinates:** "The app does not read your phone's location. The places you enter and the points on your route are sent as exact coordinates; for the weather they are rounded to about 11 meters." This explains why the store forms list "precise location".
   - **OSRM** is named with its operator, FOSSGIS e.V., and the fact that it saves requests in a log. We do not state for how long until someone has read its privacy page.
 
-**Services text (P4, open: balmonderb has not agreed yet).** English version; the Turkish page says the same:
+**Services text (P4: balmonderb agreed on 2026-12-29; Baran checks the corrections).** English version; the Turkish page says the same:
 
 > The app sends each service what it needs for its task, as listed above. On Android, Google's map software also collects data on its own, as listed above. Each service is responsible for the data it receives and handles it under its own privacy policy: [links]. Feedback is different: we receive and read it, and Google stores it for us.
 >
@@ -135,7 +135,7 @@ Links: [Apple](https://www.apple.com/legal/privacy/), [Google](https://policies.
 - **Web:** `Linking.openURL`, which opens a tab with `noopener`. `openBrowserAsync` would open a small popup window there.
 - **Failure:** Android throws when no browser exists. The component catches this and shows `errorMessage(new UserError('openPage'))` below the link. Offline, the browser shows its own page, which AC-12 allows.
 - Role `link`, height at least 48. In Spanish the label itself says that the page is in English.
-- **Search note (FR-24, P6 open):** one small line under the destination field: "Place searches are sent to Photon while you type." It is in `index.tsx`, not in `place-input.tsx`, so it appears once and not under both fields.
+- **Search note (FR-24, P6: yes):** one small line under the destination field: "Place searches are sent to Photon while you type." It is in `index.tsx`, not in `place-input.tsx`, so it appears once and not under both fields.
 
 ### 3. Requests without cookies and copies (FR-21)
 `withUserAgent` in `http.ts` becomes `withAppSettings`:
@@ -150,7 +150,7 @@ Links: [Apple](https://www.apple.com/legal/privacy/), [Google](https://policies.
 - `http.ts` stays free of React Native. `_layout.tsx` already calls `setUserAgent` on phones only, so no second switch is needed. The comment must say that `null` means "browser".
 - Source check: with `omit`, iOS sets `httpShouldHandleCookies = false` (`ExpoURLSessionTask.swift:34`) and Android uses `CookieJar.NO_COOKIES` (`NativeRequest.kt:42`).
 - Short links still work without cookies: `parseDirectionsUrl` already handles Google's consent page (`maps-link.ts`). AC-26 confirms it.
-- **Short links (FR-23, P7 open):** `toMapsUrl` in `maps-link.ts` accepts `goo.gl` only when the path starts with `/maps/`. That is the only change needed: `findMapsUrl` uses it, so other `goo.gl` links are never fetched. A path like `/maps/../x` is also refused, because `URL` resolves it first. `maps.app.goo.gl` and `maps.apple` stay as they are. Google says that [Maps links on goo.gl keep working](https://developers.googleblog.com/en/google-url-shortener-links-will-no-longer-be-available/).
+- **Short links (FR-23, P7: yes):** `toMapsUrl` in `maps-link.ts` accepts `goo.gl` only when the path starts with `/maps/`. That is the only change needed: `findMapsUrl` uses it, so other `goo.gl` links are never fetched. A path like `/maps/../x` is also refused, because `URL` resolves it first. `maps.app.goo.gl` and `maps.apple` stay as they are. Google says that [Maps links on goo.gl keep working](https://developers.googleblog.com/en/google-url-shortener-links-will-no-longer-be-available/).
 
 ### 4. Clear history (FR-13 to FR-16)
 
@@ -369,9 +369,9 @@ One commit per task. Every task ends with lint, typecheck and `npm test`.
 
 | Task | Description | Files (owned) | Depends on | Parallel? | Verifies | Size |
 | --- | --- | --- | --- | --- | --- | --- |
-| **T-1** | Request settings; only `goo.gl/maps/` links (P7). The exact-header test changes as AC-18 allows | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | P7 for the link part | with T-2 | AC-22, AC-23, AC-31 (auto) | S |
+| **T-1** | Request settings; only `goo.gl/maps/` links (P7). The exact-header test changes as AC-18 allows | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | – | with T-2 | AC-22, AC-23, AC-31 (auto) | S |
 | **T-2** | Policy pages and workflow. **Owner: docs-release-engineer**, because the developer may not write to `docs/site/` or `.github/` | `docs/site/privacy/**`, `.github/workflows/pages.yml` | P4 for the services text | with T-1, T-3 to T-5 | AC-4, AC-20, AC-21, AC-29, AC-32 (review); AC-14 (manual) | M |
-| **T-3** | Texts in Turkish, English and Spanish, and the address function | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | T-1; PR #14 and the language task merged; P6 | with T-2 | AC-5, AC-6 (auto) | S |
+| **T-3** | Texts in Turkish, English and Spanish, and the address function | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | T-1; PR #14 and the language task merged | with T-2 | AC-5, AC-6 (auto) | S |
 | **T-4** | Clear logic: both shared stores, widget functions, check before writing. The tests use a fake AsyncStorage and a fake widget, both in `fake-async-storage.ts` and registered with `registerHooks`, so `render-hook.ts` is unchanged | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | T-3 | with T-2 | AC-7, AC-30 (auto); basis for AC-9, AC-10 | M |
 | **T-5** | Dialog, clear button, link and search note (P6), placed on the Plan screen | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | T-4 | with T-2 | AC-8 to AC-13, AC-33 (manual) | M |
 | **T-6** | Manifest entry (P2: yes) | `app.json`, `tests/app-config.test.ts` | T-5 | no | test for the entry; manifest in a new iOS build (manual) | S |
@@ -404,12 +404,12 @@ Baran's list. None of it blocks the code. "In this task" is a recommendation.
 | Manifests for the widget and share extensions | yes, native config | no; separate task (P2) | software-developer |
 
 ## Assumptions
-- P4, P6 and P7 are answered as recommended. If P6 is no, FR-24 and AC-33 are dropped. If P7 is no, FR-23 and AC-31 are dropped and the policy says that any `goo.gl` link is opened.
+- Baran accepts the corrected services text (P4). P6 and P7 are answered: yes.
 - Nobody outside the team has a build (G1-c), so emptying the widget once after an update affects only testers.
 - The Pages address uses the repository name exactly as written, `HavaTakip`.
 
 ## Risks and open questions
-- **P4 — blocking** for the services text in T-2. **P6 — blocking** for T-3. **P7 — blocking** for the link part of T-1.
+- **P4 — blocking** for the services text in T-2, until Baran has checked the corrections. P6 and P7 are answered.
 - **P5 — non-blocking** now, needed before store submission.
 - **Non-blocking:** the FOSSGIS privacy page and its log retention were not read.
 - **Non-blocking:** Google's terms also say that personal data of European users must not be given to Google by the app's operator (4.4(c)(ii)). Whether typed places count is a legal question for the same advice as KVKK and GDPR.
@@ -434,5 +434,5 @@ Baran's list. None of it blocks the code. "In this task" is a recommendation.
 
 ## Handoff notes
 - Manager: please open the separate task for the extension manifests (`1C8F.1` for both, `C617.1` for the share extension), and update task.md: P1 to P7, the G2 row, decision 1 (three languages), and the ownership table (T-1 now also owns `src/lib/maps-link.ts`; T-3 owns `es.ts` only).
-- Manager: ask balmonderb about P4, P6 and P7, and ask Baran to check the corrections to the services text.
+- Manager: ask Baran to check the corrections to the services text (balmonderb agreed to P4, P6 and P7 on 2026-12-29).
 - I ran no lint, typecheck, build or repository tests; only the scratch tests named in section 4. Statements about library behavior come from reading the installed source; the device checks confirm them.

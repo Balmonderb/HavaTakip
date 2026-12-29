@@ -3,7 +3,7 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 4 design approved, points P4, P6 and P7 open
+stage: 5 implementation (T-1); P4 waits for Baran
 status: active
 branch: privacy-policy
 base: main
@@ -84,7 +84,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (22 FR, 9 NFR, 29 AC, all testable). balmonderb approved it with all decisions on 2026-12-27; Baran approved `e006295` with G1-a, G1-b, G1-c and decisions 9 and 10 in the PR #10 review | 2026-12-28 |
-| G2 Design ready | PASS, except P4, P6 and P7 | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. The tasks that need P4 (T-2), P6 (T-3) or P7 (T-1, links) wait for the answers | 2026-12-29 |
+| G2 Design ready | PASS, except P4 | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. T-2 waits until Baran has checked the services text (P4) | 2026-12-29 |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
 | G5 Acceptance verified | – | | |
@@ -95,9 +95,9 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 ## File ownership
 | Task | Files | Owner | Status |
 | --- | --- | --- | --- |
-| T-1 | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | software-developer | P7 for the links |
-| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | waits for P4 |
-| T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | software-developer | waits for P6, PR #14 and the language task |
+| T-1 | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | software-developer | next |
+| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | waits for Baran (P4) |
+| T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | software-developer | waits for PR #14 and the language task |
 | T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | after T-3 |
 | T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | after the earlier tasks |
 | T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | after the earlier tasks |
@@ -142,10 +142,10 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | P1 | Approve the design and plan (G2)? | yes | 2026-12-29 | yes (balmonderb; Baran with four changes, 2026-12-29) |
 | P2 | Add one privacy manifest entry to `app.json` for the storage shared with the widget, and make a separate task for the widget and share extensions? Recommended: yes to both | before T-6 | 2026-12-29 | yes to both (balmonderb, Baran, 2026-12-29); the separate task blocks the first upload, TestFlight included |
 | P3 | Add a GitHub workflow that publishes only the policy folder (an admin sets the Pages source to "GitHub Actions")? Recommended: yes | before merging | 2026-12-29 | yes (balmonderb; Baran with safeguards, 2026-12-29) |
-| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | first wording: Baran no. Baran's new wording: balmonderb yes (2026-12-29). It was then corrected in design.md section 1; **that version is open for both** |
+| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | first wording: Baran no. Baran's new wording: balmonderb yes (2026-12-29). It was then corrected in design.md section 1; balmonderb: yes (2026-12-29); **Baran open** |
 | P5 | Will the repository keep its name and owner after release? Decide with the app name | before the store | 2026-12-29 | open; decided with the app name |
-| P6 | One line on the Plan screen: place searches are sent to Photon while you type? Recommended: yes | before T-3 | 2026-12-29 | |
-| P7 | Open only `goo.gl/maps/` links instead of every `goo.gl` address? Recommended: yes | before T-1 (links) | 2026-12-29 | |
+| P6 | One line on the Plan screen: place searches are sent to Photon while you type? Recommended: yes | before T-3 | 2026-12-29 | yes (balmonderb, 2026-12-29; suggested by Baran) |
+| P7 | Open only `goo.gl/maps/` links instead of every `goo.gl` address? Recommended: yes | before T-1 (links) | 2026-12-29 | yes (balmonderb, 2026-12-29; suggested by Baran) |
 
 ## Stakeholder feedback
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
@@ -168,6 +168,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 2026-12-29 | balmonderb | "Yes to all four privacy questions. PR #10: fix the two old texts, push the design and ask Baran to approve it." | design approved, P2 to P4 yes | G2 (Baran pending) |
 | 2026-12-29 | Baran | PR #10 review of `9120944`: G2 approved with four changes before code, and a list for the stores | checked against code and official pages; the changes are made, the services text needed corrections | stage 3 |
 | 2026-12-29 | balmonderb | "Yes I agree" (Baran's new wording for the services) | the corrected version is shown again before use | P4 |
+| 2026-12-29 | balmonderb | "yes to all three, push it and ask Baran" (corrected services text, search note, only `goo.gl/maps/` links) | recorded as P4, P6 and P7 | T-1, T-3 |
 
 ## Activity log
 - 2026-12-23 manager: data inventory (read-only) shown to balmonderb before any change; plan approved with answers.
