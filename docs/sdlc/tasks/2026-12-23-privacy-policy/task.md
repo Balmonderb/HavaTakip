@@ -3,7 +3,7 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 5 implementation (T-1 merged); T-4 done; T-3 and T-5 in progress; T-2 waits for Baran (P4)
+stage: 5 implementation (T-1 merged); T-3, T-4 and T-5 done; T-2 in progress
 status: active
 branch: feature/privacy-policy-pages
 base: main
@@ -74,7 +74,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done, approved 2026-12-28 | requirements.md |
 | 3–4 Design and plan | mobile-architect | done; approved by both, revised after Baran's review | design.md |
-| 5 Implementation | software-developer | T-1 merged with PR #10; T-4 done; T-3 and T-5 in progress; T-2 waits for Baran (P4) | implementation.md |
+| 5 Implementation | software-developer | T-1 merged with PR #10; T-3, T-4 and T-5 done; T-2 in progress | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
 | 8 Documentation | docs-release-engineer | – | release.md |
@@ -96,7 +96,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | Task | Files | Owner | Status |
 | --- | --- | --- | --- |
 | T-1 | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | software-developer | done; phone and web checks open (AC-25 to AC-28) |
-| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | waits for Baran (P4) |
+| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | in progress |
 | T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | software-developer | in progress |
 | T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | done; device checks with the button after T-5 |
 | T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | after the earlier tasks |
@@ -198,6 +198,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-29 software-developer: T-4 done, commit `b2a7549`. code-reviewer: APPROVE, 2 MINOR. The missing test was added and fails without the guard. The web finding (a second browser tab can write cleared trips back; older than this task, web is not a release target) goes to known-issues.md at stage 8.
 - 2026-12-29 manager: T-4 on an iPhone 18 Pro simulator (iOS 27.2, `b2a7549`), installed over the version without the note. The recent trips stayed; a forecast from a recent trip filled the widget and saved the note; a language change on the forecast updated the widget; with the note removed, a `havatakip://result` link after a cold start filled the widget with the new trip. Clearing itself has only automatic tests until T-5 adds the button. Android, a real iPhone and the web version in a browser were not tried.
 - 2026-12-29 manager: PR #16 (three languages) merged by balmonderb; `main` (`ea7f68f`) merged into this branch, 136 tests pass. T-3 and T-5 start.
+- 2026-12-29 Baran, PR #12: P4 yes, the corrected services text is accepted for the policy pages. The services' terms were not checked again; a lawyer should read the full policy before the store release.
+- 2026-12-29 software-developer: T-3 (`9af587d`), T-5 (`e18606e`) and the rework after review (`19d388e`). code-reviewer: APPROVE, 2 MINOR and 2 NIT, all fixed. T-2 starts.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
