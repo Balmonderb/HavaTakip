@@ -1,9 +1,11 @@
 # Requirements — 2026-12-23-privacy-policy
-- Agent: requirements-analyst · Stage: 2 Requirements · Status: complete, waiting on the G1 decisions below
+- Agent: requirements-analyst · Stage: 2 Requirements · Status: complete, approved at G1 on 2026-12-28
 - Inputs read: task.md, AGENTS.md, README.md, docs/knowledge/decisions.md, known-issues.md, testing.md, architecture.md, docs/sdlc/workflow.md, docs/HavaTakip-PRD.docx, docs/HavaTakip-UX-Flow-Spec.docx, src/lib/{places,routing,weather,maps-link,feedback,widget-data,shared-inbox,history,http,trip-text,strings}.ts, src/lib/locales/*.ts, src/hooks/{use-recent-trips.ts,use-language.tsx,use-tutorial.ts}, src/app/{index,result}.tsx, src/components/{app-header,feedback-button,route-map,route-map.web}.tsx, src/widgets/update*.ts, modules/apple-routing/ios/AppleRoutingModule.swift, app.json, app.config.js, package.json; for the revision also src/widgets/update.ts, the installed packages cited below and the Google pages linked below; for the cookie and cache revision also Baran's review of c44d310, src/lib/http.ts and tests/http.test.ts on PR #11 (1b14059), src/app/handle-share.tsx, src/components/place-input.tsx, and the findings of four specialists passed on by the manager
-- Date: 2026-12-23 · Revised: 2026-12-26, 2026-12-27
+- Date: 2026-12-23 · Revised: 2026-12-26, 2026-12-27, 2026-12-29
 
 ## Changed in this revision
+**2026-12-29:** Baran approved G1 (`e006295`) and asked for two corrections, both made: a new modal also needs `onShow={useModalStatusBar()}` (FR-14), and PR #11 is merged (difference 12).
+
 Second revision of 2026-12-27, after Baran's review of `c44d310`. They found two gaps, and both are real.
 - **Cookies:** Google and Apple set cookies on the app's requests, and the phone sends them back later. The earlier text did not mention this.
 - **Temporary copies:** the phone keeps service responses, with search texts and coordinates, in a cache. "Clear history" does not remove them.
@@ -69,7 +71,7 @@ The original inventory is correct, with these differences and additions (10 and 
 
     [Android Auto Backup](https://developer.android.com/identity/data/autobackup) stores the data in the user's own Google Drive, keeps only the latest backup and restores it on reinstall. So trips can come back after an uninstall and reinstall, and a trip cleared in the app can stay in the last backup until the next one replaces it.
 11. **Google's map SDK on Android collects its own data.** By [Google's disclosure](https://developers.google.com/maps/documentation/android-sdk/play-data-disclosure), it automatically collects device and OS details (OS version, device name, model, brand, form factor, SDK version), stack traces and crash metrics, the IP address, and a pseudonymous SDK identifier used to count daily active users. It also collects map interactions (panning, zooming) when the camera APIs are used, which the app does (`route-map.tsx:29`, `fitToCoordinates`).
-12. **The app names itself to the services it calls (PR #11, not merged yet).** On iOS and Android, every request sent through `request()` carries the header `User-Agent: HavaTakip/<app version>` (`src/lib/http.ts` and `src/app/_layout.tsx` on branch `fix/android-release-defects`). Photon refuses Android's default identity, so place search on Android needs it.
+12. **The app names itself to the services it calls (PR #11, merged on 2026-12-28).** On iOS and Android, every request sent through `request()` carries the header `User-Agent: HavaTakip/<app version>` (`src/lib/http.ts` and `src/app/_layout.tsx`). Photon refuses Android's default identity, so place search on Android needs it.
     - **Receives it:** Photon, Google Routes, OSRM, Open-Meteo, Google Forms, and Google or Apple when a shortened Maps link is opened.
     - **Does not:** Apple MapKit and the map displays, which do not use `request()`; and the web version, where the browser sends its own identity.
     - The header holds only the app name and version: no device, OS, user or install identifier. It is the same for everyone on the same version.
@@ -144,7 +146,7 @@ In-app link
 Clear history
 - **FR-13** A "Clear history" control is shown next to the recent trips on the home screen when at least one recent trip exists, and also when there are no recent trips but the widget holds one (for example after a `havatakip://result?trip=…` link). Stage 3 decides where it sits in that case and how the app knows what the widget holds. **Proposed default:** a small text button in the "recent" heading row. On activation, it removes AsyncStorage `recent-trips` and empties the recent list on screen immediately, without a restart.
   **Clear wins over the first load:** if clear is issued while the first read of `recent-trips` is still running, the late result is discarded, the list stays empty and storage stays cleared. This is a requirement on the hook. In the UI the case is narrow, because the control is hidden until the list has a trip; it is reachable only if a trip is remembered before the load ends.
-- **FR-14 (confirmation, proposed default)** Clearing asks for confirmation first, with "Clear" (destructive) and "Cancel"; Cancel changes nothing. The confirmation must really work on web. Note that React Native's `Alert` with buttons does nothing on react-native-web, so the web path needs its own confirm (for example an in-app modal, which also suits iOS and Android). A full-screen modal needs `key={scale}` on Android (D-012, PR #11). After clearing, the recent section disappears; no extra toast is required.
+- **FR-14 (confirmation, proposed default)** Clearing asks for confirmation first, with "Clear" (destructive) and "Cancel"; Cancel changes nothing. The confirmation must really work on web. Note that React Native's `Alert` with buttons does nothing on react-native-web, so the web path needs its own confirm (for example an in-app modal, which also suits iOS and Android). A new modal needs `key={scale}` on Android and `onShow={useModalStatusBar()}` (D-012); without the second, the status bar icons are white on white on Android 12–14 in the light theme. If it has a pressable backdrop, that is a sibling behind the content, never its parent (`docs/knowledge/architecture.md`). After clearing, the recent section disappears; no extra toast is required.
 - **FR-15 Widget.** Clearing history also sets the home-screen widget to its empty state (`EMPTY_WIDGET`) on iOS and Android, and does nothing on web. Reason: the widget shows the last trip's place names and time; on Android it shows them indefinitely (difference 2), so leaving it would keep "history" visible after the user asked to clear it. The next trip the user plans fills the widget again as today.
 - **FR-16 Kept.** Clearing history keeps `language` and `tutorial-seen` (these are settings, not history) and does not affect the planned trip on screen or the in-memory route cache.
 
@@ -269,7 +271,7 @@ L: it is the app's public data statement and compliance for both stores (privacy
 - The effective date is the date the page is first published. Stage 8 sets it, and the docs agent updates it if text changes before merge.
 - A Google Routes key may be present in a release build, so the policy describes Google Routes as "if used".
 - A Google Maps Android key will be set for the Android release, so the policy covers Google Maps on Android and what its SDK collects.
-- PR #11 is merged before FR-21 is implemented and before the policy is published. If the header changes, FR-3 and AC-21 follow the code that ships (NFR-9).
+- PR #11 is merged, so FR-21 can be implemented. If the header changes, FR-3 and AC-21 follow the code that ships (NFR-9).
 - No one outside the team has a build (G1-c; balmonderb, 2026-12-27).
 - The Android release goes to a Google Play track that requires the Data safety form (closed, open or production), not only internal testing.
 - Android backups stay on (Expo's default); the policy describes them instead of the app turning them off.

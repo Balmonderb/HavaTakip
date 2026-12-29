@@ -3,13 +3,13 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 2 requirements
-status: waiting-stakeholder
+stage: 3 design
+status: active
 branch: privacy-policy
 base: main
 requested_by: balmonderb
 created: 2026-12-23
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 
 # Privacy policy for the App Store, with an in-app link and clear history
@@ -72,7 +72,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | Stage | Owner | Status | Artifact |
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
-| 2 Requirements | requirements-analyst | revised 2026-12-26 after Baran's review 2026-12-27 for the app version, and 2026-12-27 again for cookies and the HTTP cache; balmonderb agreed to its decisions; awaiting Baran's G1 approval | requirements.md |
+| 2 Requirements | requirements-analyst | done, approved 2026-12-28 | requirements.md |
 | 3–4 Design and plan | mobile-architect | – | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
@@ -83,7 +83,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
-| G1 Requirements ready | waiting | requirements.md complete (22 FR, 9 NFR, 29 AC after the second 2026-12-27 revision, all testable; manager verified feedback-button.tsx:42 and update.ts:15). C-1 answered and requirements approved by balmonderb (2026-12-23). Baran's review found 3 issues; requirements revised. balmonderb approved the revised version, with decisions 9 and 10 (2026-12-27, `c44d310`). Baran's second review found 2 more gaps; requirements revised again. balmonderb agreed to all its recommendations (2026-12-27). Waiting on Baran's approval, including G1-a and G1-b (track L) | 2026-12-27 |
+| G1 Requirements ready | PASS | requirements.md (22 FR, 9 NFR, 29 AC, all testable). balmonderb approved it with all decisions on 2026-12-27; Baran approved `e006295` with G1-a, G1-b, G1-c and decisions 9 and 10 in the PR #10 review | 2026-12-28 |
 | G2 Design ready | – | needs approval from Baran and balmonderb (track L) | |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
@@ -106,10 +106,10 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 5 | App Privacy: location = app functionality, not linked to identity, no tracking; feedback = user content, not linked, no tracking. To be confirmed against Apple's current rules at stage 3 | balmonderb | 2026-12-23 | at stage 8 |
 | 7 | C-1: feedback's OS name and version are disclosed in the policy and App Privacy answers; the payload is unchanged | balmonderb | 2026-12-23 | at stage 8 (README "Geri bildirim") |
 | 8 | Defaults accepted: clear button in the "recent" heading with a confirm that works on web; clearing empties the widget and keeps language and tutorial-seen; privacy link at most 2 taps from home; tr → Turkish page, other languages → English | balmonderb | 2026-12-23 | no (task only) |
-| 9 | Backups: the policy says the data may be in the phone's OS backup; `allowBackup` stays at its default (no `app.json` change) | proposed by manager from Baran's options; confirmed by balmonderb 2026-12-27, Baran pending | 2026-12-26 | no (task only) |
+| 9 | Backups: the policy says the data may be in the phone's OS backup; `allowBackup` stays at its default (no `app.json` change) | proposed by manager from Baran's options; confirmed by balmonderb 2026-12-27 and Baran 2026-12-28 | 2026-12-26 | no (task only) |
 | 10 | Google Play Data safety draft and Play Console steps are in scope | requested by Baran; confirmed by balmonderb 2026-12-27 | 2026-12-26 | at stage 8 |
-| 11 | The app's own requests use no cookies and no HTTP cache (FR-21), instead of disclosing them | proposed by manager from Baran's options; confirmed by balmonderb 2026-12-27, Baran pending (G1-a) | 2026-12-27 | at stage 8 |
-| 12 | Feedback is deleted 12 months after it arrives; only the people who run the app can read it | proposed by manager; confirmed by balmonderb 2026-12-27, Baran pending (G1-b) | 2026-12-27 | no (task only) |
+| 11 | The app's own requests use no cookies and no HTTP cache (FR-21), instead of disclosing them | proposed by manager from Baran's options; confirmed by balmonderb 2026-12-27 and Baran 2026-12-28 (G1-a) | 2026-12-27 | at stage 8 |
+| 12 | Feedback is deleted 12 months after it arrives; only the people who run the app can read it | proposed by manager; confirmed by balmonderb 2026-12-27 and Baran 2026-12-28 (G1-b) | 2026-12-27 | no (task only) |
 | 13 | "Clear history" is also shown when only the widget holds a trip | confirmed by balmonderb 2026-12-27 | 2026-12-27 | no (task only) |
 | 6 | If voice input (PR #5) returns, the policy and App Privacy answers must be updated | balmonderb | 2026-12-23 | at stage 8 (known-issues or decision) |
 
@@ -128,9 +128,9 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 4 | App Privacy answers | yes | 2026-12-23 | manager's recommendation, confirm at stage 3 (balmonderb) |
 | C-1 | Feedback also sends the OS name and version (`feedback-button.tsx:42`), which the PRD and README leave out. Disclose it (recommended, no code change) or remove it from the payload? | yes | 2026-12-23 | disclose in the policy and App Privacy answers; no code change (balmonderb, 2026-12-23) |
 | 5 | Accept the proposed defaults: clear button in the "recent" heading with an in-app confirm (works on web), privacy link at most 2 taps from home, tr → Turkish page and other languages → English, clearing also empties the widget | no | 2026-12-23 | accepted as proposed (balmonderb, 2026-12-23) |
-| G1-a | Fix cookies and the HTTP cache in code (recommended), or disclose them? | yes | 2026-12-27 | fix in code (balmonderb); Baran: – |
-| G1-b | How long is feedback kept, and who can read it? Recommended: 12 months, only the people who run the app | yes | 2026-12-27 | as recommended (balmonderb); Baran: – |
-| G1-c | Did anyone outside the team get a build? If not, testers reinstall and no cleanup code is needed | no; before release | 2026-12-27 | no (balmonderb) |
+| G1-a | Fix cookies and the HTTP cache in code (recommended), or disclose them? | yes | 2026-12-27 | fix in code (balmonderb, Baran) |
+| G1-b | How long is feedback kept, and who can read it? Recommended: 12 months, only the people who run the app | yes | 2026-12-27 | as recommended (balmonderb, Baran) |
+| G1-c | Did anyone outside the team get a build? If not, testers reinstall and no cleanup code is needed | no; before release | 2026-12-27 | no (balmonderb, Baran) |
 | 6 | Show "Clear history" also when only the widget holds a trip? Recommended: yes | no | 2026-12-27 | yes (balmonderb) |
 
 ## Stakeholder feedback
@@ -148,6 +148,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 2026-12-27 | Baran | PR #10 second review, 3 minor points (app link as a source of places, `key={scale}`, stale handoff note) | valid; all in requirements.md. The app link can also leave a trip on the widget (open question 6) | stage 2 |
 | 2026-12-27 | balmonderb | "check with all agent to solve this problems" | four agents checked the findings, then the requirements were revised | stage 2 |
 | 2026-12-27 | balmonderb | "yes to all, push it and reply to baran" | agreed to fix in code, 12 months of feedback, no outside builds, and the clear control for a widget-only trip; push and replies authorized | G1 (Baran pending) |
+| 2026-12-28 | Baran | PR #10 review of `e006295`: G1 approved, all five decisions answered yes, nobody outside the team has a build; two text corrections (FR-14, difference 12) | both valid, made on 2026-12-29 | stage 2, by the manager |
+| 2026-12-29 | balmonderb | "you can choose all problems wit agent for just my branch" | Baran's corrections made and pushed; the design may start | stage 3 |
 
 ## Activity log
 - 2026-12-23 manager: data inventory (read-only) shown to balmonderb before any change; plan approved with answers.
@@ -165,6 +167,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-27 manager: asked four agents to check the findings: mobile-architect (fix and side effects), code-reviewer (full data audit), qa-engineer (tests), docs-release-engineer (policy and store answers). All agree on fixing in code. The audit also found gaps nobody had reported (search while typing, link place names sent to Photon, retention, search history).
 - 2026-12-27 requirements-analyst: requirements.md revised (differences 13 and 14, FR-21, FR-22, AC-22 to AC-29 new). Manager read the diff. No app code changed. FR-21 is implemented after PR #11 merges.
 - 2026-12-27 balmonderb: agreed to all recommendations. Manager recorded the answers (FR-13, AC-9 updated), pushed, and answered Baran on PR #10.
+- 2026-12-28 Baran: G1 approved.
+- 2026-12-29 manager: two corrections made, `main` merged into this branch. G1 PASS. Next: design.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
