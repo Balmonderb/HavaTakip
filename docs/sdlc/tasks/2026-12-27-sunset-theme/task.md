@@ -122,6 +122,8 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-28 mobile-architect: design.md with 13 tasks. Manager checked that the plan covers every active AC, that the preview has the 38 weather files, and spot-checked claims in the code and library source; removed two outdated sentences from requirements.md. G2 needs both stakeholders.
 - 2026-12-29 manager: Baran's three points added to requirements.md and design.md, KI-17 added to T-7, `main` with PR #13 merged into this branch.
 - 2026-12-29 manager: G2 PASS. Both agreed on 3 languages. Code waits for PR #14 and the language task.
+- 2026-12-29 manager: merged `main` (`67e5089`: PR #10, #14, #15) into the branch. balmonderb: "yes, update the theme plan now" (3 languages and current `main`; documents only). PR #16 (three languages) is still open.
+- 2026-12-29 requirements-analyst: sixth revision for 3 languages and current `main`; no new scope, new AC-40, new question Q13 for both stakeholders (sign for an incomplete forecast on the map). Manager read the diff.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
