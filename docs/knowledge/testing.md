@@ -6,7 +6,7 @@ What is tested automatically, how to write tests here, and what needs a device. 
 
 | Layer | What | How | Who |
 | --- | --- | --- | --- |
-| Unit and logic | everything in `src/lib/` (routing, cache, weather, time math, link parsing, text, history, widget data) and the SDLC tooling in `.claude/` | `node:test` in `tests/*.test.ts`, run by `npm test` | developer (own logic), QA (acceptance, edge cases, regression) |
+| Unit and logic | everything in `src/lib/` (routing, cache, weather, time math, link parsing, text, history, widget data), the policy pages in `docs/site/` and the SDLC tooling in `.claude/` | `node:test` in `tests/*.test.ts`, run by `npm test` | developer (own logic), QA (acceptance, edge cases, regression) |
 | Hooks | React hooks in `src/hooks/`, rendered with real React after the React Compiler | `tests/render-hook.ts` (happy-dom) with `node:test`; see [Hook tests](#hook-tests) | developer, QA |
 | Static | types and lint | `npm run typecheck`, `npm run lint` | everyone, via the quality-gates script |
 | Config health | dependency versions, `app.json` | `npx expo-doctor` (network) | release stage, when dependencies or config change |
@@ -25,6 +25,7 @@ Hooks can be tested (see below), but there is no component or screen test setup 
 - Clock: `src/lib/` functions take a `now` argument; pass fixed dates. Hooks that read the clock or use timers get fake timers instead (see Hook tests).
 - Native modules: inject a fake through the module's setter (e.g. `setAppleRouter`) and reset it after the test.
 - Config plugins in `app.config.js`: apply them to a small manifest object without a prebuild (see `tests/app-config.test.ts`).
+- HTML pages (`tests/privacy-policy.test.ts`): never pass page elements to `assert.deepEqual`; compare their text or count. Otherwise a failure takes half a minute and hides its cause.
 - Caches: clear shared caches between tests (`clearRouteCache()`).
 - Locales: a new user-visible string must exist in every locale; `Strings` typing catches missing keys at typecheck, and `tests/features.test.ts` checks the language list.
 
@@ -38,6 +39,21 @@ Hooks in `src/hooks/` are tested with real React in `node:test`; `tests/use-rout
 - If the React Compiler cannot compile a hook, the loader throws ("React Compiler … dosyasini derlemedi") instead of silently testing uncompiled code. Fix the hook (the app would run it uncompiled too) rather than the loader.
 - Dependencies for this setup (`happy-dom`, `@babel/core`, `babel-plugin-react-compiler`, `@types/react-dom`) are dev dependencies; after pulling a change to them, run `npm install`, or typecheck and tests fail with "Cannot find module 'happy-dom'".
 - Reset shared state in `t.after` (route cache, fake Apple router), as for lib tests.
+- Hooks that use AsyncStorage or the widget: import `tests/fake-async-storage.ts` after `render-hook.ts`. It replaces both, can fail or delay an operation, and logs their order.
+- Hooks with a shared store (D-017) keep their state between tests. Load a fresh copy each time: ``await import(`../src/hooks/use-widget-trip.ts?n=${++copies}`)``.
+- Every file in `src/hooks/` needs a hook the React Compiler can optimize, or the loader throws. A hook that only returns a plain value may not qualify; return an object.
+
+## Privacy guards
+
+Three test files fail on purpose when the privacy promises may no longer hold:
+
+| Test | Fails when | What to do |
+| --- | --- | --- |
+| `data-inventory.test.ts` | a host, network call, storage key, package, permission or backup setting is added or removed | Update the policy in both languages, then both store drafts, then the list in the test. If a text only looks like a host, add it to `NOT_HOSTS`. |
+| `privacy-policy.test.ts` | the two pages differ in structure, dates, contact details or links | Change both pages together. It accepts the placeholders, so it does not stop a release that still has them. |
+| `widget-writes.test.ts` | another file writes to the widget, or `result.tsx` takes the clear count too late | Write through `use-widget-trip.ts` (D-016). Change the test only if the rule itself changes. |
+
+They cannot judge the wording of the policy, or see a new field sent to a known service; review does that (KI-24).
 
 ## Regression
 

@@ -346,3 +346,36 @@ Fix: mention `NOT_HOSTS` in the message of this check.
 - Before the merge: set the dates in both pages; an admin turns Pages on with "GitHub Actions" and checks that `github-pages` allows only `main`.
 - The text findings go to docs-release-engineer, the test findings to software-developer. The Turkish grammar fix touches a page and a test, so do both in one commit.
 - task.md is out of date on P4: the G2 row and the P4 row say that Baran's answer is open, while the activity log records his yes on 2026-12-29.
+
+# Re-review of the whole-branch rework (`d6c4fea`)
+- Agent: code-reviewer · Stage: 7 Review · Status: complete
+- Scope: the five findings above in `git diff 1734902 d6c4fea`, and `tests/widget-writes.test.ts` from `1734902`
+- Date: 2026-12-30
+
+## Verdict
+APPROVE. All five findings are resolved; nothing new to fix.
+
+| Finding | Result |
+| --- | --- |
+| Weather service also gets start and destination | Resolved in both places and both languages |
+| Old iPhone backups | Resolved in both pages and in FR-5. The next sentence, how to delete backups, fits iPhone too |
+| Changes the inventory test missed | Resolved. I repeated my three changes in a scratch copy; each now fails the test. `useIncomingShare` is on the list too, not tried |
+| Turkish widget note | Resolved in page and test. The sentence is correct |
+| Harmless text taken for a server | Resolved as suggested: `'trip.title'` still fails, and the message now names `NOT_HOSTS` |
+
+**Changed sentences:** true for the code, natural, and the same in Turkish and English.
+
+**New host pattern,** tried with 26 texts:
+- Found: `//host` at the start of a text and after a space, quote, `(` or `=`, also when the scheme is a separate text. Addresses with a scheme are found as before.
+- Correctly ignored: `a // b`, `a//b.c`, `24//7`, `and/or`, `path//file.ts`.
+- Remaining limits, no change needed: it misses `//host` directly after `,` or `>`, and it flags a text that starts with `//` (such as `// note`) or has a dotted number after it (`1 //2.5 km`). None occurs in the code today, and the message explains the way out.
+
+**`tests/widget-writes.test.ts`:** sound. It checks from the code that only `use-widget-trip.ts` writes to the widget, and that the forecast screen reads the clear count before planning. This closes a gap named in the T-4 round. Three changes to `result.tsx` made it fail: count read after planning, count read again when writing, direct write. It depends on the function names, so a rename needs an edit there.
+
+**Checks run in this session:** `npm test` in a clean copy of `d6c4fea`: `ℹ pass 171`, `ℹ fail 0`. Lint and typecheck were not run again; implementation.md reports both as PASS. No device, browser or build.
+
+## Security Review
+No security-relevant change: page texts and tests only.
+
+## Handoff notes
+The steps before the merge are unchanged: dates in both pages, Pages settings by an admin.

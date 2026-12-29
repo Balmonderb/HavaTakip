@@ -3,8 +3,8 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 8 documentation (T-1 to T-7 done, review approved)
-status: active
+stage: 9 release readiness
+status: ready-for-review
 branch: feature/privacy-policy-pages
 base: main
 requested_by: balmonderb
@@ -74,11 +74,11 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done, approved 2026-12-28 | requirements.md |
 | 3–4 Design and plan | mobile-architect | done; approved by both, revised after Baran's review | design.md |
-| 5 Implementation | software-developer | T-1 merged with PR #10; T-3, T-4 and T-5 done; T-2 in progress | implementation.md |
-| 6 Testing | qa-engineer | – | test-report.md, checks.md |
-| 7 Review | code-reviewer | – | review.md |
-| 8 Documentation | docs-release-engineer | – | release.md |
-| 9 Release readiness | docs-release-engineer, manager | – | release.md, checks.md |
+| 5 Implementation | software-developer | done (T-1 merged with PR #10; T-2 to T-7 on this branch) | implementation.md |
+| 6 Testing | qa-engineer | automatic part done; device checks open | test-report.md, checks.md |
+| 7 Review | code-reviewer | done, APPROVE | review.md |
+| 8 Documentation | docs-release-engineer | done | release.md |
+| 9 Release readiness | docs-release-engineer, manager | done; push and pull request wait for a stakeholder | release.md, checks.md |
 
 ## Quality gates
 | Gate | Result | Evidence | Date |
@@ -86,11 +86,11 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | G1 Requirements ready | PASS | requirements.md (22 FR, 9 NFR, 29 AC, all testable). balmonderb approved it with all decisions on 2026-12-27; Baran approved `e006295` with G1-a, G1-b, G1-c and decisions 9 and 10 in the PR #10 review | 2026-12-28 |
 | G2 Design ready | PASS | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. Baran accepted the services text (P4) on PR #12, 2026-12-29 | 2026-12-29 |
 | G3 Implementation complete | PASS | T-1 to T-7, implementation.md, `d195974` | 2026-12-29 |
-| G4 Automated checks pass | – | | |
-| G5 Acceptance verified | – | | |
-| G6 Review clear | – | | |
-| G7 Docs updated | – | | |
-| G8 Ready for review | – | | |
+| G4 Automated checks pass | PASS | checks.md (171 tests) | 2026-12-30 |
+| G5 Acceptance verified | PASS for all 13 automatic criteria; manual ones open | test-report.md | 2026-12-30 |
+| G6 Review clear | PASS | review.md, APPROVE for `d6c4fea`, no open findings | 2026-12-30 |
+| G7 Docs updated | PASS | release.md, D-014 to D-019, KI-24 to KI-31 | 2026-12-30 |
+| G8 Ready for review | PASS; device checks block the merge | release.md, checks.md | 2026-12-30 |
 
 ## File ownership
 | Task | Files | Owner | Status |
@@ -200,6 +200,10 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-29 manager: PR #16 (three languages) merged by balmonderb; `main` (`ea7f68f`) merged into this branch, 136 tests pass. T-3 and T-5 start.
 - 2026-12-29 Baran, PR #12: P4 yes, the corrected services text is accepted for the policy pages. The services' terms were not checked again; a lawyer should read the full policy before the store release.
 - 2026-12-29 software-developer: T-3 (`9af587d`), T-5 (`e18606e`) and the rework after review (`19d388e`). code-reviewer: APPROVE, 2 MINOR and 2 NIT, all fixed. T-2 starts.
+- 2026-12-29 docs-release-engineer and software-developer: T-2 (`0ef979c`), T-6 and T-7 (`d195974`). The sentence about exact coordinates follows the code, not design.md; it is shown to both stakeholders in the pull request text.
+- 2026-12-30 qa-engineer: 13 automatic criteria pass, 5 tests added. code-reviewer: APPROVE, 3 MINOR and 2 NIT, all fixed (`d6c4fea`), re-review APPROVE.
+- 2026-12-30 manager, iPhone 18 Pro simulator (iOS 27.2). `e18606e` and `19d388e`: cancel, outside tap, clear, widget-only line, second Plan screen, language change on an old forecast, privacy link (404 until published), dark mode, largest text: pass. `d195974`: planning, cancel, outside tap, clear, place search after a clear, manifest reasons in the built app: pass. Clean install, search and planning: no service address in the cache, no cookies. Not tried: a real iPhone, Android, short links and feedback for AC-25.
+- 2026-12-30 docs-release-engineer: stage 8 done. expo-doctor reports 8 packages behind the expected versions; this branch changes no package, so it needs its own task.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
@@ -214,4 +218,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
-Filled in at stage 9: gate failures and their causes, rework loops, misunderstandings, unnecessary agent calls, what to improve.
+- **Gate failures:** none. Rework: one loop each for T-3/T-5 and for the pages and their tests, only MINOR and NIT findings.
+- **Design against code:** the approved sentence about exact coordinates did not match the code. The writer noticed it only because the assignment was to check every statement against the code. For a public statement, check its wording against the code already at G2.
+- **Review found what tests could not:** two incomplete statements in the policy, and three ways around the inventory test.
+- **Late device checks:** nothing ran on Android or a real iPhone during the task, so the pull request starts with a long manual list.
