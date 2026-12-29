@@ -1,6 +1,6 @@
 # Implementation — 2026-12-23-privacy-policy
-- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 complete; T-2 to T-7 not started)
-- Inputs read: task.md, design.md (section 3, plan task T-1), requirements.md (FR-21, FR-23, AC-18, AC-22, AC-23, AC-31), docs/knowledge/testing.md, installed source of expo and react-native
+- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 and T-4 complete; T-2, T-3, T-5 to T-7 not started)
+- Inputs read: task.md, design.md (section 3, plan task T-1), requirements.md (FR-21, FR-23, AC-18, AC-22, AC-23, AC-31), docs/knowledge/testing.md, installed source of expo and react-native; for T-4: design.md (section 4, tests, PR #12, PR #14 and PR #15), requirements.md (FR-13 to FR-16, AC-7, AC-9, AC-10, AC-30), installed source of expo-widgets
 - Date: 2026-12-29
 
 ## Summary
@@ -13,12 +13,27 @@ Checked in the installed source, not on a device:
 - Expo's `fetch` passes `credentials` and the headers to native code and does not pass `cache` (`expo/src/winter/fetch/fetch.ts`, `nativeRequestInit`). So the header is needed.
 - With `omit`, iOS sets `httpShouldHandleCookies = false` (`ExpoURLSessionTask.swift`) and Android uses `CookieJar.NO_COOKIES` (`NativeRequest.kt`).
 
+**T-4: clear history, logic only (no texts, no button)**
+- `use-recent-trips.ts`: all Plan screens share one list. `useRecentTrips()` returns `{ recent, remember, clear }`. A clear or a new trip makes a load that is still running drop its result. If deleting fails, the list comes back and `clear` returns `false`. `index.tsx` is unchanged.
+- `use-widget-trip.ts` (new): the note `widget-trip` (`'0'` or `'1'`) and the queue from design section 4. Only this file writes to the widget.
+- `update.ts`, `update.web.ts`: `updateTripWidget` returns whether it wrote; new `clearTripWidget`. In Expo Go and on web neither touches a widget.
+- `result.tsx`: notes `widgetClears()` when planning starts and keeps it with the result, so a trip planned before a clear is never written again. The notice from PR #14 is unchanged.
+
+Until T-5 adds the button, nothing in the app calls `clear` or `clearWidgetTrip`. The step "no note at start" already runs, when the first forecast is shown.
+
 ## Changed files
 | File | Change | Task |
 | --- | --- | --- |
 | `src/lib/http.ts` | no cookies, no HTTP cache; comments | T-1 |
 | `src/lib/maps-link.ts` | only `goo.gl/maps/` short links | T-1 |
 | `tests/http.test.ts` | two tests extended, one new | T-1 |
+| `src/hooks/use-recent-trips.ts` | shared list, `clear` | T-4 |
+| `src/hooks/use-widget-trip.ts` | new: widget note, queue, clear | T-4 |
+| `src/widgets/update.ts`, `src/widgets/update.web.ts` | return values, `clearTripWidget` | T-4 |
+| `src/app/result.tsx` | writes the widget through the store, with the clear count | T-4 |
+| `tests/fake-async-storage.ts` | new: fake storage and fake widget | T-4 |
+| `tests/use-recent-trips.test.ts` | new, 8 tests | T-4 |
+| `tests/use-widget-trip.test.ts` | new, 15 tests | T-4 |
 
 ## Tests added or updated
 | Test | Proves |
@@ -29,10 +44,64 @@ Checked in the installed source, not on a device:
 
 Run against the old `http.ts` and `maps-link.ts` (in a scratch copy), these three tests fail and the other two in the file pass: `ℹ pass 2`, `ℹ fail 3`.
 
+**T-4**, `use-recent-trips.test.ts` (AC-7):
+- a clear empties the list and the storage; `language` and `tutorial-seen` stay;
+- two instances: clear in one, `remember` in the other; both show only the new trip and only it is stored;
+- a late first load does not bring back cleared trips or replace a new one;
+- two trips added from the same old render are both kept;
+- failed delete: the list empties at once, comes back, and `clear` returns `false`, also during the first load;
+- after a failed read, the next screen tries again.
+
+**T-4**, `use-widget-trip.test.ts` (AC-30, basis for AC-9 and AC-10):
+- two instances agree; the note is saved before the widget is written, and the widget is emptied before the note is saved;
+- no note: emptied once, not at the next start; a trip from a link survives that step; if emptying fails, the next start tries again;
+- note `'0'`, `'1'` or unreadable: the widget is not touched at start;
+- a clear wins over a write waiting in the queue, over a write that is saving its note, and over a forecast screen that sends its old trip again;
+- the note cannot be saved: the widget is not written; no widget: no button; a failed write or clear keeps the button if a trip may still be there;
+- the real `update.ts` with fake native modules (iOS, Android, error, Expo Go) and `update.web.ts`.
+
+**Proof that the T-4 tests can fail** (each change made in a scratch copy; the unchanged copy passed 23 of 23):
+
+| Change | Failing tests |
+| --- | --- |
+| Old per-screen hook from `8bbca5d`. It has no `clear`, so a simple one was added (empty the list, remove the key) | 7 of 8 in `use-recent-trips.test.ts`, including the two-instance case |
+| No clear check in `showTripOnWidget` | 3: waiting in the queue, saving the note, old trip sent again |
+| Only the check right before writing removed | 1: saving the note |
+| First load ignores the change counter | 2: both late-load tests |
+| Widget written before the note | 4, including the order test |
+| Failed write always saves `'0'` (the design's wording) | 1: the old trip can still be cleared |
+
+`result.tsx` has no automatic test, because the project has no screen tests. That it passes the right count was checked by reading and typecheck only.
+
 ## Deviations from the plan
-None.
+**T-1:** none.
+
+**T-4:**
+1. **Failed widget write.** Design: when `updateTripWidget` returns `false`, save `'0'`. It also returns `false` on a native error, and then an older trip can still be on the widget; `'0'` would hide the button. So `'0'` is saved only if the widget held no trip before; otherwise the note stays `'1'`. This follows the design's own meaning of the notes. Web and Expo Go behave as designed.
+2. **Failed delete during the first load.** The list is still empty then, so there is nothing to bring back. The store reads the storage again instead.
+3. **Failed first read.** The next screen that opens tries again, as every screen did before. The design does not mention this case.
+4. **Order.** T-4 was done before T-3, as the stakeholder approved. No texts or error keys were added.
+
+The design still fits the code after PR #14: `update.ts` was not changed by it, and `selectedDeparture` is in `index.tsx`, not in `result.tsx`.
 
 ## Checks run
+### Automated checks (T-4)
+
+- Commit: `8bbca5d` on `feature/privacy-policy-pages`
+- Uncommitted changes: 8 uncommitted file(s) included: src/app/result.tsx, src/hooks/use-recent-trips.ts, src/widgets/update.ts, src/widgets/update.web.ts, src/hooks/use-widget-trip.ts, tests/fake-async-storage.ts, tests/use-recent-trips.test.ts, tests/use-widget-trip.test.ts
+- Run at: 2026-12-29T13:48:46.633Z · node v26.14.0 on darwin
+- Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
+
+| Check | Command | Result | Exit | Time | Summary |
+| --- | --- | --- | --- | --- | --- |
+| lint | `npm run lint` | PASS | 0 | 0.9s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.1s | no errors |
+| test | `npm test` | PASS | 0 | 0.6s | 134 tests: 134 pass, 0 fail |
+
+**Overall: PASS**
+
+Baseline at `8bbca5d` before the change: PASS, 111 tests. `npx expo export --platform web` into a scratch folder also succeeded; the page was not opened in a browser.
+
 ### Automated checks (T-1)
 
 - Commit: `474fb98` on `privacy-policy`
@@ -53,6 +122,13 @@ All device checks are MANUAL and have not been run.
 - iOS and Android: no cookies or cached responses after normal use (AC-25); Google and Apple short links still give the same stops, also from the EU, and feedback still arrives (AC-26). On Android this has only been checked in source code.
 - Web: search, route and weather work without a CORS error (AC-28).
 
+T-4, possible now:
+- iOS and Android: planning a trip still fills the widget; it shows the new language after a language change; opening a forecast from a `havatakip://result?trip=…` link fills it too.
+- iOS and Android, update from a build without the note: the first forecast empties the widget and then fills it; a short empty moment is possible.
+- iOS, Android and web: recent trips are still listed after a restart, and a new trip appears at the top.
+
+T-4, only after T-5 adds the button: AC-8 to AC-10, AC-27, and the three extra checks in design.md "Platform Impact" (old Android link, second Plan screen, missing note).
+
 ## Assumptions
 None.
 
@@ -61,8 +137,12 @@ None.
 - **non-blocking:** cookies and cached responses from older builds stay on the phone until reinstall (already in requirements.md).
 
 ## Knowledge updates proposed
-None beyond those already listed in design.md.
+- `docs/knowledge/architecture.md` (widget paragraph): the Forecast screen now writes through `showTripOnWidget` in `use-widget-trip.ts`; new storage key `widget-trip`.
+- `docs/knowledge/testing.md` (Hook tests): `tests/fake-async-storage.ts` fakes AsyncStorage and the widget; import it after `render-hook.ts`, and load a fresh copy of a shared store with `?n=`.
+- The rest is listed in design.md.
 
 ## Handoff notes
 - PR #14 does not change the three files of T-1, so no conflict is expected there.
-- T-2 to T-7 add their sections to this file.
+- T-2, T-3 and T-5 to T-7 add their sections to this file.
+- T-5: call `clearWidgetTrip()`, then `clear()`, both even if the first fails; show the error if either returns `false`. Neither throws. `clearWidgetTrip()` also returns `false` when the widget was emptied but the note could not be saved; trying again is safe.
+- PR #12: `refreshTripWidget` must not write a trip, and new code must not call `updateTripWidget` directly.
