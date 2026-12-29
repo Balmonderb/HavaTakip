@@ -3,7 +3,7 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 5 implementation (T-1 merged); plan for T-2 to T-7 waits for balmonderb, P4 for Baran
+stage: 5 implementation (T-1 merged); T-4 in progress; T-2 waits for Baran (P4), T-3 for PR #16
 status: active
 branch: feature/privacy-policy-pages
 base: main
@@ -98,7 +98,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | T-1 | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | software-developer | done; phone and web checks open (AC-25 to AC-28) |
 | T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | waits for Baran (P4) |
 | T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | software-developer | waits for the language task (PR #16) |
-| T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | after T-3 |
+| T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | in progress |
 | T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | after the earlier tasks |
 | T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | after the earlier tasks |
 | T-7 | `tests/{privacy-policy,data-inventory}.test.ts` | software-developer | after the earlier tasks |
@@ -194,6 +194,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-29 software-developer: T-1 done (request settings, `goo.gl/maps/` rule). Manager read the diff and reran the checks: lint, typecheck, 93 of 93 tests PASS. Not tried on a phone or in a browser yet.
 - 2026-12-29 manager: Baran merged PR #10 with the design and T-1. The rest (T-2 to T-7) continues on `feature/privacy-policy-pages` from `main` (`67e5089`), with its own pull request. Baran was reminded of P4 on PR #10.
 - 2026-12-29 manager: balmonderb asked to see the plan before any code.
+- 2026-12-29 balmonderb: "yes, I approve the plan, start the clear history code". T-4 now comes before T-3, because its files need none of the new texts.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
