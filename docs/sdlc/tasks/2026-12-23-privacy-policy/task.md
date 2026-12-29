@@ -3,7 +3,7 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 4 waiting for design approval (G2)
+stage: 4 design approved, points P4, P6 and P7 open
 status: active
 branch: privacy-policy
 base: main
@@ -73,7 +73,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done, approved 2026-12-28 | requirements.md |
-| 3–4 Design and plan | mobile-architect | done, waiting for approval | design.md |
+| 3–4 Design and plan | mobile-architect | done; approved by both, revised after Baran's review | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
@@ -84,7 +84,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (22 FR, 9 NFR, 29 AC, all testable). balmonderb approved it with all decisions on 2026-12-27; Baran approved `e006295` with G1-a, G1-b, G1-c and decisions 9 and 10 in the PR #10 review | 2026-12-28 |
-| G2 Design ready | waiting | design.md (T-1 to T-7, all 29 ACs covered, no file shared by parallel tasks); balmonderb approved it on 2026-12-29; needs Baran's approval (track L) | |
+| G2 Design ready | PASS, except P4, P6 and P7 | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. The tasks that need P4 (T-2), P6 (T-3) or P7 (T-1, links) wait for the answers | 2026-12-29 |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
 | G5 Acceptance verified | – | | |
@@ -95,18 +95,18 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 ## File ownership
 | Task | Files | Owner | Status |
 | --- | --- | --- | --- |
-| T-1 | `src/lib/http.ts`, `tests/http.test.ts` | software-developer | waiting for G2 |
-| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | waiting for G2 |
-| T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/*.ts`, `tests/privacy-texts.test.ts` | software-developer | waiting for G2 |
-| T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | waiting for G2 |
-| T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | waiting for G2 |
-| T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | waiting for G2 |
-| T-7 | `tests/{privacy-policy,data-inventory}.test.ts` | software-developer | waiting for G2 |
+| T-1 | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | software-developer | P7 for the links |
+| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | waits for P4 |
+| T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | software-developer | waits for P6, PR #14 and the language task |
+| T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | after T-3 |
+| T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | after the earlier tasks |
+| T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | after the earlier tasks |
+| T-7 | `tests/{privacy-policy,data-inventory}.test.ts` | software-developer | after the earlier tasks |
 
 ## Decisions
 | # | Decision | By | Date | Recorded in decisions.md? |
 | --- | --- | --- | --- | --- |
-| 1 | Public page: GitHub Pages from this repo; Turkish and English first, other app languages later | balmonderb | 2026-12-23 | at stage 8 |
+| 1 | Public page: GitHub Pages from this repo; Turkish and English first. The app keeps Turkish, English and Spanish (both stakeholders, PR #12, 2026-12-29); Spanish links to the English page | balmonderb | 2026-12-23 | at stage 8 |
 | 2 | Contact: placeholder `CONTACT_EMAIL_TBD` plus the in-app feedback form; the real email is a release blocker | balmonderb | 2026-12-23 | no (task only) |
 | 3 | Publisher: placeholder `PUBLISHER_TBD` until the app name and Apple Developer account are decided; a release blocker | balmonderb | 2026-12-23 | no (task only) |
 | 4 | Clear history button is in scope of this task | balmonderb | 2026-12-23 | no (task only) |
@@ -139,11 +139,13 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | G1-b | How long is feedback kept, and who can read it? Recommended: 12 months, only the people who run the app | yes | 2026-12-27 | as recommended (balmonderb, Baran) |
 | G1-c | Did anyone outside the team get a build? If not, testers reinstall and no cleanup code is needed | no; before release | 2026-12-27 | no (balmonderb, Baran) |
 | 6 | Show "Clear history" also when only the widget holds a trip? Recommended: yes | no | 2026-12-27 | yes (balmonderb) |
-| P1 | Approve the design and plan (G2)? | yes | 2026-12-29 | yes (balmonderb, 2026-12-29); Baran open |
-| P2 | Add one privacy manifest entry to `app.json` for the storage shared with the widget, and make a separate task for the widget and share extensions? Recommended: yes to both | before T-6 | 2026-12-29 | yes (balmonderb, 2026-12-29); Baran open |
-| P3 | Add a GitHub workflow that publishes only the policy folder (an admin sets the Pages source to "GitHub Actions")? Recommended: yes | before merging | 2026-12-29 | yes (balmonderb, 2026-12-29); Baran open |
-| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | yes (balmonderb, 2026-12-29); Baran open |
+| P1 | Approve the design and plan (G2)? | yes | 2026-12-29 | yes (balmonderb; Baran with four changes, 2026-12-29) |
+| P2 | Add one privacy manifest entry to `app.json` for the storage shared with the widget, and make a separate task for the widget and share extensions? Recommended: yes to both | before T-6 | 2026-12-29 | yes to both (balmonderb, Baran, 2026-12-29); the separate task blocks the first upload, TestFlight included |
+| P3 | Add a GitHub workflow that publishes only the policy folder (an admin sets the Pages source to "GitHub Actions")? Recommended: yes | before merging | 2026-12-29 | yes (balmonderb; Baran with safeguards, 2026-12-29) |
+| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | first wording: Baran no. Baran's new wording: balmonderb yes (2026-12-29). It was then corrected in design.md section 1; **that version is open for both** |
 | P5 | Will the repository keep its name and owner after release? Decide with the app name | before the store | 2026-12-29 | open; decided with the app name |
+| P6 | One line on the Plan screen: place searches are sent to Photon while you type? Recommended: yes | before T-3 | 2026-12-29 | |
+| P7 | Open only `goo.gl/maps/` links instead of every `goo.gl` address? Recommended: yes | before T-1 (links) | 2026-12-29 | |
 
 ## Stakeholder feedback
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
@@ -164,6 +166,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 2026-12-29 | balmonderb | "you can choose all problems wit agent for just my branch" | Baran's corrections made and pushed; the design may start | stage 3 |
 | 2026-12-29 | Baran | PR #10: "both corrections are right, and G1 stays approved"; outdated G1 text in requirements.md and the PR description; a trip removed with "Clear history" must never come back on the widget (PR #12, FR-22) | text corrected; the design already covers the widget ("Working with PR #12") | stage 2, by the manager |
 | 2026-12-29 | balmonderb | "Yes to all four privacy questions. PR #10: fix the two old texts, push the design and ask Baran to approve it." | design approved, P2 to P4 yes | G2 (Baran pending) |
+| 2026-12-29 | Baran | PR #10 review of `9120944`: G2 approved with four changes before code, and a list for the stores | checked against code and official pages; the changes are made, the services text needed corrections | stage 3 |
+| 2026-12-29 | balmonderb | "Yes I agree" (Baran's new wording for the services) | the corrected version is shown again before use | P4 |
 
 ## Activity log
 - 2026-12-23 manager: data inventory (read-only) shown to balmonderb before any change; plan approved with answers.
@@ -185,11 +189,12 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-29 manager: two corrections made, `main` merged into this branch. G1 PASS. Next: design.
 - 2026-12-29 mobile-architect: design.md complete, with five questions (P1 to P5). Manager read it and checked that every AC is covered. Waiting for both stakeholders.
 - 2026-12-29 balmonderb: approved the design and P2 to P4. Manager corrected the outdated text, pushed, and asked Baran for G2.
+- 2026-12-29 mobile-architect: design.md and requirements.md revised after Baran's review (24 FR, 9 NFR, 33 AC). Manager read the changes. A separate task for the extension privacy manifests still has to be opened.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
 - [ ] **Release blocker:** set the publisher in place of `PUBLISHER_TBD` before submission to the App Store or Google Play
-- [ ] Enable GitHub Pages for the repository (stakeholder, repository settings)
+- [ ] Set the Pages source to "GitHub Actions" and limit the `github-pages` environment to `main` (admin, before merging)
 - [ ] Enter the App Privacy answers and the policy URL in App Store Connect
 - [ ] Enter the Data safety answers and the policy URL in Google Play Console
 - [ ] Testers with a build from before FR-21 uninstall and reinstall it (Android: clear storage first)
