@@ -46,7 +46,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | --- | --- | --- | --- |
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done 2026-12-28 (four revisions) | requirements.md |
-| 3–4 Design and plan | mobile-architect | done, waiting for G2 approval | design.md |
+| 3–4 Design and plan | mobile-architect | done, approved 2026-12-29 | design.md |
 | 5 Implementation | software-developer | – | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
@@ -57,7 +57,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (fourth revision). Both stakeholders answered yes to Q1 and Q2, the only blocking questions. Q3 did not block G1 and is answered too | 2026-12-28 |
-| G2 Design ready | waiting for Baran | balmonderb approved on 2026-12-29 (see the feedback table). design.md; the plan covers all 37 active acceptance criteria | |
+| G2 Design ready | PASS | balmonderb and Baran approved `4b933aa` on 2026-12-29 (see the feedback table). design.md; the plan covers all 37 active acceptance criteria. The change to 3 languages and to match PR #14 is still to be made in requirements.md and design.md before T-1 | 2026-12-29 |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
 | G5 Acceptance verified | – | | |
@@ -108,6 +108,8 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 | 2026-12-28 | balmonderb | Q3: "Chat gpt.", and for the concept picture "yes, also ChatGPT, go ahead with all three steps" | terms read by the manager's web agent; no conflict | stage 2, by the manager; design starts |
 | 2026-12-28 | Baran | review of `94efd28`: nothing blocks the design; three additions (KI-15, PR #13, PR #10) and outdated text | all valid, all made on 2026-12-29 (fifth revision) | stage 2, by the manager |
 | 2026-12-29 | balmonderb | asked to approve the design: "you can choose all problems wit agent for just my branch"; on the larger guide pictures: "I dont have bigger picture for icons" | the choice is left to the manager: design approved as recommended, A2 yes, A3 smaller pictures | G2 (Baran pending) |
+| 2026-12-29 | Baran | A1 yes (design approved, `4b933aa`), A2 yes. Proposes keeping only Turkish, English and Spanish: https://github.com/Balmonderb/HavaTakip/pull/12 | changes D-005, so both must agree; less to translate and check | separate task before T-1 |
+| 2026-12-29 | balmonderb | "yes, keep only 3 languages and post it on PR #12" | agreed by both; done after PR #14 is merged, because it changes the same language files | separate task, then stage 2 here |
 
 ## Activity log
 - 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
@@ -119,6 +121,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-28 manager: Q3 answered (ChatGPT) and recorded. `main` merged into this branch.
 - 2026-12-28 mobile-architect: design.md with 13 tasks. Manager checked that the plan covers every active AC, that the preview has the 38 weather files, and spot-checked claims in the code and library source; removed two outdated sentences from requirements.md. G2 needs both stakeholders.
 - 2026-12-29 manager: Baran's three points added to requirements.md and design.md, KI-17 added to T-7, `main` with PR #13 merged into this branch.
+- 2026-12-29 manager: G2 PASS. Both agreed on 3 languages. Code waits for PR #14 and the language task.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
