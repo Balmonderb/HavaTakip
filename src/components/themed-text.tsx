@@ -15,7 +15,7 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 
   return (
     <Text
-      // Android: yazi boyutu ayari degisince yeniden kurulur (bkz. text-size-provider).
+      // Yazi boyutu ayari degisince yeniden kurulur (bkz. text-size-provider).
       key={textSizeKey}
       style={[{ color: theme[themeColor ?? 'text'] }, styles[type], style]}
       {...rest}

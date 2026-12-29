@@ -94,9 +94,10 @@ Not tested: VoiceOver itself, activating "Kapat" on an iPhone SE size, a physica
 - 2026-12-28 docs-release-engineer: docs and release.md written. Manager read the diff; ready for review.
 - 2026-12-28 Baran: web and Android checks pass; asked to keep KI-16, correct the `checks.md` commit and record the menu size problem. Done by the manager.
 - 2026-12-28 balmonderb: "Merge it", after being told that the VoiceOver check was still open. AGENTS.md rule 7 asks for the iOS check before merging, so this is recorded as a waiver; no reason was given. The check stays open as KI-16.
+- 2026-12-29 balmonderb: VoiceOver check on an iPhone 17 Pro, iOS 27.3.1, build `4430309`: OK. The 6 languages are read one by one, choosing works, and "Kapat" closes the menu without changing the language. KI-16 removed. The iPhone SE size was not tried.
 
 ## Remaining manual steps
-- [ ] VoiceOver on a real iPhone: open the menu, swipe through the 6 languages, choose one; open it again and activate "Kapat"
+- [x] VoiceOver on a real iPhone (balmonderb, 2026-12-29, iPhone 17 Pro, iOS 27.3.1): open the menu, swipe through the 6 languages, choose one; open it again and activate "Kapat"
 - [ ] "Kapat" with VoiceOver on an iPhone SE size: the language must not change
 - [x] Android: TalkBack and touch (Baran, Android 14 emulator)
 - [x] Web: open, choose, close (Baran)
