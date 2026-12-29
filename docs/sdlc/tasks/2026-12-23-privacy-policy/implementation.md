@@ -1,6 +1,6 @@
 # Implementation — 2026-12-23-privacy-policy
-- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 and T-4 complete; T-2, T-3, T-5 to T-7 not started)
-- Inputs read: task.md, design.md (section 3, plan task T-1), requirements.md (FR-21, FR-23, AC-18, AC-22, AC-23, AC-31), docs/knowledge/testing.md, installed source of expo and react-native; for T-4: design.md (section 4, tests, PR #12, PR #14 and PR #15), requirements.md (FR-13 to FR-16, AC-7, AC-9, AC-10, AC-30), installed source of expo-widgets
+- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1, T-3, T-4 and T-5 complete; T-2, T-6 and T-7 not started)
+- Inputs read: task.md, design.md (section 3, plan task T-1), requirements.md (FR-21, FR-23, AC-18, AC-22, AC-23, AC-31), docs/knowledge/testing.md, installed source of expo and react-native; for T-4: design.md (section 4, tests, PR #12, PR #14 and PR #15), requirements.md (FR-13 to FR-16, AC-7, AC-9, AC-10, AC-30), installed source of expo-widgets; for T-3 and T-5: design.md (sections 1, 2, 4, 5), requirements.md (FR-10 to FR-16, FR-24, AC-5, AC-6, AC-8 to AC-13, AC-33), review.md (T-4), the SDK 58 page of expo-web-browser and its installed source, installed source of react-native (Modal) and react-native-web
 - Date: 2026-12-29
 
 ## Summary
@@ -19,7 +19,17 @@ Checked in the installed source, not on a device:
 - `update.ts`, `update.web.ts`: `updateTripWidget` returns whether it wrote; new `clearTripWidget`. In Expo Go and on web neither touches a widget.
 - `result.tsx`: notes `widgetClears()` when planning starts and keeps it with the result, so a trip planned before a clear is never written again. The notice from PR #14 is unchanged.
 
-Until T-5 adds the button, nothing in the app calls `clear` or `clearWidgetTrip`. The step "no note at start" already runs, when the first forecast is shown.
+**T-3: texts and page address**
+- `src/lib/privacy.ts` (new): `privacyPolicyUrl(language)`. Turkish opens `…/privacy/tr/`, every other language `…/privacy/en/`.
+- New text groups `privacy` and `history`, new error keys `openPage` and `clearHistory`, in Turkish, English and Spanish.
+
+**T-5: dialog, clear button, link and search note**
+- `confirm-dialog.tsx` (new): one dialog for iOS, Android and web. Title, text and both buttons are in one scrolling box that never grows past the safe area.
+- `clear-history.tsx` (new): the button and its dialog. On confirm it closes the dialog, waits for `clearWidgetTrip()`, then runs `clear()` whatever the first returned.
+- `privacy-link.tsx` (new): last item on the Plan screen. `openBrowserAsync` on phones, `Linking.openURL` on web. A failure shows `openPage` below the link.
+- `button.tsx`: `destructive` style and `testID`.
+- `index.tsx`: the search note under the destination field, the clear button beside "Recent searches" or beside the widget line, the error below it, and the link. The button moves to its own line when large text leaves no room.
+- The Plan screen now reads the widget note, so without a note the widget is emptied once at start (intended).
 
 ## Changed files
 | File | Change | Task |
@@ -34,6 +44,12 @@ Until T-5 adds the button, nothing in the app calls `clear` or `clearWidgetTrip`
 | `tests/fake-async-storage.ts` | new: fake storage and fake widget | T-4 |
 | `tests/use-recent-trips.test.ts` | new, 8 tests | T-4 |
 | `tests/use-widget-trip.test.ts` | new, 15 tests | T-4 |
+| `src/lib/privacy.ts` | new: page address | T-3 |
+| `src/lib/strings.ts`, `src/lib/locales/es.ts` | two groups, two error keys | T-3 |
+| `tests/privacy-texts.test.ts` | new, 5 tests | T-3 |
+| `src/components/confirm-dialog.tsx`, `src/components/clear-history.tsx`, `src/components/privacy-link.tsx` | new | T-5 |
+| `src/components/button.tsx` | `destructive`, `testID` | T-5 |
+| `src/app/index.tsx` | the new parts placed on the Plan screen | T-5 |
 
 ## Tests added or updated
 | Test | Proves |
@@ -73,7 +89,31 @@ Run against the old `http.ts` and `maps-link.ts` (in a scratch copy), these thre
 
 `result.tsx` has no automatic test, because the project has no screen tests. That it passes the right count was checked by reading and typecheck only.
 
+**T-3**, `privacy-texts.test.ts`: the address for each language (AC-5); every new text exists, is not empty and is translated (AC-6); the search note names Photon and the Spanish link says the page is in English; the screen reader name of the clear button starts with its visible text and says what is deleted; both errors show their own text.
+
+**T-5** has no automatic test in the repository, because the project has no screen tests. The web export was driven once in headless Chrome with a throwaway script (Turkish, 375 px wide, dark theme):
+
+| Step | Result |
+| --- | --- |
+| No recent trips, note `'0'` | no clear button; search note and link are there |
+| Clear, then Cancel; clear, then tap outside | dialog closes, `recent-trips` still stored |
+| Clear, then confirm | section gone; storage holds only `language`, `tutorial-seen` and `widget-trip` = `'0'` |
+| Note `'1'`, no recent trips | widget line and button shown |
+| Deleting from storage fails | trip, button and error shown |
+| Link | opens `…/privacy/tr/` in `_blank` with `noopener`; if opening throws, the error is shown |
+| Dialog text enlarged 3.571 times, 375 x 667 | the box stays inside the screen and scrolls; Cancel can be reached and works |
+
+This is web only. It says nothing about VoiceOver, TalkBack or the native dialog.
+
 ## Deviations from the plan
+**T-3:** none. The design names the groups and error keys but only some of the texts; the rest are mine.
+
+**T-5:**
+1. **Error when nothing is left to show.** If the widget and the list were emptied but the note could not be saved, neither heading applies. The button and the error then stay without a heading, so the user can try again.
+2. **`testID` on `Button`**, for the XCUITest checks.
+3. **Dialog title in body size (bold)**, so that "temizlensin" fits on one line at the largest text size on a 375 pt wide screen.
+4. **A layout view between backdrop and box.** It centres the box and lets touches outside it through to the backdrop. The box is still a sibling of the backdrop, not its child.
+
 **T-1:** none.
 
 **T-4:**
@@ -85,6 +125,40 @@ Run against the old `http.ts` and `maps-link.ts` (in a scratch copy), these thre
 The design still fits the code after PR #14: `update.ts` was not changed by it, and `selectedDeparture` is in `index.tsx`, not in `result.tsx`.
 
 ## Checks run
+### Automated checks (T-5, with T-3)
+
+- Commit: `57507ca` on `feature/privacy-policy-pages`
+- Uncommitted changes: 9 uncommitted file(s) included: src/app/index.tsx, src/components/button.tsx, src/lib/locales/es.ts, src/lib/strings.ts, src/components/clear-history.tsx, src/components/confirm-dialog.tsx, src/components/privacy-link.tsx, src/lib/privacy.ts, tests/privacy-texts.test.ts
+- Run at: 2026-12-29T14:39:35.402Z · node v26.14.0 on darwin
+- Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
+
+| Check | Command | Result | Exit | Time | Summary |
+| --- | --- | --- | --- | --- | --- |
+| lint | `npm run lint` | PASS | 0 | 1.0s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.1s | no errors |
+| test | `npm test` | PASS | 0 | 0.7s | 141 tests: 141 pass, 0 fail |
+
+**Overall: PASS**
+
+`npx expo export --platform web` into a scratch folder succeeded.
+
+### Automated checks (T-3 alone)
+
+- Commit: `57507ca` on `feature/privacy-policy-pages`
+- Uncommitted changes: 4 uncommitted file(s) included: src/lib/locales/es.ts, src/lib/strings.ts, src/lib/privacy.ts, tests/privacy-texts.test.ts
+- Run at: 2026-12-29T14:36:35.735Z · node v26.14.0 on darwin
+- Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
+
+| Check | Command | Result | Exit | Time | Summary |
+| --- | --- | --- | --- | --- | --- |
+| lint | `npm run lint` | PASS | 0 | 0.7s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.1s | no errors |
+| test | `npm test` | PASS | 0 | 0.6s | 141 tests: 141 pass, 0 fail |
+
+**Overall: PASS**
+
+Baseline at `57507ca` before T-3: PASS, 136 tests.
+
 ### Automated checks (T-4)
 
 - Commit: `8bbca5d` on `feature/privacy-policy-pages`
@@ -127,12 +201,36 @@ T-4, possible now:
 - iOS and Android, update from a build without the note: the first forecast empties the widget and then fills it; a short empty moment is possible.
 - iOS, Android and web: recent trips are still listed after a restart, and a new trip appears at the top.
 
-T-4, only after T-5 adds the button: AC-8 to AC-10, AC-27, and the three extra checks in design.md "Platform Impact" (old Android link, second Plan screen, missing note).
+T-5:
+- iOS and Android: AC-8 to AC-10, AC-12, AC-13, AC-33. AC-11 needs the published page; until T-2 is online the link opens a 404, so check only the address and that the form is unchanged afterwards.
+- iOS and Android, largest text size: the whole dialog can be scrolled to both buttons; the clear button is not cut off.
+- VoiceOver and TalkBack: the first item in the dialog may be the backdrop, read as "Cancel" (same structure as the language menu); check that title, text and both buttons follow, and where the focus goes after closing. When a clear fails, check whether the error is read: on iOS the `alert` role alone may not announce it.
+- iOS and Android: after confirming, the section with the dialog disappears while the dialog closes. By source both platforms then close the window; check that the screen accepts touches afterwards.
+- Android 12-14, light theme: status bar icons while the dialog is open. Android: change the display size with the dialog open. The Android back button cancels.
+- Web: AC-8 and AC-11 in a normal browser.
+
+**Labels and testIDs for XCUITest**
+
+| testID | Element | Label (tr) |
+| --- | --- | --- |
+| `search-note` | search note | its text |
+| `clear-history` | clear button | "Geçmişi temizle: son aramalar ve widget’taki yolculuk" |
+| `widget-trip-note` | widget-only line | its text |
+| `clear-history-error` | clear error | its text |
+| `confirm-dialog` | scrolling box | none |
+| `confirm-accept` | confirm button | "Temizle" |
+| `confirm-cancel` | cancel button | "Vazgeç" |
+| `confirm-backdrop` | area outside the box | "Vazgeç"; use the testID, the label is used twice |
+| `privacy-link` | link | "Gizlilik politikası" |
+| `privacy-link-error` | link error | its text |
+
+T-4, possible now that T-5 is done: AC-8 to AC-10, AC-27, and the three extra checks in design.md "Platform Impact" (old Android link, second Plan screen, missing note).
 
 ## Assumptions
 None.
 
 ## Risks and open questions
+- **non-blocking:** a clear error stays on its Plan screen until the next clear or the next planned trip there, even if history is cleared on a second Plan screen meanwhile.
 - **non-blocking:** if `EXPO_PUBLIC_USE_RN_FETCH` is ever set, React Native's fetch polyfill adds a `_=<time>` parameter to GET addresses because of `cache: 'no-store'`. Do not set it without checking the services.
 - **non-blocking:** cookies and cached responses from older builds stay on the phone until reinstall (already in requirements.md).
 
@@ -143,6 +241,7 @@ None.
 
 ## Handoff notes
 - PR #14 does not change the three files of T-1, so no conflict is expected there.
-- T-2, T-3 and T-5 to T-7 add their sections to this file.
+- T-2, T-6 and T-7 add their sections to this file.
+- Commit T-3 and T-5 separately: T-3 is the four files in `src/lib/` and `tests/`; T-5 is `src/components/` and `src/app/index.tsx`.
 - T-5: call `clearWidgetTrip()`, then `clear()`, both even if the first fails; show the error if either returns `false`. Neither throws. `clearWidgetTrip()` also returns `false` when the widget was emptied but the note could not be saved; trying again is safe.
 - PR #12: `refreshTripWidget` must not write a trip, and new code must not call `updateTripWidget` directly.
