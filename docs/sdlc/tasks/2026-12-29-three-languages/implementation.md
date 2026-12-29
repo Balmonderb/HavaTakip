@@ -38,6 +38,45 @@ None.
 
 **Overall: PASS**
 
+## Rework: AC-4
+At the largest text size the menu's box covered only the first row and the selected row had no name.
+
+**Cause:** `menuName` had `flex: 1` (basis 0), so the name counted as 0 wide when the menu's width was measured, and the box stayed at `minWidth` 180. A small program running React Native's own Yoga source reproduced this: box 180 wide and about 308 high, selected name 0 wide.
+
+**Change** (`src/components/app-header.tsx` only):
+- `menuName` uses `flexGrow: 1, flexShrink: 1`, so the name's real width counts and can still shrink.
+- The menu has `maxWidth` = screen width minus 16 on each side.
+- The name has `numberOfLines={1} adjustsFontSizeToFit`, as in `trip-planner.tsx`. Without it "Español" still breaks on a 402 pt iPhone: it needs about 198 pt and gets about 189.
+
+**Calculated with Yoga** (Latin text widths measured with the macOS system font; not a device result):
+
+| Text size | Screen width | Box | "Español", selected |
+| --- | --- | --- | --- |
+| normal | 320–430 | 180 x 141, same as before | full size |
+| 2.0 | 320–430 | 236 x 177 | full size |
+| iOS largest | 402 | 370 x 309 | about 95% |
+| iOS largest | 375 | 343 x 309 | about 82% |
+| iOS largest | 320 | 288 x 309 | about 54%, still about twice the normal size |
+
+**Short screens:** no scrolling added. Each name stays on one line, so the menu is at most about 309 high and ends near y 427 when it starts at y 118, which fits a 568 pt high screen.
+
+**To check (MANUAL, not run):** iOS at the largest text size and at normal size; Android at font size 2.0 with the largest display size; each with every language selected.
+
+#### Automated checks
+
+- Commit: `1eeb7cb` on `feature/three-languages`
+- Uncommitted changes: 5 uncommitted file(s) included: README.md, docs/knowledge/architecture.md, docs/knowledge/decisions.md, docs/knowledge/known-issues.md, src/components/app-header.tsx
+- Run at: 2026-12-29T13:19:50.397Z · node v26.14.0 on darwin
+- Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
+
+| Check | Command | Result | Exit | Time | Summary |
+| --- | --- | --- | --- | --- | --- |
+| lint | `npm run lint` | PASS | 0 | 2.0s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.3s | no errors |
+| test | `npm test` | PASS | 0 | 0.6s | 111 tests: 111 pass, 0 fail |
+
+**Overall: PASS**
+
 ## Platform notes
 No platform-specific code changed. On iOS and Android, check AC-3 (a saved fr, hi or zh falls back, and choosing again works) and AC-4 (menu with 3 rows, also at a large text size). Neither was run here: MANUAL.
 
