@@ -64,6 +64,19 @@ On top of `940fa4c`.
 
 Two tests expected the old order and were corrected: the Izmir case in "arama: ayni adli sehir ilin onune gecer" (renamed from "arama: il, ayni adli sehrin arkasina gecer") and "arama: Ingilizce cevapta sehir \"Aydin\"". Both fail on `940fa4c`. The guide has no automated test; it needs a device.
 
+## Rework 3
+On top of `ab716e1`.
+
+| Finding | Change |
+| --- | --- |
+| After apply, 💡 could offer a departure that arrives late: the limit `arriveBy - duration` used the travel time at the applied hour (arrive by 09:00, apply 04:30 at 1 h 30, 07:30 offered, real arrival 09:20) | `ArrivalTarget` also keeps the departure first calculated for the arrive-by trip (`latest`); `withArrivalTarget` puts it on the trip as `latestDeparture`, and `suggestDeparture` offers nothing later, through any chain of apply and search. The other limits and the rules for forgetting the target are unchanged |
+
+`arrivalTarget` now takes the searched trip instead of `arriveBy` and returns null without a target; the one existing test call was adapted, its assertions are unchanged. New tests: "oneri uygulandiktan sonra ilk hesaplanan", "uygula, ara, uygula, ara". Both offer 07:30 on `ab716e1` (run with the old call signature).
+
+Checks on `ab716e1` plus these changes, 2026-12-29, node v22.24.0: `npm run lint` no problems; `npm test` 110 tests, 110 pass; `npm run typecheck` fails in this checkout with two TS2882 CSS import errors because the generated `expo-env.d.ts` is missing, and `tsc --noEmit` passes on a scratch copy that has it. No export, `expo-doctor` or device run.
+
+Remaining limit (non-blocking): travel times are not asked again for each offered time. An earlier departure normally does not arrive later than the first calculated one, but that departure is itself an estimate (one repeated query), so with traffic (Apple, Google) the arrival can be some minutes after the target.
+
 ## Checks run
 `run-gates.ts`, commit `940fa4c` on `fix/pre-release-bugs` plus uncommitted changes, 2026-12-29T07:30:39Z, node v26.15.0.
 

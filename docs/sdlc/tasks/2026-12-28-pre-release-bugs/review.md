@@ -136,3 +136,13 @@ if (city > from) ordered.splice(from, 0, ...ordered.splice(city, 1));
 | Header at large text | The step number can shrink and wrap, "Skip" keeps its width, there is a gap between them, and the row can grow. The icon can no longer cover it, because the scroll area clips its content. |
 
 **Checks.** `npm test`: `ℹ pass 108`, `ℹ fail 0`; typecheck and lint printed no problems. The guide has no automated test, so its device checks (AC-14, swipe-down, TalkBack) stay with QA.
+
+## Re-review 3 — rework 3, on top of `ab716e1` (2026-12-29)
+**Verdict: APPROVE** (architect agent; read before the commit)
+
+- **Correctness:** the limit is the earliest of the plan limit, arrival minus travel time, and the first calculated departure. It can only remove offers. It survives chains, and the target is forgotten in the same cases as before. The first arrive-by search and routes without traffic are unchanged. The new field is on `Trip`, not `TripRequest`, so a link cannot set it.
+- **Tests:** without the new limit both new tests fail (07:30 is offered); carrying on the wrong departure makes the chain test fail. The wiring in `suggest-button.tsx` has no test; it was read.
+- **An earlier but busier hour:** mostly theoretical. In a simulation with made-up hourly travel times, no offer arrived later than the first plan, unless leaving earlier was made to arrive later on purpose.
+- **[MINOR, existing, can wait] `trip.ts:109`:** the first calculated departure is itself an estimate (one repeated query), so with traffic it can be some minutes late.
+
+Nothing was run on a device, and no real Apple or Google travel times were requested.

@@ -68,7 +68,7 @@ export function SuggestButton({ build, formKey: key, selectedDeparture, onApply 
       const suggestion = suggestDeparture(trip, limits.min.getTime(), limits.max.getTime());
       if (id !== latest.current) return;
       if (!suggestion) return setResult({ kind: 'none', text: noSuggestionKey(trip), for: key });
-      const target = trip.arriveBy ? arrivalTarget(request, suggestion.departure, trip.arriveBy) : null;
+      const target = arrivalTarget(request, suggestion.departure, trip);
       setResult({ kind: 'found', suggestion, target, for: key });
     } catch (error) {
       if (id === latest.current) setResult({ kind: 'error', error, for: key });

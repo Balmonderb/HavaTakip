@@ -39,9 +39,9 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | manager (decision 1) | done | requirements.md |
 | 3–4 Design and plan | manager (decision 1) | done | design.md |
-| 5 Implementation | developer agent | done (rework 2) | implementation.md |
+| 5 Implementation | developer agent | done (rework 3) | implementation.md |
 | 6 Testing | QA agent | done | test-report.md, checks.md |
-| 7 Review | architect agent (decision 1) | approved at `a17e977` | review.md |
+| 7 Review | architect agent (decision 1) | approved at `a17e977`; rework 3 approved | review.md |
 | 8 Documentation | manager (decision 1) | done | release.md |
 | 9 Release readiness | manager | done | release.md, checks.md |
 
@@ -84,6 +84,9 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 ## Stakeholder feedback
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | balmonderb (PR #14) | "on iPhone, 💡 after "Use this time" could still offer a late departure, because Apple's travel time changes with the hour." | accepted: it is one of the five bugs | stage 5, rework 3 |
+| 2026-12-29 | balmonderb (PR #14) | "`persistentScrollbar` is Android only, so with large text nothing on iPhone shows that a step continues below" | small, but needs an iPhone check; not in this PR | KI-22 |
+| 2026-12-29 | balmonderb (PR #14) | "the Spanish all-good widget text may be cut off on the smallest iPhones. Estimated, not seen." | needs a look on a small iPhone; not in this PR | KI-23 |
 
 ## Activity log
 - 2026-12-28 manager: task created on branch `fix/pre-release-bugs` from `b38ffa4` (track M). Bugs 1 to 4 were seen on an Android 17 emulator or in live service answers, bug 5 in the code.
@@ -101,6 +104,9 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 - 2026-12-29 architect: APPROVE at `a17e977`.
 - 2026-12-29 QA: all five fixes confirmed on the Android 17 emulator. Four MINOR findings, none looks new; recorded as KI-18 to KI-20, the language menu one is KI-17.
 - 2026-12-29 manager: `origin/main` (PR #13) merged into the branch without conflicts. The tested build does not contain PR #13, which changes only `app-header.tsx`. Documentation and final checks done.
+- 2026-12-29 balmonderb: all iOS checks pass on a simulator (iOS 27.2) and a real iPhone 17 Pro (iOS 27.3.1), without VoiceOver in the guide. Three small findings (see Stakeholder feedback).
+- 2026-12-29 developer: rework 3 done, two new tests that fail without the fix, 110 tests.
+- 2026-12-29 architect: rework 3 APPROVE. In a simulation with hourly travel times, no offer arrived later than the first plan. Wording of the remaining limit corrected.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)

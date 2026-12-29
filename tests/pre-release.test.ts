@@ -39,17 +39,17 @@ function forecast(at: (hour: number) => Hour = () => ({})): Hourly {
   };
 }
 
-/** START'ta cikan, iki noktali ve bir saat suren yolculuk. */
-function makeTrip(hourly: Hourly, extra: Partial<Trip> = {}): Trip {
-  const offsets = [0, 3600];
+/** Iki noktali yolculuk; verilmezse START'ta cikar ve bir saat surer. */
+function makeTrip(hourly: Hourly, extra: Partial<Trip> = {}, departure = START, seconds = 3600): Trip {
+  const offsets = [0, seconds];
   const points: TripPoint[] = offsets.map((offset) => {
-    const eta = new Date(START + offset * 1000);
+    const eta = new Date(departure + offset * 1000);
     const weather = weatherAt(hourly, eta);
     return { latitude: 0, longitude: 0, distance: 0, path: [], eta, weather, severity: severityOf(weather) };
   });
   return {
     distance: 1,
-    duration: 3600,
+    duration: seconds,
     source: 'osrm',
     points,
     forecast: { hourly: [hourly, hourly], offsets },
@@ -81,7 +81,8 @@ test('oneri uygulaninca hedef varis ayni rota ve saat icin unutulmaz', () => {
   const place = (name: string) => ({ name, latitude: 1, longitude: 2 });
   const arriveBy = new Date(START + H);
   const request: TripRequest = { origin: place('A'), destination: place('B'), via: [], departure: START };
-  const target = suggest.arrivalTarget({ ...request, departure: 1, arrival: 1 }, new Date(START), arriveBy);
+  const planned = makeTrip(forecast(), { arriveBy });
+  const target = suggest.arrivalTarget({ ...request, departure: 1, arrival: 1 }, new Date(START), planned);
   // Yalnizca sonrasi iyi: hedef bilinmeseydi gec birakan bir saat onerilirdi.
   const trip = makeTrip(rainAt(-6, -5, -4, -3, -2, -1, 0, 1));
   assert.ok(suggest.suggestDeparture(trip, NOW));
@@ -96,6 +97,40 @@ test('oneri uygulaninca hedef varis ayni rota ve saat icin unutulmaz', () => {
   assert.equal(suggest.withArrivalTarget(trip, request, null, target), trip);
   assert.equal(suggest.withArrivalTarget(trip, { ...request, destination: place('C') }, START, target), trip);
   assert.equal(suggest.withArrivalTarget(trip, request, START, null), trip);
+});
+
+/**
+ * START 07:00 sayilir, hedef varis 09:00. Varisa gore hesaplanan kalkis 07:10 (1 sa 50 dk surer);
+ * gece sure 1 sa 30 dk oldugundan yalnizca varis - sure siniri 07:30'a (gercek varis 09:20) izin verir.
+ * Hava 07:00'a kadar yagmurlu: 07:30 en iyi gorunur; sinir icinde en iyi ve en yakin saat 06:00.
+ */
+function nightSearch() {
+  const hourly = rainAt(-6, -5, -4, -3, -2, -1, 0);
+  const place = (name: string) => ({ name, latitude: 1, longitude: 2 });
+  const request: TripRequest = { origin: place('A'), destination: place('B'), via: [], departure: START };
+  const planned = makeTrip(hourly, { arriveBy: new Date(START + 2 * H) }, START + H / 6, 6600);
+  /** Onerilen saat uygulandiktan sonraki arama: hedef saklanir, sure gece suresidir. */
+  const after = (departure: number, target: suggest.ArrivalTarget | null) =>
+    suggest.withArrivalTarget(makeTrip(hourly, {}, departure, 5400), request, departure, target);
+  return { request, planned, after };
+}
+
+test('oneri uygulandiktan sonra ilk hesaplanan kalkistan gec saat onerilmez', () => {
+  const { request, planned, after } = nightSearch();
+  const applied = START - 2.5 * H; // 04:30
+  const kept = after(applied, suggest.arrivalTarget(request, new Date(applied), planned));
+  assert.equal(suggest.suggestDeparture(kept, NOW)?.departure.getTime(), START - H);
+});
+
+test('uygula, ara, uygula, ara: sinir son uygulanan degil ilk hesaplanan kalkistir', () => {
+  const { request, planned, after } = nightSearch();
+  const first = START - 1.5 * H; // 05:30
+  const second = START - 2.5 * H; // 04:30
+  const once = after(first, suggest.arrivalTarget(request, new Date(first), planned));
+  const twice = after(second, suggest.arrivalTarget(request, new Date(second), once));
+  // Uygulanan iki saatten de sonraki 06:00 hala onerilir, 07:30 onerilmez.
+  assert.equal(suggest.suggestDeparture(twice, NOW)?.departure.getTime(), START - H);
+  assert.deepEqual(twice.latestDeparture, planned.points[0].eta);
 });
 
 test('oneri yoksa: metin "secilen saat en iyisi" demez, varis modunda zamaninda varmayi soyler', () => {
