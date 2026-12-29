@@ -169,7 +169,7 @@ async function search(t: TestContext, features: unknown[]) {
   return searchPlaces('x', 'en');
 }
 
-test('arama: il, ayni adli sehrin arkasina gecer ve bolge olarak isaretlenir', async (t) => {
+test('arama: ayni adli sehir ilin onune gecer, il bolge olarak isaretlenir', async (t) => {
   const manisa = feature(
     { type: 'city', osm_key: 'place', osm_value: 'city', name: 'Manisa', state: 'Manisa', country: 'Turkey' },
     [27.4333969, 38.6125793]
@@ -190,7 +190,7 @@ test('arama: il, ayni adli sehrin arkasina gecer ve bolge olarak isaretlenir', a
   );
   const other = feature({ type: 'other', name: 'Gulf of İzmir', country: 'Turkey' }, [26.78, 38.52]);
   const english = await search(t, [province('Izmir', [27.02997, 38.23166]), other, izmir, stop([27.4, 38.6])]);
-  assert.deepEqual(english.map((r) => r.place.latitude), [38.52, 38.4192537, 38.23166, 38.6]);
+  assert.deepEqual(english.map((r) => r.place.latitude), [38.4192537, 38.23166, 38.52, 38.6]);
 
   // Yalnizca il bulunduysa kalir.
   const only = await search(t, [province('Manisa', [28.05, 38.85])]);
@@ -209,9 +209,9 @@ test('arama: Ingilizce cevapta sehir "Aydin", il "Aydın" yazilir; yine ayni ad 
   );
   const results = await search(t, [province('Aydın', [28.0676404, 37.7405798]), village, city]);
   assert.deepEqual(results.map((r) => [r.place.latitude, r.region]), [
-    [37.4099223, false],
     [37.8483767, false],
     [37.7405798, true],
+    [37.4099223, false],
   ]);
 });
 

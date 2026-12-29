@@ -49,17 +49,14 @@ const isNamesake = (city: PhotonFeature, region: PhotonFeature) =>
   plain(city.properties.country) === plain(region.properties.country) &&
   plain(city.properties.state) === plainName(region);
 
-/** Il ya da eyaleti, icindeki ayni adli ilk sehrin arkasina alir; diger sonuclarin sirasi degismez. */
+/** Il ya da eyaletin icindeki ayni adli ilk sehri onun onune alir; diger sonuclarin sirasi degismez. */
 function citiesFirst(features: PhotonFeature[]): PhotonFeature[] {
   const ordered = [...features];
   for (const region of features.filter(isRegion)) {
     const from = ordered.indexOf(region);
     const city = ordered.findIndex((other) => isNamesake(other, region));
-    if (city > from) {
-      ordered.splice(from, 1);
-      // Bir oge cikarildigi icin `city` sirasi artik sehrin hemen arkasidir.
-      ordered.splice(city, 0, region);
-    }
+    // Bolgeyi geriye atmak aradaki sonuclari sehrin onune gecirirdi.
+    if (city > from) ordered.splice(from, 0, ...ordered.splice(city, 1));
   }
   return ordered;
 }

@@ -3,7 +3,7 @@ id: 2026-12-28-pre-release-bugs
 title: Fix five bugs found in the store readiness check
 type: bug
 track: M
-stage: 6 testing (paused by Baran, 2026-12-29)
+stage: 6 testing
 status: active
 branch: fix/pre-release-bugs
 base: main
@@ -39,9 +39,9 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | manager (decision 1) | done | requirements.md |
 | 3–4 Design and plan | manager (decision 1) | done | design.md |
-| 5 Implementation | developer agent | done (rework 1) | implementation.md |
-| 6 Testing | QA agent | paused, no report yet | test-report.md, checks.md |
-| 7 Review | architect agent (decision 1) | approved at `7be5ebf`, 1 new MINOR open | review.md |
+| 5 Implementation | developer agent | done (rework 2) | implementation.md |
+| 6 Testing | QA agent | active | test-report.md, checks.md |
+| 7 Review | architect agent (decision 1) | approved at `7be5ebf`; rework 2 in review | review.md |
 | 8 Documentation | manager (decision 1) | – | release.md |
 | 9 Release readiness | manager | – | release.md, checks.md |
 
@@ -96,9 +96,11 @@ M: bug fixes in several files and user flows. No new dependency, no native code,
 - 2026-12-28 manager: diff read, gates rerun (108 of 108), `searchPlaces` run on 12 live searches: city first for Manisa, Izmir, Aydın (tr), New York and Hatay; state first for California, Ohio, Washington and Victoria. With `lang=en` the service sends no city for "Aydın", so the province stays first, marked as a region.
 - 2026-12-29 architect: re-review: APPROVE at `7be5ebf`. New MINOR: a result between a province and its city would come first (`places.ts:59`, fix in review.md).
 - 2026-12-29 manager: work paused at Baran's request. QA was stopped before it wrote test-report.md. From its screenshots of the `823742b` build (Android 17 emulator), read by the manager: the widget shows "Plan a trip" on a fresh install and after an update from the old build, and shows the trip after planning. The guide step "Read the forecast" fits on a small screen at normal text size (French seen). At the largest text size the French text runs under the buttons and the icon covers the step number.
+- 2026-12-29 developer: work resumed. Rework 2: guide text scrolls when it does not fit; the city moves ahead of its province.
+- 2026-12-29 manager: diff read, gates rerun (108 of 108). New APK, review of rework 2 and the rest of the device test started.
 
 ## Next steps
-1. Developer, rework 2: the `places.ts:59` fix with its two tests; the guide screen must stay readable at the largest text size on a small screen (for example, let it scroll).
+1. (done) Developer, rework 2: the `places.ts:59` fix with its two tests; the guide screen must stay readable at the largest text size on a small screen (for example, let it scroll).
 2. Manager: check the diff and gates, commit; architect looks at rework 2.
 3. Release engineer: new APK. Force the widget layout registry task to rerun, because Gradle does not track the widget sources and can keep an old widget.
 4. QA: finish the retest on that APK and write test-report.md. Open: AC-3, AC-5, AC-8, AC-9, the rest of AC-14, and the regression run. Look at all screenshots again, not only those named above.

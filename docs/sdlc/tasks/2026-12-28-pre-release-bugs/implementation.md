@@ -54,8 +54,18 @@ New or changed tests, all failing on `823742b`: "arama: Ingilizce cevapta" (also
 
 With `lang=en`, a search for "Aydın" returns no city row (checked live), so the province stays first there.
 
+## Rework 2
+On top of `940fa4c`.
+
+| Item | Change |
+| --- | --- |
+| Guide text cut off on a small screen at large text | `tutorial.tsx`: the middle part is a `ScrollView`, centred while it fits; header, dots and buttons stay outside it; a new step starts at the top; the live region is the same view as before |
+| A result between province and city came first (Re-review 1) | `places.ts`: the city moves in front of its region, instead of the region moving behind the city. This replaces the order described under Rework 1 |
+
+Two tests expected the old order and were corrected: the Izmir case in "arama: ayni adli sehir ilin onune gecer" (renamed from "arama: il, ayni adli sehrin arkasina gecer") and "arama: Ingilizce cevapta sehir \"Aydin\"". Both fail on `940fa4c`. The guide has no automated test; it needs a device.
+
 ## Checks run
-`run-gates.ts`, commit `823742b` on `fix/pre-release-bugs` plus uncommitted changes, 2026-12-28T20:54:07Z, node v26.15.0.
+`run-gates.ts`, commit `940fa4c` on `fix/pre-release-bugs` plus uncommitted changes, 2026-12-29T07:30:39Z, node v26.15.0.
 
 | Check | Result | Summary |
 | --- | --- | --- |
@@ -63,11 +73,11 @@ With `lang=en`, a search for "Aydın" returns no city row (checked live), so the
 | typecheck | PASS | no errors |
 | test | PASS | 108 tests: 108 pass, 0 fail (baseline 92) |
 
-`expo-doctor` (first version): 19/20; the failure is SDK package versions behind (dependencies unchanged). `expo export` succeeded after the rework for Android and iOS (JS bundles only, no native build).
+`expo-doctor`: 19/20; the failure is SDK package versions behind (dependencies unchanged). `expo export` succeeded for Android and iOS (JS bundles only, no native build).
 
 ## Platform notes
 - **Android, iOS**: the widget fix needs a new native build. Check AC-10 on a fresh install before opening the app.
-- **All**: check the longer "Read the forecast" guide step (the screen does not scroll) and the notice in all languages.
+- **Android, iOS**: check the guide on a small screen at the largest text size (middle part scrolls), and the notice in all languages. On iOS also check that swipe-down still closes the guide, from the header and from the scrolling part.
 
 ## Risks and open questions
 - **non-blocking**: missing visibility is still treated as no problem (not in FR-5).
