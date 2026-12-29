@@ -3,13 +3,13 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 6-7 testing and review (T-1 merged; T-2 to T-7 done)
+stage: 8 documentation (T-1 to T-7 done, review approved)
 status: active
 branch: feature/privacy-policy-pages
 base: main
 requested_by: balmonderb
 created: 2026-12-23
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Privacy policy for the App Store, with an in-app link and clear history
@@ -96,12 +96,12 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | Task | Files | Owner | Status |
 | --- | --- | --- | --- |
 | T-1 | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | software-developer | done; phone and web checks open (AC-25 to AC-28) |
-| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | in progress |
-| T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | software-developer | in progress |
+| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | done |
+| T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | software-developer | done |
 | T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | done; device checks with the button after T-5 |
-| T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | after the earlier tasks |
-| T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | after the earlier tasks |
-| T-7 | `tests/{privacy-policy,data-inventory}.test.ts` | software-developer | after the earlier tasks |
+| T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | done |
+| T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | done |
+| T-7 | `tests/{privacy-policy,data-inventory}.test.ts` | software-developer | done |
 
 ## Decisions
 | # | Decision | By | Date | Recorded in decisions.md? |
@@ -142,7 +142,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | P1 | Approve the design and plan (G2)? | yes | 2026-12-29 | yes (balmonderb; Baran with four changes, 2026-12-29) |
 | P2 | Add one privacy manifest entry to `app.json` for the storage shared with the widget, and make a separate task for the widget and share extensions? Recommended: yes to both | before T-6 | 2026-12-29 | yes to both (balmonderb, Baran, 2026-12-29); the separate task blocks the first upload, TestFlight included |
 | P3 | Add a GitHub workflow that publishes only the policy folder (an admin sets the Pages source to "GitHub Actions")? Recommended: yes | before merging | 2026-12-29 | yes (balmonderb; Baran with safeguards, 2026-12-29) |
-| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | first wording: Baran no. Baran's new wording: balmonderb yes (2026-12-29). It was then corrected in design.md section 1; balmonderb: yes (2026-12-29); **Baran open** |
+| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | first wording: Baran no. Baran's new wording: balmonderb yes (2026-12-29). It was then corrected in design.md section 1; balmonderb: yes (2026-12-29); Baran: yes (PR #12, 2026-12-29) |
 | P5 | Will the repository keep its name and owner after release? Decide with the app name | before the store | 2026-12-29 | open; decided with the app name |
 | P6 | One line on the Plan screen: place searches are sent to Photon while you type? Recommended: yes | before T-3 | 2026-12-29 | yes (balmonderb, 2026-12-29; suggested by Baran) |
 | P7 | Open only `goo.gl/maps/` links instead of every `goo.gl` address? Recommended: yes | before T-1 (links) | 2026-12-29 | yes (balmonderb, 2026-12-29; suggested by Baran) |
