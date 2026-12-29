@@ -1,8 +1,8 @@
 ## Automated checks
 
-- Commit: `7240b41` on `fix/ios-text-size`
+- Commit: `c4973da` on `fix/ios-text-size`
 - Uncommitted changes: none (the checks ran on the committed code)
-- Run at: 2026-12-29T05:42:53.675Z · node v26.14.0 on darwin
+- Run at: 2026-12-29T10:51:29.032Z · node v26.14.0 on darwin
 - Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
 
 | Check | Command | Result | Exit | Time | Summary |
