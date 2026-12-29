@@ -33,7 +33,7 @@ Active · 2026-12-19 · PR #4 (author Baran) · AGENTS.md "Platform conventions"
 - **Consequences**: changes touching platform behavior list device checks for both platforms in the PR and are checked on both before merging.
 
 ### D-005 Arabic removed from the languages
-Active · 2026-12-20 · Erbey Polat (commit d3b4d5b), merged with PR #2 · README "Dil"
+Superseded by D-013 · 2026-12-20 · Erbey Polat (commit d3b4d5b), merged with PR #2 · README "Dil"
 
 - **Supersedes** the PRD's language list (7 languages including Arabic).
 - **Decision**: supported languages are tr, en, es, fr, hi, zh. Users who had picked Arabic fall back to the phone language.
@@ -85,3 +85,13 @@ Active · 2026-12-25 · approved by Baran · [task](../sdlc/tasks/2026-12-25-and
 - **Revised** 2026-12-27: the key was `useWindowDimensions().fontScale` at first. React Native 0.88.2 updates that value only when the app returns to the foreground, and sometimes before the new size is applied, so texts kept the old size or were remounted too early.
 - **Alternatives**: save and restore the form (rejected: larger, needs new storage); a native listener for the setting (rejected: new native code for something the layout already shows).
 - **Consequences**: use `ThemedText` for text on screens; a plain `Text` can keep its old size unless it gets the same `key`. A new modal needs `key={scale}` and `onShow={useModalStatusBar()}`; without the second, its status bar icons are white on white on Android 12–14 in the light theme. The fix fails silently if React Native stops re-measuring text outside the `Stack`: after React Native upgrades, recheck both settings on a device, once with the app on screen and once in the background.
+
+### D-013 Only Turkish, English and Spanish
+Active · 2026-12-29 · proposed by Baran, agreed by balmonderb on PR #12 · [task](../sdlc/tasks/2026-12-29-three-languages/task.md)
+
+- **Supersedes** D-005 (six languages). Arabic stays removed.
+- **Context**: every new text had to be translated and checked in six languages, and four of them (es, fr, hi, zh) were machine translations without a native reviewer (KI-7).
+- **Decision**: supported languages are tr, en and es. French, Hindi and Chinese are removed.
+- **Reason**: less text to translate and check; only Spanish still needs a native reviewer.
+- **Alternative**: keep all six (rejected for the reason above).
+- **Consequences**: someone who had chosen a removed language gets the first supported language in the phone's list, or English, until they choose again (`src/hooks/use-language.tsx`). The removed texts can be restored from git (`git show a22f3ce:src/lib/locales/fr.ts`, also `hi.ts` and `zh.ts`); texts added later would still need translating.

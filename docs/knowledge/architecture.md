@@ -93,7 +93,7 @@ The `trip` parameter of `/result` is untrusted: any web page can open `havatakip
 | `widget-data.ts` | Widget timeline props from trip points. |
 | `markers.ts` | Which map markers are visible. |
 | `format.ts` | Time, day, km, duration, decimal formatting per locale. |
-| `strings.ts`, `locales/*.ts` | UI text: `tr`, `en` in strings.ts; `es`, `fr`, `hi`, `zh` in locales/. `Strings` type makes a missing key a type error. |
+| `strings.ts`, `locales/*.ts` | UI text: `tr`, `en` in strings.ts; `es` in locales/. `Strings` type makes a missing key a type error. |
 | `shared-inbox.ts` | One-shot hand-off of shared text between screens. |
 
 ## State and storage
