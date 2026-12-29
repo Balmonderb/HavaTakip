@@ -110,6 +110,20 @@ test('ilk okuma bitmeden istenen silme basarisiz olursa kayittaki liste gorunur'
   assert.deepEqual(names(screen.last().recent), ['A', 'B']);
 });
 
+test('silme basarisiz olurken eklenen arama eski listeyle ezilmez', async (t) => {
+  quiet(t);
+  reset({ 'recent-trips': JSON.stringify([A, B]) });
+  const screen = await (await freshHook())();
+  fail('removeItem');
+  await act(async () => {
+    const clearing = screen.last().clear();
+    screen.last().remember(C);
+    assert.equal(await clearing, false);
+  });
+  assert.deepEqual(names(screen.last().recent), ['C']);
+  assert.deepEqual(saved(), ['C']);
+});
+
 test('kayit okunamazsa sonraki ekran yeniden dener', async (t) => {
   quiet(t);
   reset({ 'recent-trips': JSON.stringify([A]) });
