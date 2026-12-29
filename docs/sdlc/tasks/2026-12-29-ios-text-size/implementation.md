@@ -19,7 +19,7 @@ This has not been confirmed on a simulator or with VoiceOver.
 | `src/components/text-size-provider.tsx` | Condition is now `Platform.OS === 'web'`; comment covers iOS and says its cause was not investigated | T-1 |
 | `src/hooks/use-text-size.ts` | Comments: the key stays 0 on web only; the `fontScale` timing is described as Android behavior | T-1 |
 | `src/components/themed-text.tsx` | Comment no longer says Android only | T-1 |
-| `src/components/route-map.tsx` | Comment no longer says Android only | T-1 |
+| `src/components/route-map.tsx` | Comment no longer says Android only; rework: iOS `Marker` key includes the text size key | T-1 |
 | `tests/use-text-size.test.ts` | Test name: `(iOS, web)` is now `(web)` | T-1 |
 
 ## Tests added or updated
@@ -45,6 +45,35 @@ Run before this file was written.
 | test | `npm test` | PASS | 0 | 0.5s | 92 tests: 92 pass, 0 fail |
 
 **Overall: PASS**
+
+## Rework: map labels off their points (review.md MINOR)
+Confirmed by the manager on the simulator: after the largest accessibility size and back to normal, map labels sat up and to the left of their points. `AIRMapMarker.m` (`layoutSubviews`) enlarges a marker to fit its content but never shrinks it.
+
+**Fix**, in `src/components/route-map.tsx` only: on iOS the `Marker` key includes the text size key, so each marker is rebuilt at its new size. On Android the `Marker` key is unchanged. The key on the label `Text` stays because Android needs it; on iOS it is now redundant but harmless.
+
+Checked by reading react-native-maps 1.29.11 (iOS), not on a device:
+- **zIndex**: a new marker starts from default props, so `RNMapsMarkerView.mm` `updateProps` applies `zIndex` and the coordinate again; `getAnnotationView` then uses that `zIndex`. The selected border comes from React state (`selected`), which is kept.
+- **onPress**: `prepareMarkerView` attaches the handler to each new native marker. MapKit's own selection of the old marker is lost, but the app does not use it (no callout, `onSelect` or `onDeselect`).
+- **Camera**: adding and removing markers only calls `addAnnotation` / `removeAnnotation` (`AIRMap.mm`). `onMapReady`, which fits the route, fires only before the first rendering, and the `animateCamera` effect depends on `points` and `selected`, not on the key.
+
+No test added: the component cannot run under `node --test`, so this needs the simulator.
+
+Checks for the rework (the table under "Checks run" is from the first round):
+
+- Commit: `7cf9f46` on `fix/ios-text-size`
+- Uncommitted changes: 1 uncommitted file(s) included: src/components/route-map.tsx
+- Run at: 2026-12-29T05:36:54.350Z · node v26.14.0 on darwin
+- Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
+
+| Check | Command | Result | Exit | Time | Summary |
+| --- | --- | --- | --- | --- | --- |
+| lint | `npm run lint` | PASS | 0 | 1.5s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.2s | no errors |
+| test | `npm test` | PASS | 0 | 0.6s | 92 tests: 92 pass, 0 fail |
+
+**Overall: PASS**
+
+**To recheck on the simulator (AC-2):** with a middle point selected and the map panned, go to the largest size and back. Labels sit on their points, the selected label stays on top, tapping a label selects it, and the map does not move.
 
 ## Platform notes
 - **iOS**: behavior changes. AC-1 to AC-6 are MANUAL, not run in this stage.
