@@ -261,6 +261,8 @@ Nothing has been tried on Android or on a real iPhone.
 - [ ] Android checks (Baran): [test-report.md](test-report.md#android). QA counts these as blocking for the merge, above all AC-25 and TalkBack
 - [ ] Android, from the PR #17 review: try whether an old link fills the widget again after a clear, a closed process and reopening from recents (KI-32; steps in [test-report.md](test-report.md#android))
 - [ ] iPhone checks on a real iPhone, and AC-25 and AC-27 on the simulator: [test-report.md](test-report.md#iphone)
+- [ ] On a real iPhone, four things seen on the simulator on 2026-12-30, cause unknown and outside the changed code: the map background loads (it stayed an empty grid); the first place search after installing works (it failed once); fast typing loses no letters just after the keyboard opens; "Gizlilik politikası" can be scrolled clear of the "En iyi hava saatini bul" button
+- [ ] Baran and balmonderb talk about the open decisions: publisher name and contact email, or publishing the placeholders for now; the publishing date; the app name and website (P5)
 - [ ] Web checks: [test-report.md](test-report.md#web)
 - [ ] Baran and balmonderb have seen the changed sentence about exact coordinates (pull request text)
 - [x] Push the branch and open the pull request, after a stakeholder agrees

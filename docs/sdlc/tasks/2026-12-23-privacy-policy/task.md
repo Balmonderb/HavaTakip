@@ -219,6 +219,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-30 code-reviewer: re-review of `4551232` APPROVE; 1 MINOR (airplane mode in an iPhone step) and 1 NIT (the test helper pressed disabled buttons), both fixed by the manager.
 - 2026-12-30 docs-release-engineer: testing.md, KI-8, pull request text and a draft reply to Baran (release.md). Push, description update and reply wait for balmonderb.
 - 2026-12-30 balmonderb: "chech it with agents". Three new agents checked `864c0e5`. Code review: APPROVE for the push; 1 MINOR (no test for the screen reader tap outside the dialog; test added, it fails when the tap confirms or is removed) and 1 NIT (fixed). Fact check of the policy, pull request text and reply: no errors. App run on web and an iPhone simulator: all checks pass, details in release.md.
+- 2026-12-30 balmonderb: "Yes you can" (push, description, reply). Pushed up to `106b6c5`, updated the PR #17 description and posted the reply to Baran. Then balmonderb asked to tell Baran that the open decisions need a talk between the two of them; posted on PR #17.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
