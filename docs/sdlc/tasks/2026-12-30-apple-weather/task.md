@@ -79,13 +79,19 @@ The app checks 3 to 25 points per trip, about one every 30 minutes (`src/lib/geo
 | --- | --- | --- | --- | --- |
 | 1 | Separate task and pull request, not part of the theme (PR #12) | balmonderb | 2026-12-30 | no (task only) |
 | 2 | Documents first; no app code before both stakeholders approve the requirements | balmonderb | 2026-12-30 | no (task only) |
+| 3 | S1: same provider as the link, alternatives, user confirms, route is locked | balmonderb; Baran asked | 2026-12-30 | after Baran's answer |
+| 4 | S2: Google map and Google cost on iPhone for Google links, with a daily quota | balmonderb; Baran asked | 2026-12-30 | after Baran's answer |
+| 5 | S3: paid Open-Meteo for weather on Android | balmonderb; Baran asked | 2026-12-30 | after Baran's answer |
+| 6 | S4: a small server. Changes D-001, so Baran must agree, and the privacy policy must be updated | balmonderb; **not valid without Baran** | 2026-12-30 | new decision that revises D-001, after Baran's answer |
+| 7 | S5: (a) warning and user confirmation for Apple links on Android, first version only | balmonderb; Baran asked | 2026-12-30 | after Baran's answer |
+| 8 | S6: iPhone first, then Android | balmonderb; Baran asked | 2026-12-30 | after Baran's answer |
 
 ## Risks and blockers
 - Overlaps with open work: PR #12 (result screen, weather icons, widgets) and PR #17 (privacy policy and its tests). Proposed order: code starts after both are merged.
 - WeatherKit cannot be tested without a paid Apple Developer membership.
 
 ## Open questions
-S1 to S6 in architecture-research.md come first. balmonderb answered Q1 (now), Q2 (not decided, keep every model open) and Q4 (will open the membership); Baran has not answered. requirements.md still assumes a free app with free Open-Meteo as the fallback, so it must be revised after the answers.
+S1 to S6 in architecture-research.md come first. balmonderb answered Q1 (now), Q2 (not decided, keep every model open) and Q4 (will open the membership), and S1 to S6 (see Decisions); Baran has not answered. requirements.md still assumes a free app with free Open-Meteo as the fallback, so it must be revised after the answers.
 
 Earlier note: Q1 to Q5 in requirements.md, all blocking. Q1 (build now, later or not at all) and Q2 (ads or subscriptions) come first; if Q1 is "later" or "no", the others can wait.
 
@@ -94,6 +100,7 @@ Earlier note: Q1 to Q5 in requirements.md, all blocking. Q1 (build now, later or
 | --- | --- | --- | --- | --- |
 | 2026-12-30 | balmonderb | "I think we can use the apple weather application on apple. Android is also suitable for this and we urgently need to lay a foundation to start making money and start working. Likewise, we must bring precision to the map distortions and determine which subshapes and which ones we will use." | Q1: build it now. Q2: the app should earn money; ads or subscriptions not chosen yet. Then the free Open-Meteo service is not allowed, also not as the fallback (FR-2, FR-15, Q5) or on Android. The map part is not clear yet; balmonderb is asked. Baran has not answered | Stage 2, after the answers |
 | 2026-12-30 | balmonderb | "Hard requirement: whichever map app the user planned the route in (Google Maps or Apple Maps), the route our app shows and uses for the weather must be the same route the user chose." Also: no Apple membership yet, will open one; the money model is not decided, keep ads, subscription, one-time price and free open; research only, for both platforms, in simple Turkish | Scope grows from weather to routes, maps and search on both platforms. A full guarantee is not possible, because the links hold no route line; architecture-research.md proposes the closest way | architecture-research.md; then requirements.md is revised after S1 to S6 |
+| 2026-12-30 | balmonderb | "S1 yes. S2 yes, with a daily quota. S3 yes. S4 yes, but it changes decision D-001, so Baran must agree and the privacy policy must be updated. S5 (a) in the first version. S6 yes. Also ask Google and Apple about the two open terms questions [...] or tell me exactly whom and what to ask. I'll collect the 20 test links with screenshots" | Recorded as decisions 3 to 8. The questions must come from the account owner, so terms-questions.md has the contact and the text | requirements.md revision after Baran's answer |
 
 ## Activity log
 - 2026-12-30 manager: task created on branch `feature/apple-weather` (track L).
@@ -104,10 +111,13 @@ Earlier note: Q1 to Q5 in requirements.md, all blocking. Q1 (build now, later or
 
 - 2026-12-30 manager: architecture-research.md written (routes, maps, weather, search, costs, terms). Pushed to PR #18 with S1 to S6 for Baran, as balmonderb asked.
 
+- 2026-12-30 manager: balmonderb's answers to S1 to S6 recorded; terms-questions.md written, not sent.
+
 ## Remaining manual steps
 - [ ] Both stakeholders answer S1 to S6, then the revised requirements (G1)
-- [ ] Route test with about 20 real shared links (no membership needed)
-- [ ] Ask Google and Apple about sending route points to a weather service and opening short links
+- [ ] Route test with about 20 real shared links (balmonderb collects them; no membership needed). Keep the links and screenshots out of the public repository
+- [ ] Send the questions in terms-questions.md to Google and Apple (balmonderb)
+- [ ] Update the privacy policy for the server and the new services, before a release with them
 - [ ] Apple Developer membership (balmonderb), then the Apple Weather test
 
 ## Retrospective
