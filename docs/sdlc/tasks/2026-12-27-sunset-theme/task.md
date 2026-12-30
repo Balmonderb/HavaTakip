@@ -47,7 +47,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done 2026-12-28 (four revisions) | requirements.md |
 | 3–4 Design and plan | mobile-architect | done, approved 2026-12-29 | design.md |
-| 5 Implementation | software-developer | T-1 to T-4 done; waiting for balmonderb's simulator check before T-5 | implementation.md |
+| 5 Implementation | software-developer | T-1 to T-4 done and accepted by balmonderb; T-5 in progress | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
 | 8 Documentation | docs-release-engineer | – | release.md |
@@ -118,6 +118,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 | 2026-12-29 | balmonderb | "ask him to approve the map \"?\" and the widget \"–\" choices" | Q13 (a). Widget rows stay as today: "–" only when there is no forecast | Q13 answered by balmonderb |
 | 2026-12-29 | Baran | Q13 yes, (a); widget rows yes, as today: https://github.com/Balmonderb/HavaTakip/pull/12 | both agree; T-5 is no longer blocked | decision 7 |
 | 2026-12-30 | balmonderb | "merge main into feature/sunset-theme, update its documents and the PR #12 text, push, then build steps T-1 to T-4 on the same branch. I'll do my checks in the iOS simulator (except VoiceOver, which needs my real iPhone). [...] After my OK and Baran's Android checks, Baran will tell us when to merge. Don't merge yourself." | implementation starts | stage 5 |
+| 2026-12-30 | balmonderb | "1-ok 2-no" (1: are T-1 to T-4 OK, so T-5 can start; 2: make the clock and battery icons white on the iPhone opening screen) | T-1 to T-4 accepted in the simulator. The status bar on the iPhone opening screen stays as it is | T-5; requirements.md risk closed |
 
 ## Activity log
 - 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
@@ -134,7 +135,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-29 requirements-analyst: sixth revision for 3 languages and current `main`; no new scope, new AC-40, new question Q13 for both stakeholders (sign for an incomplete forecast on the map). Manager read the diff.
 - 2026-12-29 mobile-architect: design.md revised for 3 languages, current `main`, PR #16 and the privacy branch. The approved solution and the 13 tasks stay. Manager read it, checked that every active AC has a task and that `reload()` in expo-widgets only redraws. Open: Q13 (needed before T-5). Code still waits for PR #16.
 - 2026-12-30 manager: PR #16 is merged; `main` (`ea7f68f`) merged into this branch without conflicts. Q13 closed. Implementation starts with T-1 to T-4.
-- 2026-12-30 manager: T-1 to T-4 committed; lint, typecheck and 134 tests pass at `35e9983`. Release build installed on an iOS 27.2 simulator: home screen icon, splash, opening screen and the first guide page checked in light and dark. Splash colors measured (see the splash note above). In light mode the iPhone status bar icons are black on the purple opening screen (open optional point in requirements.md). Not checked: Plan, Result and the menus on the simulator, a real iPhone, Android.
+- 2026-12-30 manager: T-1 to T-4 committed; lint, typecheck and 134 tests pass at `35e9983`. Release build installed on an iOS 27.2 simulator: home screen icon, splash, opening screen and the first guide page checked in light and dark. Splash colors measured (see the splash note above). In light mode the iPhone status bar icons are black on the purple opening screen (optional point in requirements.md; balmonderb: leave it). Not checked: Plan, Result and the menus on the simulator, a real iPhone, Android.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)

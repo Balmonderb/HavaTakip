@@ -397,7 +397,7 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 - **Caution and danger look similar in light mode** (dark orange and red of almost equal brightness), so the triangle and octagon must be clear even at map-label size.
 - **Two warning labels can still overlap each other** on the map. The border color of the lower one stays visible, and the list shows every point.
 - **Longer languages** may not fit the three boxes or the lamp label. Check Spanish and Turkish.
-- **iPhone status bar on the opening screen** (optional suggestion): PR #11 sets light icons there on Android only. Check on the iPhone whether dark icons are hard to see on the purple background in light mode.
+- **iPhone status bar on the opening screen** (closed): in light mode the icons are black on purple. balmonderb decided on 2026-12-30 to leave it.
 - **Merge conflicts** are likely with the rest of the privacy task (`index.tsx`, `result.tsx`, `button.tsx`, `strings.ts`, `es.ts`, `update.ts`).
 
 ## Knowledge updates proposed
