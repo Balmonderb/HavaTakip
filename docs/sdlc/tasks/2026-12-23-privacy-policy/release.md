@@ -8,9 +8,9 @@
 | --- | --- |
 | `README.md` | New "Gizlilik" section; "Geçmişi temizle" under "Son aramalar"; "Geri bildirim" now names the system name and version (C-1); widget, place search and folders |
 | `docs/knowledge/architecture.md` | Clear flow, `widget-trip` key, shared stores, backups, request settings, short links, policy pages, how errors are read aloud |
-| `docs/knowledge/testing.md` | Fake storage and widget, fresh store copies, what to do when a privacy test fails |
+| `docs/knowledge/testing.md` | Fake storage and widget, fresh store copies, what to do when a privacy test fails; screen tests (PR #17 review) |
 | `docs/knowledge/decisions.md` | D-014 to D-019 |
-| `docs/knowledge/known-issues.md` | KI-24 to KI-33 new (KI-32 and KI-33 from the PR #17 review); KI-1 (PRD privacy text) and KI-4 (Open-Meteo is free for non-commercial use only) extended |
+| `docs/knowledge/known-issues.md` | KI-24 to KI-33 new (KI-32 and KI-33 from the PR #17 review); KI-1 (PRD privacy text) and KI-4 (Open-Meteo is free for non-commercial use only) extended; KI-8 corrected (some screen tests exist now) |
 
 - **AC-17:** the voice input follow-up is KI-24. It names the policy, App Privacy and Data safety.
 - **`remember()` race:** T-4 fixed only half of it. Screen and storage now agree, but older trips are still lost if a trip is planned before the first read ends. Recorded as KI-30.
@@ -48,6 +48,12 @@ The App Store and Google Play both need a public privacy policy. This adds one t
 - **iOS privacy manifest:** one new reason (`1C8F.1`) for the storage shared with the widget.
 - **Tests** that fail when the code sends or stores something the policy does not describe.
 
+**Changed after Baran's review:**
+- The policy says how long services keep data, as far as we know, how to ask them for deletion, and how to stop sending data. One Turkish sentence is clearer.
+- "Clear history" also shows when the recent trips cannot be read.
+- New tests draw the Plan and Forecast screens with fake phone parts and catch all five breaks from the review.
+- Two rare cases are recorded as known issues (KI-32, KI-33).
+
 The cookie and cache settings that the policy relies on were already merged with PR #10. No new dependency or permission.
 
 Task record: `docs/sdlc/tasks/2026-12-23-privacy-policy/`
@@ -62,7 +68,7 @@ Task record: `docs/sdlc/tasks/2026-12-23-privacy-policy/`
 
 Only Open-Meteo gets the points along the route.
 
-**Known limits:** `PUBLISHER_TBD` and `CONTACT_EMAIL_TBD` are still in the pages and block both stores. The widget and share extensions have no privacy manifest yet, which blocks the first upload to Apple (KI-27).
+**Known limits:** `PUBLISHER_TBD` and `CONTACT_EMAIL_TBD` are still in the pages. Merging publishes them, so they must be filled in, or agreed on, before the merge. They block both stores in any case. The widget and share extensions have no privacy manifest yet, which blocks the first upload to Apple (KI-27).
 
 ## To decide together
 
@@ -77,6 +83,7 @@ Suggestion: choose the name first, then the domain. Until then the GitHub addres
 
 ## Before merging
 
+- [ ] `PUBLISHER_TBD` and `CONTACT_EMAIL_TBD` are filled in, or balmonderb and Baran agree that they may be public for now
 - [ ] Admin: Settings > Pages > Source is "GitHub Actions"
 - [ ] Admin: the `github-pages` environment allows only `main`
 - [ ] Both dates on both pages are the publishing date (now 29 December 2026)
@@ -88,7 +95,7 @@ Results are in `checks.md` in the task record.
 
 - [x] `npm run lint`
 - [x] `npm run typecheck`
-- [x] `npm test` (171 pass)
+- [x] `npm test` (194 pass)
 
 `expo-doctor` fails: 8 packages are behind the versions it expects. This pull request does not change any package.
 
@@ -98,7 +105,7 @@ Exact steps are in `test-report.md` in the task record, under "Manual verificati
 
 **iOS**
 
-Done on an iPhone 18 Pro simulator (iOS 27.2). Not tried on a real iPhone.
+Done on an iPhone 18 Pro simulator (iOS 27.2), before the changes from Baran's review. Those changes have not been run on any device. Nothing was tried on a real iPhone.
 - [x] Clear history: cancel, tap outside, clear; the widget shows its empty text
 - [x] Planning a trip works, and place search still works right after a clear
 - [x] The built app's privacy manifest lists `CA92.1` and `1C8F.1`
@@ -110,13 +117,14 @@ Done on an iPhone 18 Pro simulator (iOS 27.2). Not tried on a real iPhone.
 - [ ] Feedback: the build has no form address, so nothing could be sent
 
 On a real iPhone:
-- [ ] Clear history and the widget (AC-8 to AC-10)
+- [ ] Clear history and the widget (AC-8 to AC-10); the button after a failed read (AC-34)
 - [ ] Privacy link, also in airplane mode (AC-11, AC-12)
 - VoiceOver (AC-13, AC-33): **not tested, waived by balmonderb** on 2026-12-30. The clear dialog is built like the language menu, which passed with VoiceOver on a real iPhone.
 - [ ] Google and Apple short links, and feedback (AC-26)
 
 **Android** (Baran; nothing has been tried on Android yet)
-- [ ] Clear history and the widget; an old link does not bring the trip back (AC-8 to AC-10)
+- [ ] Clear history and the widget; an old link does not bring the trip back (AC-8 to AC-10); the button after a failed read (AC-34)
+- [ ] Old link after a restart (KI-32): open a trip link, clear, let Android close the process, reopen from recents. Does the widget stay empty?
 - [ ] A second Plan screen does not bring old searches back
 - [ ] Privacy link, also in airplane mode and without a browser (AC-11, AC-12)
 - [ ] TalkBack: link, button, dialog, both errors, search note (AC-13, AC-33)
@@ -130,6 +138,39 @@ On a real iPhone:
 - [ ] Search, route, weather and map without a CORS error (AC-28)
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+```
+
+## Draft reply to Baran's review (PR #17)
+For balmonderb to post as a comment, after the commits are pushed. Not sent.
+
+```markdown
+@baranozanbulak Thanks for the review. All your points were valid. The changes are in `d1bbc7c` and `4551232`. None of them has been run on a device yet.
+
+**Changed**
+
+- **Deletion and retention:** both pages now say that Open-Meteo deletes its logs after 90 days, that we do not know exactly how long the others keep data, how to ask a service for deletion, and how to stop sending data. Feedback stays separate, because we delete it ourselves after 12 months.
+- **Hidden button:** "Clear history" now also shows when the recent trips cannot be read.
+- **Turkish sentence:** "tanıtmaz" is gone (new text below).
+- **Test gaps:** new tests draw the Plan and Forecast screens with fake phone parts. We repeated your five breaks, and each one now fails at least one test. The manual checklist covers them too.
+- **Old link on Android:** not fixed, but recorded as a known issue (KI-32). The steps for your Android check are in `test-report.md`, under "Old link after a restart".
+
+We also recorded KI-33, a very rare case: if the stored list of trips is damaged, it is read as empty, so the button can still be hidden.
+
+**Two texts differ from your wording. Are they OK for you?**
+
+1. Retention: we added "their privacy policies may give periods". The komoot policy we link to says that IP addresses are kept for 90 days, so "we do not know" alone could look wrong.
+   > Apart from feedback, we do not know exactly how long the other services keep what they receive; their privacy policies may give periods.
+
+   > Geri bildirim dışında, diğer servislerin aldığı verileri tam olarak ne kadar süre sakladığını bilmiyoruz; gizlilik politikalarında süreler yazıyor olabilir.
+2. The sentence about the app name and version:
+   > Bu bilgi, kim olduğunuzu ya da hangi telefonu kullandığınızı göstermez.
+
+**Still open before the merge**
+
+- [ ] Android checks, on your side: above all AC-25 and TalkBack, and now KI-32
+- [ ] `PUBLISHER_TBD` and `CONTACT_EMAIL_TBD`: fill them in, or agree together that they may be public for now
+- [ ] Both dates on both pages: set them to the real publishing date
+- [ ] GitHub settings: Pages source "GitHub Actions", and `github-pages` limited to `main`. On 2026-12-30 the GitHub API showed no Pages site and no `github-pages` environment, so this still has to be set up
 ```
 
 ## Store answers (drafts)
@@ -183,7 +224,7 @@ Status as in the gate table of task.md, filled in by the manager.
 | G2 Design ready | PASS | task.md, 2026-12-29 |
 | G3 Implementation complete | PASS | task.md, 2026-12-29 |
 | G4 Automated checks pass | PASS | [checks.md](checks.md) |
-| G5 Acceptance verified | PASS (automatic part) | [test-report.md](test-report.md), 13 automatic criteria PASS, 12 manual ones with steps |
+| G5 Acceptance verified | PASS (automatic part) | [test-report.md](test-report.md), 15 automatic criteria PASS, 12 manual ones with steps |
 | G6 Review clear | PASS | [review.md](review.md), last round APPROVE, all five findings resolved |
 | G7 Docs updated | PASS | this file; AC-16 and AC-17 reviewed by the manager |
 | G8 Ready for review | PASS | device checks stay open and block the merge, not the pull request |
@@ -203,7 +244,7 @@ Final automated checks are in [checks.md](checks.md). This earlier run also had 
 
 **Overall: FAIL**, only because of expo-doctor: 19 of its 20 checks pass. The other one says that 8 packages are behind the versions it expects: `@expo/ui`, `expo`, `expo-linking`, `expo-router`, `expo-sharing`, `expo-splash-screen`, `expo-widgets`, `react-native-worklets`. This branch does not change `package.json`. Updating is a dependency change and needs its own task.
 
-**Simulator checks** (manager, iPhone 18 Pro, iOS 27.2, `d195974`; no app code or `app.json` change since then):
+**Simulator checks** (manager, iPhone 18 Pro, iOS 27.2, `d195974`, before the PR #17 review round; that round changed `src/app/index.tsx` and `src/hooks/use-recent-trips.ts`, which have not been run on a device):
 - Pass: planning, cancel, outside tap and clear; place search after the clear returns results; the widget shows its empty text.
 - The built app's `PrivacyInfo.xcprivacy` lists `CA92.1` and `1C8F.1` for `UserDefaults`.
 - AC-25, first part, on a clean install: after a place search and planning a trip, no file in `Library` holds a service address, and there is no `Cookies` folder. The data of older builds on the same simulator did hold such addresses, so the search finds them. Later the same day: short links and a route shared from Apple Maps, same result. Feedback was **not** tried, because the build has no form address.
@@ -217,7 +258,7 @@ Nothing has been tried on Android or on a real iPhone.
 - [ ] Fill in both placeholders, or balmonderb and Baran agree that they may be public for now
 - [ ] Set both dates on both pages to the publishing date. They are 29 December 2026 now
 - [ ] Android checks (Baran): [test-report.md](test-report.md#android). QA counts these as blocking for the merge, above all AC-25 and TalkBack
-- [ ] Android, from the PR #17 review: try whether an old link fills the widget again after a clear, a closed process and reopening from recents (steps in KI-32)
+- [ ] Android, from the PR #17 review: try whether an old link fills the widget again after a clear, a closed process and reopening from recents (KI-32; steps in [test-report.md](test-report.md#android))
 - [ ] iPhone checks on a real iPhone, and AC-25 and AC-27 on the simulator: [test-report.md](test-report.md#iphone)
 - [ ] Web checks: [test-report.md](test-report.md#web)
 - [ ] Baran and balmonderb have seen the changed sentence about exact coordinates (pull request text)

@@ -8,16 +8,17 @@ What is tested automatically, how to write tests here, and what needs a device. 
 | --- | --- | --- | --- |
 | Unit and logic | everything in `src/lib/` (routing, cache, weather, time math, link parsing, text, history, widget data), the policy pages in `docs/site/` and the SDLC tooling in `.claude/` | `node:test` in `tests/*.test.ts`, run by `npm test` | developer (own logic), QA (acceptance, edge cases, regression) |
 | Hooks | React hooks in `src/hooks/`, rendered with real React after the React Compiler | `tests/render-hook.ts` (happy-dom) with `node:test`; see [Hook tests](#hook-tests) | developer, QA |
+| Screens | the Plan and Forecast screens, so far only for clearing history and the widget | `tests/render-screen.ts` with `node:test`; see [Screen tests](#screen-tests) | developer, QA |
 | Static | types and lint | `npm run typecheck`, `npm run lint` | everyone, via the quality-gates script |
 | Config health | dependency versions, `app.json` | `npx expo-doctor` (network) | release stage, when dependencies or config change |
-| UI, navigation, platform behavior | screens, gestures, map, share sheet, widget, VoiceOver/TalkBack, keyboard | manual on device or emulator, from the QA checklist | stakeholders: Android emulator on Windows, iOS on a Mac/iPhone |
+| UI, navigation, platform behavior | layout, touch areas, gestures, real windows, map, share sheet, widget, VoiceOver/TalkBack, keyboard | manual on device or emulator, from the QA checklist | stakeholders: Android emulator on Windows, iOS on a Mac/iPhone |
 
-Hooks can be tested (see below), but there is no component or screen test setup (no Jest, no Testing Library, no React Native renderer) and no end-to-end runner. Keep logic in `src/lib/` or in hooks so it can be tested. Adding a UI test stack would be a track L decision (new dependencies).
+Hooks and, in a limited way, screens can be tested (see below). There is no Jest, no Testing Library, no React Native renderer and no navigation or end-to-end runner; adding one would be a track L decision (new dependencies). Keep logic in `src/lib/` or in hooks: those tests are simpler than screen tests.
 
 ## Writing tests
 
 - Files: `tests/<area>.test.ts`, run with Node's built-in runner (type stripping, no build step). Each file runs in its own process.
-- Imports: relative path with the `.ts` extension, e.g. `import { planTrip } from '../src/lib/trip.ts';`. Modules under test must not import React Native.
+- Imports: relative path with the `.ts` extension, e.g. `import { planTrip } from '../src/lib/trip.ts';`. Modules under test must not import React Native, except in [screen tests](#screen-tests), which replace it.
 - Names and comments in Turkish (ASCII), like the existing tests: `test('Google basarisizsa OSRM kullanir', …)`.
 - Network: mock `fetch` with `t.mock.method(globalThis, 'fetch', async () => Response.json(...))`; assert the request URL and body when they matter.
 - Environment read at import time (e.g. `EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY`): set `process.env` first, then `await import(...)` (see `tests/routing.test.ts`).
@@ -42,6 +43,24 @@ Hooks in `src/hooks/` are tested with real React in `node:test`; `tests/use-rout
 - Hooks that use AsyncStorage or the widget: import `tests/fake-async-storage.ts` after `render-hook.ts`. It replaces both, can fail or delay an operation, and logs their order.
 - Hooks with a shared store (D-017) keep their state between tests. Load a fresh copy each time: ``await import(`../src/hooks/use-widget-trip.ts?n=${++copies}`)``.
 - Every file in `src/hooks/` needs a hook the React Compiler can optimize, or the loader throws. A hook that only returns a plain value may not qualify; return an object.
+
+## Screen tests
+
+`tests/render-screen.ts` draws `src/app/index.tsx` and `src/app/result.tsx` without a phone. Examples: `tests/clear-history-screen.test.ts` and `tests/result-screen.test.ts`.
+
+| Part | In these tests |
+| --- | --- |
+| Screens, hooks, `src/lib/`, and all components not named below (e.g. the clear button and its dialog) | Real code with real React. Components go through the React Compiler where it can compile them. |
+| React Native, safe area, Expo Router, status bar, device language, theme colors | Small fakes in `render-screen.ts`. `FlatList` draws only its header, so the rows of the forecast list are missing. |
+| Place input, trip planner, suggestions, feedback, privacy link, map | Drawn empty |
+| Storage and widget | `tests/fake-async-storage.ts`, imported by the test |
+| Network | The test mocks `fetch` |
+
+- Import `render-hook.ts`, then `render-screen.ts`, then `fake-async-storage.ts`.
+- `await openApp()` starts the app again: the state in the hooks is new, the stored data stays. Then `open('app/index.tsx')` returns the screen, with `has`, `text`, `textOf`, `press`, `back` (Android back in an open dialog) and `close`. Elements are found by `testID`.
+- Set the route parameters in `router.params`. `Platform.OS` is `android` unless the test changes it; set it back afterwards.
+- A new import of a phone package in a screen may need a fake in `render-screen.ts`.
+- **Still needs a device:** layout, text size, touch areas, real windows and the real back gesture, navigation, the real widget, links delivered by the system, VoiceOver and TalkBack. A passing screen test does not replace the manual checklist.
 
 ## Privacy guards
 

@@ -3,8 +3,8 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 6-7 testing and review (PR #17 review round)
-status: active
+stage: 9 release readiness
+status: ready-for-review
 branch: feature/privacy-policy-pages
 base: main
 requested_by: balmonderb
@@ -85,10 +85,10 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (22 FR, 9 NFR, 29 AC, all testable). balmonderb approved it with all decisions on 2026-12-27; Baran approved `e006295` with G1-a, G1-b, G1-c and decisions 9 and 10 in the PR #10 review | 2026-12-28 |
 | G2 Design ready | PASS | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. Baran accepted the services text (P4) on PR #12, 2026-12-29 | 2026-12-29 |
-| G3 Implementation complete | PASS | T-1 to T-7, implementation.md, `d195974` | 2026-12-29 |
-| G4 Automated checks pass | PASS | checks.md (171 tests) | 2026-12-30 |
-| G5 Acceptance verified | PASS for all 13 automatic criteria; manual ones open; VoiceOver on a real iPhone waived by balmonderb | test-report.md | 2026-12-30 |
-| G6 Review clear | PASS | review.md, APPROVE for `d6c4fea`, no open findings | 2026-12-30 |
+| G3 Implementation complete | PASS | T-1 to T-7 `d195974`; T-8 to T-10 `d1bbc7c`, `4551232`; implementation.md | 2026-12-30 |
+| G4 Automated checks pass | PASS | checks.md (194 tests) | 2026-12-30 |
+| G5 Acceptance verified | PASS for all 15 automatic criteria; manual ones open; VoiceOver on a real iPhone waived by balmonderb | test-report.md | 2026-12-30 |
+| G6 Review clear | PASS | review.md, APPROVE for `d6c4fea` and, in the PR #17 round, for `4551232`; no open findings | 2026-12-30 |
 | G7 Docs updated | PASS | release.md, D-014 to D-019, KI-24 to KI-33 | 2026-12-30 |
 | G8 Ready for review | PASS; device checks block the merge | release.md, checks.md | 2026-12-30 |
 
@@ -102,9 +102,9 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | done |
 | T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | done |
 | T-7 | `tests/{privacy-policy,data-inventory}.test.ts` | software-developer | done |
-| T-8 | `src/hooks/use-recent-trips.ts`, `src/app/index.tsx`, `tests/use-recent-trips.test.ts` | software-developer | PR #17 review round |
-| T-9 | `docs/site/privacy/{tr,en}/index.html`, `docs/knowledge/known-issues.md` | docs-release-engineer | PR #17 review round |
-| T-10 | other files in `tests/`, `test-report.md` | qa-engineer | after T-8 and T-9 |
+| T-8 | `src/hooks/use-recent-trips.ts`, `src/app/index.tsx`, `tests/use-recent-trips.test.ts` | software-developer | done |
+| T-9 | `docs/site/privacy/{tr,en}/index.html`, `docs/knowledge/known-issues.md` | docs-release-engineer | done |
+| T-10 | other files in `tests/`, `test-report.md` | qa-engineer | done |
 
 ## Decisions
 | # | Decision | By | Date | Recorded in decisions.md? |
@@ -216,6 +216,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-30 software-developer and docs-release-engineer: T-8 and T-9 done, no deviations. Manager reviewed the diff and reran the checks: PASS, 178 tests.
 - 2026-12-30 code-reviewer: APPROVE for `9847bb9..d1bbc7c`, 3 MINOR and 1 NIT, all fixed. Two texts go beyond Baran's wording and are shown to Baran: the services' own policies may give periods; the Turkish sentence about the app name and version is "Bu bilgi, kim olduğunuzu ya da hangi telefonu kullandığınızı göstermez."
 - 2026-12-30 qa-engineer: T-10 done. Tests that draw the real Plan and Forecast screens cover all five of Baran's breaks; each break fails a test in a scratch copy. 194 tests pass. No device was used.
+- 2026-12-30 code-reviewer: re-review of `4551232` APPROVE; 1 MINOR (airplane mode in an iPhone step) and 1 NIT (the test helper pressed disabled buttons), both fixed by the manager.
+- 2026-12-30 docs-release-engineer: testing.md, KI-8, pull request text and a draft reply to Baran (release.md). Push, description update and reply wait for balmonderb.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
@@ -235,3 +237,4 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - **Design against code:** the approved sentence about exact coordinates did not match the code. The writer noticed it only because the assignment was to check every statement against the code. For a public statement, check its wording against the code already at G2.
 - **Review found what tests could not:** two incomplete statements in the policy, and three ways around the inventory test.
 - **Late device checks:** nothing ran on Android or a real iPhone during the task, so the pull request starts with a long manual list.
+- **PR #17 round:** the first replacement for "tanıtmaz" came from the manager and was not natural Turkish; the reviewer caught it. New policy wording needs a language check before it goes into an assignment.

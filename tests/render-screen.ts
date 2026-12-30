@@ -164,7 +164,9 @@ export async function openApp() {
     };
     // Telefondaki gibi isleyicinin bitmesi beklenmez; bekletilmeyen (`hold`) isler yine de tamamlanir.
     const call = (selector: string, handler: string) => {
-      const action = drawn.get(one(selector))?.[handler];
+      const props = drawn.get(one(selector));
+      if (props?.disabled) throw new Error(`${selector}: kapali dugmeye basilamaz`);
+      const action = props?.[handler];
       return settle(() => typeof action === 'function' && action());
     };
     return {

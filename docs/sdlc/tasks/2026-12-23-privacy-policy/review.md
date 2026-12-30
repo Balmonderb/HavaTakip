@@ -485,3 +485,38 @@ Fix: `// yeni bir abone (sonraki ekran ya da beliren silme dugmesi) yeniden dene
 ## Handoff notes
 - The two text findings and the checklist go to docs-release-engineer, the comment to software-developer.
 - FR-13 still names only two cases in which the button is shown; AC-34 adds the third. One half sentence in FR-13 would align them.
+
+## Re-review (`d1bbc7c..4551232`, 2026-12-30)
+**Verdict: APPROVE.** All four findings are resolved. New: 1 MINOR in the manual steps, 1 NIT in the test helper. Neither is in the app.
+
+| Earlier finding | Result |
+| --- | --- |
+| "We do not know how long" | Resolved in both languages, same meaning |
+| Turkish replacement for "tanıtmaz" | Resolved; natural and correct |
+| Placeholders before the merge | Resolved in release.md and task.md |
+| Comment on the retry | Resolved |
+| Damaged stored value (open point) | KI-33 describes `parseRecent` correctly |
+
+**[MINOR] test-report.md:137 - The AC-34 steps leave airplane mode on**
+Problem: the steps turn on airplane mode and then ask for a code change and a reopened app. A development build on a real iPhone loads its code from the Mac, so it cannot load the change without a connection.
+Fix: after "the trip is listed", add "Turn airplane mode off." Android uses the same steps.
+
+**[NIT] tests/render-screen.ts:166 - `press` also works on a disabled button**
+Problem: the fake `Pressable` ignores `disabled`. I made the confirm button permanently busy, which disables it in the app, and all tests still passed.
+Fix: in `call`, throw an error if the element's `disabled` is true.
+
+**New tests**
+- I repeated Baran's five breaks in a scratch copy, in 9 variants: confirm (2), back (1), hidden error (2), widget-only button (1), clear count (3). Each made at least one new test fail. So did ignoring `unread`, ignoring `clearFailed`, and a tap outside that confirms.
+- The fakes are honest for this purpose: screens, dialog, button, hooks and `src/lib/` are the real code; layout, windows and speech are not claimed.
+- Not flaky here: 12 runs in a row, 8 at the same time and 3 time zones, no failure. The tests wait for conditions, not for fixed times, and an unexpected network address fails.
+- Not caught, so left to the device checks: a missing dialog text, a wrong screen reader tap outside the dialog, and a missing Android live region for the error. AC-13 in the checklist covers the dialog text and the spoken error, but not the tap outside the dialog.
+- The AC-35 test looks for key words in one sentence. It finds a removed statement, not a wrong one; the wording still needs a reader.
+
+**Manual steps** (read against the code; not run, and `adb` is not installed here)
+- Both full test links pass `parseTripRequest` and give Ankara to Bolu, 3 January 2027, 12:00 in Turkey.
+- The package name, scheme, quoting for PowerShell and `am`, `pidof` and `network delay` commands look right. `am kill` after Home is the right way to imitate Android closing the process.
+- KI-32: React Native returns the link of the start intent without checking whether the app was reopened from recents, so the case is plausible. The header's back control does not send a new link, as the steps need. The project has no `expo-dev-client`, and a release build is the right choice for this check.
+
+**Checks run in this session:** `npm test` in a clean copy of `4551232`: `ℹ pass 194`, `ℹ fail 0`; the same in the worktree. Typecheck and lint in the worktree, with uncommitted documentation changes present: no errors, no problems. No device, browser or build.
+
+**Security:** no security-relevant change: page texts, tests, documents and one comment.
