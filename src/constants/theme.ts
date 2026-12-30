@@ -1,34 +1,10 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-    accent: '#1769C2',
-    error: '#B3261E',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-    accent: '#7DB7F5',
-    error: '#F2B8B5',
-  },
-} as const;
+import { Colors } from '@/lib/colors';
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export { Colors, SplashColors, type ThemeColor } from '@/lib/colors';
 
 export const Fonts = Platform.select({
   ios: {
@@ -70,10 +46,31 @@ export const MaxContentWidth = 800;
 /** Ana ekranin altinda yuzen balonlarin (oneri, geri bildirim) yuksekligi. */
 export const FloatingButtonSize = 56;
 
-/** Harita cizgisi, isaretciler ve listede ortak kullanilan renkler. */
+/** Sonuc ekraninda listenin haritanin ustune binen yuksekligi. */
+export const SheetOverlap = 22;
+
+/** Kartlarin ve yuzen dugmelerin ortak golgesi. */
+export const Shadow = {
+  card: {
+    shadowColor: '#33204F',
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  floating: {
+    shadowColor: '#140822',
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+} as const;
+
+/** Gecici: harita ve liste `theme[severity]` kullanmaya baslayinca kaldirilacak. */
 export const SeverityColors = {
-  good: '#2E8B57',
-  caution: '#E08A00',
-  danger: '#D32F2F',
-  unknown: '#7A7F87',
+  good: Colors.light.good,
+  caution: Colors.light.caution,
+  danger: Colors.light.danger,
+  unknown: Colors.light.unknown,
 } as const;
