@@ -47,7 +47,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done 2026-12-28 (four revisions) | requirements.md |
 | 3–4 Design and plan | mobile-architect | done, approved 2026-12-29 | design.md |
-| 5 Implementation | software-developer | T-1 to T-4 in progress | implementation.md |
+| 5 Implementation | software-developer | T-1 to T-4 done; waiting for balmonderb's simulator check before T-5 | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
 | 8 Documentation | docs-release-engineer | – | release.md |
@@ -86,7 +86,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 ## Risks and blockers
 - **Overlap with PR #11** (`fix/android-release-defects`): it changes the same screens. It was merged on 2026-12-28 (`b38ffa4`), and `main` was then merged into this branch.
 - **Overlap with the privacy task** (`feature/privacy-policy-pages`; first part merged with PR #10): the clear and widget logic exists, its button, dialog, link and texts are planned. design.md, "Working with the privacy task", says what the second task does in either order.
-- **Splash color jump, seen in the preview:** on the iPhone simulator the first splash frame is slightly brighter than the app's own opening screen, although both are set to `#7A2F86`. FR-16 and AC-23 cover it; the design stage finds the cause.
+- **Splash color jump, seen in the preview:** on the iPhone simulator the first splash frame is slightly brighter than the app's own opening screen, although both are set to `#7A2F86`. Measured on 2026-12-30 (iOS 27.2 simulator, Release build, screenshots): splash background `#84288A` light and `#1E1227` dark, opening screen `#7A2F86` and `#1C1226`; the logo keeps its size and place. The built app holds the right sRGB values. The splash values, logo orange included, match our colors read as Display P3 (within 1 step per channel), so the shift seems to come from how the system draws the splash. AC-23 stays open until it is measured on a real iPhone.
 - **Preview code is not the implementation.** The branch `preview/sunset-theme` exists only on balmonderb's Mac, was made to show the theme in the simulator, and has not been through design, QA or review. The design stage may reuse it.
 
 ## Open questions
@@ -134,6 +134,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-29 requirements-analyst: sixth revision for 3 languages and current `main`; no new scope, new AC-40, new question Q13 for both stakeholders (sign for an incomplete forecast on the map). Manager read the diff.
 - 2026-12-29 mobile-architect: design.md revised for 3 languages, current `main`, PR #16 and the privacy branch. The approved solution and the 13 tasks stay. Manager read it, checked that every active AC has a task and that `reload()` in expo-widgets only redraws. Open: Q13 (needed before T-5). Code still waits for PR #16.
 - 2026-12-30 manager: PR #16 is merged; `main` (`ea7f68f`) merged into this branch without conflicts. Q13 closed. Implementation starts with T-1 to T-4.
+- 2026-12-30 manager: T-1 to T-4 committed; lint, typecheck and 134 tests pass at `35e9983`. Release build installed on an iOS 27.2 simulator: home screen icon, splash, opening screen and the first guide page checked in light and dark. Splash colors measured (see the splash note above). In light mode the iPhone status bar icons are black on the purple opening screen (open optional point in requirements.md). Not checked: Plan, Result and the menus on the simulator, a real iPhone, Android.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
