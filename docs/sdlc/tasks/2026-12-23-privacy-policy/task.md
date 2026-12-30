@@ -204,6 +204,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-30 qa-engineer: 13 automatic criteria pass, 5 tests added. code-reviewer: APPROVE, 3 MINOR and 2 NIT, all fixed (`d6c4fea`), re-review APPROVE.
 - 2026-12-30 manager, iPhone 18 Pro simulator (iOS 27.2). `e18606e` and `19d388e`: cancel, outside tap, clear, widget-only line, second Plan screen, language change on an old forecast, privacy link (404 until published), dark mode, largest text: pass. `d195974`: planning, cancel, outside tap, clear, place search after a clear, manifest reasons in the built app: pass. Clean install, search and planning: no service address in the cache, no cookies. Not tried: a real iPhone, Android, short links and feedback for AC-25.
 - 2026-12-30 docs-release-engineer: stage 8 done. expo-doctor reports 8 packages behind the expected versions; this branch changes no package, so it needs its own task.
+- 2026-12-30 balmonderb: "yes, push feature/privacy-policy-pages to GitHub as a backup", then "yes, open the PR and ask Baran to review it and we should decied program name and website with baran." The pull request asks Baran about both; neither is decided yet (P5).
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play

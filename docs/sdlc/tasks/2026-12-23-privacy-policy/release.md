@@ -32,7 +32,7 @@
 The first point is true only once the pages are published.
 
 ## Pull request description
-Not opened yet; the manager opens it after a stakeholder agrees. Update the results and tick only what was done by then.
+Opened on 2026-12-30 at the request of balmonderb.
 
 Title: **Add the privacy policy and Clear history**
 
@@ -63,6 +63,17 @@ Task record: `docs/sdlc/tasks/2026-12-23-privacy-policy/`
 Only Open-Meteo gets the points along the route.
 
 **Known limits:** `PUBLISHER_TBD` and `CONTACT_EMAIL_TBD` are still in the pages and block both stores. The widget and share extensions have no privacy manifest yet, which blocks the first upload to Apple (KI-27).
+
+## To decide together
+
+@baranozanbulak, balmonderb would like to decide these two with you. They don't block the review, but they must be settled before the first store release.
+
+1. **App name.** "HavaTakip" is not final yet. The name appears in the app, on the widget, in the policy and in the repository name.
+2. **Website.** The policy address is built into the app, and it contains the repository name: `https://balmonderb.github.io/HavaTakip/privacy/…`. After a store release, renaming the repository breaks the link in installed apps.
+   - **Our own domain:** the address stays the same whatever happens to the repository. It costs a yearly fee.
+   - **GitHub Pages address:** free, but the repository name and owner must not change after the release.
+
+Suggestion: choose the name first, then the domain. Until then the GitHub address is fine for testing; changing it later is a small edit in `src/lib/privacy.ts` and its test. The publisher name and contact email can be settled at the same time.
 
 ## Before merging
 
@@ -204,7 +215,7 @@ Nothing has been tried on Android or on a real iPhone.
 - [ ] iPhone checks on a real iPhone, and AC-25 and AC-27 on the simulator: [test-report.md](test-report.md#iphone)
 - [ ] Web checks: [test-report.md](test-report.md#web)
 - [ ] Baran and balmonderb have seen the changed sentence about exact coordinates (pull request text)
-- [ ] Push the branch and open the pull request, after a stakeholder agrees
+- [x] Push the branch and open the pull request, after a stakeholder agrees
 - [ ] Merge (stakeholders)
 
 ### After the merge
@@ -222,6 +233,7 @@ No test stops a release that still has these placeholders.
 - [ ] Privacy manifests for the widget and share extensions (KI-27, separate task)
 
 **Decisions and reading, by people:**
+- [ ] Decide the app name (balmonderb and Baran)
 - [ ] Decide whether the repository keeps its name and owner, or use a custom domain (P5). After the release, a new name breaks the link in installed apps
 - [ ] Name who deletes feedback 12 months after it arrives: ________
 - [ ] A lawyer reads the full policy, as Baran recommended, and advises on KVKK and GDPR sections. Also ask:
