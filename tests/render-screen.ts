@@ -174,6 +174,8 @@ export async function openApp() {
       text: () => container.textContent ?? '',
       textOf: (testID: string) => one(`[data-testid="${testID}"]`).textContent,
       press: (testID: string) => call(`[data-testid="${testID}"]`, 'onPress'),
+      /** iOS ekran okuyucusuyla etkinlestirme: `onAccessibilityTap`. */
+      accessibilityTap: (testID: string) => call(`[data-testid="${testID}"]`, 'onAccessibilityTap'),
       /** Android geri tusu: acik pencerenin `onRequestClose`u. */
       back: () => call('[data-kind="Modal"]', 'onRequestClose'),
       close: () => act(async () => root.unmount()),

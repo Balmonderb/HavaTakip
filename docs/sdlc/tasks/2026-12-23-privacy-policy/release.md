@@ -95,7 +95,7 @@ Results are in `checks.md` in the task record.
 
 - [x] `npm run lint`
 - [x] `npm run typecheck`
-- [x] `npm test` (194 pass)
+- [x] `npm test` (195 pass)
 
 `expo-doctor` fails: 8 packages are behind the versions it expects. This pull request does not change any package.
 
@@ -105,7 +105,7 @@ Exact steps are in `test-report.md` in the task record, under "Manual verificati
 
 **iOS**
 
-Done on an iPhone 18 Pro simulator (iOS 27.2), before the changes from Baran's review. Those changes have not been run on any device. Nothing was tried on a real iPhone.
+Done on an iPhone 18 Pro simulator (iOS 27.2), before the changes from Baran's review. The changes were then checked on a simulator of the same model and in Chrome: cancel, clear, restart, a failed read and a failed clear all pass. Nothing was tried on a real iPhone or on Android.
 - [x] Clear history: cancel, tap outside, clear; the widget shows its empty text
 - [x] Planning a trip works, and place search still works right after a clear
 - [x] The built app's privacy manifest lists `CA92.1` and `1C8F.1`
@@ -144,7 +144,7 @@ On a real iPhone:
 For balmonderb to post as a comment, after the commits are pushed. Not sent.
 
 ```markdown
-@baranozanbulak Thanks for the review. All your points were valid. The changes are in `d1bbc7c` and `4551232`. None of them has been run on a device yet.
+@baranozanbulak Thanks for the review. All your points were valid. The changes are in `d1bbc7c` and `4551232`; later commits update documents and test helpers. We checked them in Chrome and on an iPhone simulator, but not on a real iPhone or on Android.
 
 **Changed**
 
@@ -244,10 +244,11 @@ Final automated checks are in [checks.md](checks.md). This earlier run also had 
 
 **Overall: FAIL**, only because of expo-doctor: 19 of its 20 checks pass. The other one says that 8 packages are behind the versions it expects: `@expo/ui`, `expo`, `expo-linking`, `expo-router`, `expo-sharing`, `expo-splash-screen`, `expo-widgets`, `react-native-worklets`. This branch does not change `package.json`. Updating is a dependency change and needs its own task.
 
-**Simulator checks** (manager, iPhone 18 Pro, iOS 27.2, `d195974`, before the PR #17 review round; that round changed `src/app/index.tsx` and `src/hooks/use-recent-trips.ts`, which have not been run on a device):
+**Simulator checks** (manager, iPhone 18 Pro, iOS 27.2, `d195974`, before the PR #17 review round; that round changed `src/app/index.tsx` and `src/hooks/use-recent-trips.ts`, which were checked separately, see the end of this list):
 - Pass: planning, cancel, outside tap and clear; place search after the clear returns results; the widget shows its empty text.
 - The built app's `PrivacyInfo.xcprivacy` lists `CA92.1` and `1C8F.1` for `UserDefaults`.
 - AC-25, first part, on a clean install: after a place search and planning a trip, no file in `Library` holds a service address, and there is no `Cookies` folder. The data of older builds on the same simulator did hold such addresses, so the search finds them. Later the same day: short links and a route shared from Apple Maps, same result. Feedback was **not** tried, because the build has no form address.
+- PR #17 review round, `864c0e5`, by a test agent: iPhone 18 Pro simulator (iOS 27.2, Release build) and headless Chrome. Cancel, clear, restart, no button when there is nothing to clear, AC-34 (trip written straight into the storage, failed read forced in the code) and a forced clear failure: pass on both. Place search, route and weather work on both. Policy pages at 320 px in Chrome: no sideways scrolling, the new link works. Not tried: VoiceOver, the widget on the home screen, the privacy link, feedback. Seen on the simulator, cause unknown: the map background stayed an empty grid, and the first place search after installing failed once.
 
 Nothing has been tried on Android or on a real iPhone.
 

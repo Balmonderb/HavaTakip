@@ -86,7 +86,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | G1 Requirements ready | PASS | requirements.md (22 FR, 9 NFR, 29 AC, all testable). balmonderb approved it with all decisions on 2026-12-27; Baran approved `e006295` with G1-a, G1-b, G1-c and decisions 9 and 10 in the PR #10 review | 2026-12-28 |
 | G2 Design ready | PASS | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. Baran accepted the services text (P4) on PR #12, 2026-12-29 | 2026-12-29 |
 | G3 Implementation complete | PASS | T-1 to T-7 `d195974`; T-8 to T-10 `d1bbc7c`, `4551232`; implementation.md | 2026-12-30 |
-| G4 Automated checks pass | PASS | checks.md (194 tests) | 2026-12-30 |
+| G4 Automated checks pass | PASS | checks.md (195 tests) | 2026-12-30 |
 | G5 Acceptance verified | PASS for all 15 automatic criteria; manual ones open; VoiceOver on a real iPhone waived by balmonderb | test-report.md | 2026-12-30 |
 | G6 Review clear | PASS | review.md, APPROVE for `d6c4fea` and, in the PR #17 round, for `4551232`; no open findings | 2026-12-30 |
 | G7 Docs updated | PASS | release.md, D-014 to D-019, KI-24 to KI-33 | 2026-12-30 |
@@ -218,6 +218,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-30 qa-engineer: T-10 done. Tests that draw the real Plan and Forecast screens cover all five of Baran's breaks; each break fails a test in a scratch copy. 194 tests pass. No device was used.
 - 2026-12-30 code-reviewer: re-review of `4551232` APPROVE; 1 MINOR (airplane mode in an iPhone step) and 1 NIT (the test helper pressed disabled buttons), both fixed by the manager.
 - 2026-12-30 docs-release-engineer: testing.md, KI-8, pull request text and a draft reply to Baran (release.md). Push, description update and reply wait for balmonderb.
+- 2026-12-30 balmonderb: "chech it with agents". Three new agents checked `864c0e5`. Code review: APPROVE for the push; 1 MINOR (no test for the screen reader tap outside the dialog; test added, it fails when the tap confirms or is removed) and 1 NIT (fixed). Fact check of the policy, pull request text and reply: no errors. App run on web and an iPhone simulator: all checks pass, details in release.md.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play

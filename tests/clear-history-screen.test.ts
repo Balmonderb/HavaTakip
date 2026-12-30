@@ -42,6 +42,7 @@ test('AC-8: onaylaninca liste, kayit ve widget bosalir, pencere ve dugme kalkar'
 for (const [name, cancel] of [
   ['Vazgec dugmesi', (screen) => screen.press('confirm-cancel')],
   ['kutunun disina dokunmak', (screen) => screen.press('confirm-backdrop')],
+  ['ekran okuyucuyla kutunun disi', (screen) => screen.accessibilityTap('confirm-backdrop')],
   ['Android geri tusu', (screen) => screen.back()],
 ] satisfies [string, (screen: Awaited<ReturnType<typeof start>>) => Promise<void>][]) {
   test(`AC-8: ${name} pencereyi kapatir, hicbir sey silinmez`, async (t) => {
