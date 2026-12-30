@@ -5,13 +5,13 @@
 - Date: 2026-12-27, revised four times on 2026-12-28, twice on 2026-12-29
 
 ## Revision 2026-12-29
-**Sixth revision: the approved document now matches today's code and decisions.** No new scope. Only row 3 needs an answer (Q13): balmonderb said yes, Baran is asked.
+**Sixth revision: the approved document now matches today's code and decisions.** No new scope. Row 3 (Q13) is answered: both said yes on 2026-12-29.
 
 | # | What changed | Reason | Your approval? |
 | --- | --- | --- | --- |
-| 1 | 3 languages (tr, en, es) instead of 6: Scope, FR-8, FR-17, AC-10, AC-11, AC-18, AC-28, Q7, Q8 | D-013, agreed by both on PR #12. PR #16 implements it and is still open | No |
+| 1 | 3 languages (tr, en, es) instead of 6: Scope, FR-8, FR-17, AC-10, AC-11, AC-18, AC-28, Q7, Q8 | D-013, agreed by both on PR #12. PR #16 implements it, merged on 2026-12-29 | No |
 | 2 | "Today's texts" are those on `67e5089`, not `4337b86`: AC-10, AC-28, AC-35 | PR #14 changed texts in the summary, the shared text, the widgets and the guide | No |
-| 3 | Points with an incomplete forecast are covered: FR-3, FR-4, FR-20, AC-8, AC-9, AC-10, AC-28 | New state from PR #14. On the map only the border color would show it | **Yes, for the sign on the map: Q13.** The rest is today's behavior |
+| 3 | Points with an incomplete forecast are covered: FR-3, FR-4, FR-20, AC-8, AC-9, AC-10, AC-28 | New state from PR #14. On the map only the border color would show it | Q13: both said yes. The rest is today's behavior |
 | 4 | The forecast notice and the "Bölge" mark stay: FR-18, FR-19, AC-29, AC-34 | New in PR #14; the pictures don't show them | No |
 | 5 | The guide keeps its safety sentences and its scrolling: FR-13, NFR-2, AC-19 | New in PR #14 | No |
 | 6 | The widgets' built-in empty state gets the theme too: FR-14, new AC-40 | New in PR #14 | No |
@@ -81,7 +81,7 @@ Also: the language menu must fit the largest text sizes (KI-17, AC-11), and outd
 **Also answered**
 - **Q3:** The icon art and the concept picture for the app icon were made with ChatGPT (balmonderb, 2026-12-28). Its terms allow us to publish and use them.
 
-**Still open:** Q13 (the sign for an incomplete forecast on the map) is new. Q4 and Q7 to Q11 have no separate answer; the design you both approved builds their recommendations. None of them blocks the start of the code. If you don't answer one, we build its recommendation.
+**Q13** (the sign for an incomplete forecast on the map) is answered: (a). Q4 and Q7 to Q11 have no separate answer; the design you both approved builds their recommendations. None of them blocks the start of the code. If you don't answer one, we build its recommendation.
 
 **What has been checked so far:** a preview, on the iPhone 18 Pro simulator only, in light and dark. Not checked: Android, web, a real iPhone, large text, VoiceOver, TalkBack.
 
@@ -324,7 +324,7 @@ NFR-6 has no device check: code review (G6) confirms that no request or storage 
 | Storage, services, permissions | – | No change |
 
 **Dependencies**
-- **PR #16** (`feature/three-languages`, open on 2026-12-29) must be merged, and `main` merged into this branch, before the first code task. It removes fr, hi and zh and fixes the language menu. Its Android check of the menu (KI-17) is still open; AC-11 checks the restyled menu again.
+- **PR #16** (`feature/three-languages`) was merged on 2026-12-29, and `main` was merged into this branch on 2026-12-30. It removes fr, hi and zh and fixes the language menu. Its Android check of the menu (KI-17) is still open; AC-11 checks the restyled menu again.
 - **Merged and already in this branch:** PR #11, PR #13 (language menu for screen readers), PR #14 (pre-release fixes), PR #15 (text size on iPhone; it fixed KI-15) and the first part of PR #10.
 - **Rest of the privacy task** (`feature/privacy-policy-pages`). On 2026-12-29 the branch has the logic only: `use-widget-trip.ts`, clearing of the recent trips and the changed `update.ts`. The "Clear history" button, its dialog, the privacy link and the line about place searches are planned, not built. Whichever task lands second:
   - styles these four parts, and the privacy task's error messages, with this theme;
@@ -338,7 +338,7 @@ NFR-6 has no device check: code review (G6) confirms that no request or storage 
 - **💡 and 💬 on the round buttons (settled by Q1).** The UX spec asks for these emoji. Theme B draws the lamp and the speech bubble instead (FR-6, FR-13). Options: (a) drawn icons; (b) keep the emoji. Recommendation: (a). Both accepted this with theme B on 2026-12-28. The round floating shape itself matches the UX spec.
 - **Warning banner: the design images disagree with this document.** balmonderb rejected the banner on 2026-12-28, so this document wins (FR-18). Baran agreed in Q2.
 - **Widget dates: the design images disagree with this document.** Decided: both dates stay (FR-21).
-- **Languages.** The PRD and the UX spec list 7 languages. D-013 (3 languages) wins. It is in PR #16; until that is merged, `decisions.md` on `main` still has D-005.
+- **Languages.** The PRD and the UX spec list 7 languages. D-013 (3 languages) wins. It is in `decisions.md` since PR #16.
 - **`decisions.md`: no other conflict.** D-012 sets rules for text and modals; NFR-2 follows them. This theme becomes a new decision in the documentation stage.
 
 ## Recommended track
@@ -408,7 +408,7 @@ L — it changes `app.json`, needs a new native build and restyles every screen.
 
 ## Handoff notes
 For the manager:
-- Q13: balmonderb answered (a) on 2026-12-29; record Baran's answer in task.md. Implementation waits for PR #16.
+- Q13: both answered (a) on 2026-12-29. PR #16 is merged, so implementation can start.
 - task.md, "Overlap with PR #10", still describes the requirements stage of the privacy task.
 
 For the architect:

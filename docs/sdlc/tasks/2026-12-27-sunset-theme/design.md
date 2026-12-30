@@ -5,11 +5,11 @@
 - Date: 2026-12-28, updated 2026-12-29, revised 2026-12-29
 
 ## Revision 2026-12-29
-You both approved this design at `4b933aa`. The solution and the 13 tasks stay. Only row 1 needs an answer: balmonderb said yes, Baran is asked.
+You both approved this design at `4b933aa`. The solution and the 13 tasks stay. Row 1 is answered: both said yes on 2026-12-29.
 
 | # | What changed | Why | Your approval? |
 | --- | --- | --- | --- |
-| 1 | Map labels show `?` after the temperature when the forecast is incomplete (section 3, T-5) | New state from PR #14; without a sign only the border color shows it | **Yes: Q13** |
+| 1 | Map labels show `?` after the temperature when the forecast is incomplete (section 3, T-5) | New state from PR #14; without a sign only the border color shows it | Q13: both said yes |
 | 2 | Widget redraw: `refreshTripWidget()` only redraws. Once the privacy work is merged, it runs in the queue of `use-widget-trip.ts` (section 5, T-12) | On that branch, only this file may call `update.ts` | No |
 | 3 | New section "Working with the privacy task": what the second task does, in either order | That task now has code | No |
 | 4 | 3 languages; expected texts come from `67e5089`; all code tasks wait for PR #16 | D-013, PR #14 | No |
@@ -33,11 +33,11 @@ You both approved this design at `4b933aa`. The solution and the 13 tasks stay. 
 2. **Icons on the Android map** may appear late or stay blank. The design includes a fix, but only the emulator can prove it.
 3. **App icon and opening screen** need a new native build on both phones.
 
-**What you need to decide**
+**Decided**
 
 | # | Question | Recommendation | Needed before |
 | --- | --- | --- | --- |
-| Q13 | How does a map label show an incomplete forecast: (a) `?` after the temperature, (b) the question-mark icon instead of the weather icon, (c) only the gray border, as today? | (a). It keeps the known weather and needs no new art. (c) goes against FR-3. **balmonderb: (a), and widget rows as today; Baran: open** | T-5 (map) |
+| Q13 | How does a map label show an incomplete forecast: (a) `?` after the temperature, (b) the question-mark icon instead of the weather icon, (c) only the gray border, as today? | (a). It keeps the known weather and needs no new art. (c) goes against FR-3. **Both: (a), and widget rows as today** | T-5 (map) |
 
 Settled: both approved the design (A1), and both accept that the list alone gives the information if VoiceOver cannot read the iPhone map labels (A2). The guide uses smaller pictures (A3).
 
@@ -289,8 +289,8 @@ If the blue version lacks the note `widget-trip` and the new one uses it, the wi
 - PNG files are made on the Mac; the Windows machine only uses the results.
 
 ## Risks and open questions
-- **Q13 — blocking for T-5 only:** the sign on the map label. The recommendation is built if there is no answer by then.
-- **PR #16 — blocking for the first code task:** it must be merged. Its Android check of the language menu (KI-17) is still open; AC-11 checks the menu again.
+- **Q13:** answered, (a).
+- **PR #16:** merged. Its Android check of the language menu (KI-17) is still open; AC-11 checks the menu again.
 - **Order with the privacy task — non-blocking:** both orders are covered above.
 
 ## Knowledge updates proposed

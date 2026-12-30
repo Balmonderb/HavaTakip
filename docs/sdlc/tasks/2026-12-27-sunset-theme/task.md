@@ -3,13 +3,13 @@ id: 2026-12-27-sunset-theme
 title: Sunset theme (Gün batımı) and new app icon
 type: feature
 track: L
-stage: 4 plan
-status: waiting-stakeholder
+stage: 5 implementation
+status: active
 branch: feature/sunset-theme
 base: main
 requested_by: balmonderb
 created: 2026-12-27
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Sunset theme (Gün batımı) and new app icon
@@ -47,7 +47,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done 2026-12-28 (four revisions) | requirements.md |
 | 3–4 Design and plan | mobile-architect | done, approved 2026-12-29 | design.md |
-| 5 Implementation | software-developer | – | implementation.md |
+| 5 Implementation | software-developer | T-1 to T-4 in progress | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
 | 8 Documentation | docs-release-engineer | – | release.md |
@@ -57,7 +57,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (fourth revision). Both stakeholders answered yes to Q1 and Q2, the only blocking questions. Q3 did not block G1 and is answered too | 2026-12-28 |
-| G2 Design ready | PASS | balmonderb and Baran approved `4b933aa` on 2026-12-29 (see the feedback table). design.md; the plan covers all 37 active acceptance criteria. The change to 3 languages and to match PR #14 is still to be made in requirements.md and design.md before T-1 | 2026-12-29 |
+| G2 Design ready | PASS | balmonderb and Baran approved `4b933aa` on 2026-12-29 (see the feedback table). design.md; the plan covers all 37 active acceptance criteria. The change to 3 languages and to match PR #14 was made in the sixth revision; Baran answered Q13 yes on 2026-12-29 | 2026-12-29 |
 | G3 Implementation complete | – | | |
 | G4 Automated checks pass | – | | |
 | G5 Acceptance verified | – | | |
@@ -68,6 +68,8 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 ## File ownership
 | Task | Files | Owner | Status |
 | --- | --- | --- | --- |
+| T-1 to T-4 | as listed in design.md, Implementation Plan | software-developer | in progress |
+| T-5 to T-13 | as listed in design.md, Implementation Plan | software-developer | after balmonderb's check of T-4 |
 
 ## Decisions
 | # | Decision | By | Date | Recorded in decisions.md? |
@@ -78,6 +80,8 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 4 | Both widgets keep the departure date and time and the forecast's date and time, as today | balmonderb; suggested by Baran | 2026-12-28 | no (task only) |
 | 5 | App icon "Ufuktaki yol" in the theme colors, instead of the sunset road icon | balmonderb, Baran | 2026-12-28 | after G1 |
 | 6 | A picked place keeps a sign: the field border changes to the main color. No check mark | Baran, balmonderb | 2026-12-28 | no (task only) |
+| 7 | Incomplete forecast (Q13): `?` after the temperature on the map label. Widget rows as today, without a sign | balmonderb, Baran | 2026-12-29 | after G1 |
+| 8 | balmonderb checks each part in the iOS simulator; VoiceOver on a real iPhone. After that and Baran's Android checks, Baran says when to merge. Claude does not merge | balmonderb | 2026-12-30 | no (task only) |
 
 ## Risks and blockers
 - **Overlap with PR #11** (`fix/android-release-defects`): it changes the same screens. It was merged on 2026-12-28 (`b38ffa4`), and `main` was then merged into this branch.
@@ -112,6 +116,8 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 | 2026-12-29 | balmonderb | "yes, keep only 3 languages and post it on PR #12" | agreed by both; done after PR #14 is merged, because it changes the same language files | separate task, then stage 2 here |
 | 2026-12-29 | Baran | A1 and A2 still stand; four points to update before T-1: https://github.com/Balmonderb/HavaTakip/pull/12 | all four were already in the sixth revision; the first point also asks for a decision on the widget rows | requirements.md, design.md; Q13 open for Baran |
 | 2026-12-29 | balmonderb | "ask him to approve the map \"?\" and the widget \"–\" choices" | Q13 (a). Widget rows stay as today: "–" only when there is no forecast | Q13 answered by balmonderb |
+| 2026-12-29 | Baran | Q13 yes, (a); widget rows yes, as today: https://github.com/Balmonderb/HavaTakip/pull/12 | both agree; T-5 is no longer blocked | decision 7 |
+| 2026-12-30 | balmonderb | "merge main into feature/sunset-theme, update its documents and the PR #12 text, push, then build steps T-1 to T-4 on the same branch. I'll do my checks in the iOS simulator (except VoiceOver, which needs my real iPhone). [...] After my OK and Baran's Android checks, Baran will tell us when to merge. Don't merge yourself." | implementation starts | stage 5 |
 
 ## Activity log
 - 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
@@ -127,6 +133,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-29 manager: merged `main` (`67e5089`: PR #10, #14, #15) into the branch. balmonderb: "yes, update the theme plan now" (3 languages and current `main`; documents only). PR #16 (three languages) is still open.
 - 2026-12-29 requirements-analyst: sixth revision for 3 languages and current `main`; no new scope, new AC-40, new question Q13 for both stakeholders (sign for an incomplete forecast on the map). Manager read the diff.
 - 2026-12-29 mobile-architect: design.md revised for 3 languages, current `main`, PR #16 and the privacy branch. The approved solution and the 13 tasks stay. Manager read it, checked that every active AC has a task and that `reload()` in expo-widgets only redraws. Open: Q13 (needed before T-5). Code still waits for PR #16.
+- 2026-12-30 manager: PR #16 is merged; `main` (`ea7f68f`) merged into this branch without conflicts. Q13 closed. Implementation starts with T-1 to T-4.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
