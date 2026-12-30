@@ -1,0 +1,103 @@
+---
+id: 2026-12-30-apple-weather
+title: Apple Weather on iPhone, Open-Meteo on Android and web
+type: feature
+track: L
+stage: 2 requirements
+status: waiting-stakeholder
+branch: feature/apple-weather
+base: main
+requested_by: balmonderb
+created: 2026-12-30
+updated: 2026-12-30
+---
+
+# Apple Weather on iPhone, Open-Meteo on Android and web
+
+## Objective
+Decide whether, and how, the iPhone app should take its forecasts from Apple Weather (WeatherKit), so that the free Open-Meteo limits and non-commercial terms (KI-4) do not hold back a release. Android and web keep Open-Meteo.
+
+## Request
+> balmonderb, 2026-12-30: "can ı use apple weather for the apps?"
+
+> balmonderb, 2026-12-30: "İf I choose apple weather for the apps in ios system, what will ı do for andorid system ?"
+
+> balmonderb, 2026-12-30, after the proposal "Apple Weather on iPhone, Open-Meteo stays on Android and web" in a separate draft PR with documents only: "yes we can open a new branch for the topic"
+
+This starts the requirements. It is not yet a decision to build it: both stakeholders decide at G1.
+
+## Track
+L: a new service with its own terms and cost, native iOS code, an entitlement, a change to what the privacy policy says, and a change around D-001.
+
+## Baseline
+`lint PASS, typecheck PASS, test PASS (112 tests: 112 pass, 0 fail)` at `ea7f68f`.
+
+## Stage board
+| Stage | Owner | Status | Artifact |
+| --- | --- | --- | --- |
+| 1 Intake | manager | done | task.md |
+| 2 Requirements | requirements-analyst | done, waits for G1 answers | requirements.md |
+| 3–4 Design and plan | mobile-architect | – | design.md |
+| 5 Implementation | software-developer | – | implementation.md |
+| 6 Testing | qa-engineer | – | test-report.md, checks.md |
+| 7 Review | code-reviewer | – | review.md |
+| 8 Documentation | docs-release-engineer | – | release.md |
+| 9 Release readiness | docs-release-engineer, manager | – | release.md, checks.md |
+
+## Quality gates
+| Gate | Result | Evidence | Date |
+| --- | --- | --- | --- |
+| G1 Requirements ready | waiting | requirements.md is complete; Q1 to Q5 need answers from both stakeholders | 2026-12-30 |
+| G2 Design ready | – | | |
+| G3 Implementation complete | – | | |
+| G4 Automated checks pass | – | | |
+| G5 Acceptance verified | – | | |
+| G6 Review clear | – | | |
+| G7 Docs updated | – | | |
+| G8 Ready for review | – | | |
+
+## File ownership
+Set at G2.
+
+## Facts gathered at intake (2026-12-30)
+Read from the providers' pages on this date unless marked otherwise.
+
+| | Open-Meteo, free | Apple WeatherKit |
+| --- | --- | --- |
+| Limit | 600 a minute, 5,000 an hour, 10,000 a day, 300,000 a month; "by IP addresses and application" ([terms](https://open-meteo.com/en/terms)) | 500,000 calls a month per Apple Developer Program membership; 1 million costs US$49.99 a month ([WeatherKit](https://developer.apple.com/weatherkit/get-started/)) |
+| Use | Non-commercial only; apps with ads or subscriptions count as commercial | No rule about ads found on those pages; license details are in requirements.md |
+| Forecast | 16 days; the app offers 14 | 10 days, hourly |
+| Platforms | All | Swift from iOS 16; a REST API for others |
+| Credit | Required (CC BY 4.0); shown today | Apple Weather mark and legal link |
+
+The requirements stage checked more facts, including call counting and the WeatherKit fields. requirements.md, "Facts and sources", lists what is verified and what is not.
+
+The app checks 3 to 25 points per trip, about one every 30 minutes (`src/lib/geo.ts`).
+
+## Decisions
+| # | Decision | By | Date | Recorded in decisions.md? |
+| --- | --- | --- | --- | --- |
+| 1 | Separate task and pull request, not part of the theme (PR #12) | balmonderb | 2026-12-30 | no (task only) |
+| 2 | Documents first; no app code before both stakeholders approve the requirements | balmonderb | 2026-12-30 | no (task only) |
+
+## Risks and blockers
+- Overlaps with open work: PR #12 (result screen, weather icons, widgets) and PR #17 (privacy policy and its tests). Proposed order: code starts after both are merged.
+- WeatherKit cannot be tested without a paid Apple Developer membership.
+
+## Open questions
+Q1 to Q5 in requirements.md, all blocking. Q1 (build now, later or not at all) and Q2 (ads or subscriptions) come first; if Q1 is "later" or "no", the others can wait.
+
+## Stakeholder feedback
+| Date | From | Feedback (verbatim) | Evaluation | Routed to |
+| --- | --- | --- | --- | --- |
+
+## Activity log
+- 2026-12-30 manager: task created on branch `feature/apple-weather` (track L).
+- 2026-12-30 requirements-analyst: requirements.md written. Recommendation: do not build now; keep Open-Meteo while the app has no ads or subscriptions.
+- 2026-12-30 manager: requirements checked; balmonderb agreed to a draft pull request with the questions for Baran.
+
+## Remaining manual steps
+- [ ] Both stakeholders answer the blocking questions (G1)
+
+## Retrospective
+Filled in at stage 9.
