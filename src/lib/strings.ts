@@ -1,11 +1,10 @@
 import es from './locales/es.ts';
 
-/** Secilebilen diller; listedeki sira menudeki siradir. Adlar kendi dillerinde yazilir, bayrak
- * dilin en bilinen ulkesini gosterir. */
+/** Secilebilen diller; listedeki sira menudeki siradir. Adlar kendi dillerinde yazilir. */
 export const LANGUAGES = [
-  { code: 'tr', flag: '🇹🇷', name: 'Türkçe' },
-  { code: 'en', flag: '🇬🇧', name: 'English' },
-  { code: 'es', flag: '🇪🇸', name: 'Español' },
+  { code: 'tr', name: 'Türkçe' },
+  { code: 'en', name: 'English' },
+  { code: 'es', name: 'Español' },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]['code'];

@@ -175,10 +175,6 @@ test('yolculuk zamani: simdi, kalkis, varis', () => {
   });
 });
 
-test('dil listesinde her dilin bayragi var', () => {
-  for (const { code, flag } of LANGUAGES) assert.match(flag, /^\p{Regional_Indicator}{2}$/u, code);
-});
-
 test('rehber: her dilde ayni adimlar, bos metin yok', () => {
   const count = STRINGS.tr.tutorial.steps.length;
   for (const { code } of LANGUAGES) {
