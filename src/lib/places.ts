@@ -5,8 +5,29 @@ import type { Language } from './strings.ts';
 /** `query`: linkten yalnizca adiyla gelen yerde o ad (bkz. RouteStop). */
 export type Place = LatLon & { name: string; query?: string };
 
+/** Formdaki yer alani. `place`, kullanici listeden bir yer secene kadar bostur. */
+export type PlaceField = { text: string; place: Place | null };
+
+export type End = 'origin' | 'destination';
+
 /** Arama sonucu. `region` (il ya da eyalet) listede isaretlenir; yerin parcasi degildir. */
 export type PlaceResult = { place: Place; region: boolean };
+
+/** Arama sonucunun iki satiri: adin ilk parcasi ve kalani (yoksa bos). */
+export function splitPlaceName(name: string): { title: string; detail: string } {
+  const [title, ...rest] = name.split(', ');
+  return { title, detail: rest.join(', ') };
+}
+
+/**
+ * Sonuclari gosterilecek alan: en son yazilan. Orada yer secildiyse ve digerinde secilmediyse
+ * digeri; yoksa oraya yazilmis metnin sonuclari icin yeniden yazmak gerekirdi.
+ */
+export function searchTarget(last: End, origin: PlaceField, destination: PlaceField): End {
+  const [current, other] = last === 'origin' ? [origin, destination] : [destination, origin];
+  if (!current.place || other.place) return last;
+  return last === 'origin' ? 'destination' : 'origin';
+}
 
 type PhotonFeature = {
   geometry: { coordinates: [number, number] };

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { FeedbackButton } from '@/components/feedback-button';
-import { PlaceInput, type PlaceField } from '@/components/place-input';
+import { PlaceInput } from '@/components/place-input';
 import { SuggestButton } from '@/components/suggest-button';
 import { ThemedText } from '@/components/themed-text';
 import { TripPlanner } from '@/components/trip-planner';
@@ -19,7 +19,7 @@ import type { RecentTrip } from '@/lib/history';
 import { errorMessage, UserError } from '@/lib/http';
 import { readSharedRoute, type LinkStop } from '@/lib/maps-link';
 import { supportedAvoid, type Avoid } from '@/lib/routing';
-import { searchPlaces, type Place } from '@/lib/places';
+import { searchPlaces, type Place, type PlaceField } from '@/lib/places';
 import { takeShared } from '@/lib/shared-inbox';
 import type { Language } from '@/lib/strings';
 import type { TripRequest } from '@/lib/trip';

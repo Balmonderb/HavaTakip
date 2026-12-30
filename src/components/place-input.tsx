@@ -6,10 +6,7 @@ import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import { errorMessage } from '@/lib/http';
-import { searchPlaces, type Place, type PlaceResult } from '@/lib/places';
-
-/** `place`, kullanici listeden bir yer secene kadar bostur. */
-export type PlaceField = { text: string; place: Place | null };
+import { searchPlaces, type PlaceField, type PlaceResult } from '@/lib/places';
 
 type Props = {
   label: string;

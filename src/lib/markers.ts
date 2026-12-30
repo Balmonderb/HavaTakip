@@ -25,3 +25,6 @@ export function visibleMarkers(severities: Severity[], selected: number | null):
   }
   return [...shown].sort((a, b) => a - b);
 }
+
+/** Harita etiketlerinin cizim sirasi (1-5): onemli hava digerlerini, secili etiket hepsini orter. */
+export const markerLayer = (severity: Severity, selected: boolean): number => (selected ? 5 : RANK[severity] + 1);
