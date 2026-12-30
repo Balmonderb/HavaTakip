@@ -1,5 +1,5 @@
 # Implementation — 2026-12-27-sunset-theme
-- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 to T-5 of 13; T-6 to T-13 not started). T-1 to T-4 are committed and accepted
+- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 to T-7 of 13; T-8 to T-13 not started). T-1 to T-5 are committed and accepted
 - Inputs read: task.md, design.md, requirements.md, `reference/`, AGENTS.md, docs/knowledge/testing.md, installed source of react-native-maps 1.29.11, react-native 0.88.2, react-native-web and leaflet, preview commit `8c097bd` (read only), Expo SDK 58 docs for [map view](https://docs.expo.dev/versions/v58.0.0/sdk/map-view/), [app config](https://docs.expo.dev/versions/v58.0.0/config/app/) and [splash screen](https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/)
 - Date: 2026-12-30
 
@@ -9,6 +9,8 @@
 - **T-3:** new functions and texts, only additions. No screen uses them yet. `tripTimes`, `arrivalNote`, `summarize`, `details`, `describe` and `severityOf` are unchanged.
 - **T-4:** new app icon, Android layers, splash, favicon, header logo and opening screen. The native builds and the splash measurement are not done; the manager does them.
 - **T-5:** the map labels show a drawn weather icon, the temperature and a sign (triangle, octagon, or `?` for an incomplete forecast), the same on phone and web. Warnings lie above other labels, the selected label above all. Checked in a browser with prepared data; **not run on iOS or Android**, and VoiceOver is not tried.
+- **T-6:** new `Card` and `ErrorBox` (first used in T-9), and `Button` in the theme look: `onAccent` text on the filled button, outlined secondary button, optional `icon`. Every existing button changes at once; no button passes an icon yet.
+- **T-7:** header and language menu show codes instead of flags, with drawn icons for back, arrow and check mark. The "?" and language buttons are at least 44 points high and wide. At very large text sizes the app name stays on one line and shrinks (see below). Checked in a browser at normal text size; **not run on iOS or Android**.
 
 ## Changed files
 No file belongs to two tasks. Commit in the order T-1 to T-4 (T-4's test imports `colors.ts` from T-2).
@@ -43,6 +45,30 @@ No file belongs to two tasks. Commit in the order T-1 to T-4 (T-4's test imports
 | `src/lib/markers.ts` | `mapSign` | T-5 |
 | `tests/icons.test.ts` | new | T-5 |
 | `tests/theme-logic.test.ts` | one test added | T-5 |
+| `src/components/card.tsx`, `src/components/error-box.tsx` | new | T-6 |
+| `src/components/button.tsx` | theme colors, `icon`, border, rounder corners; long titles wrap centered | T-6 |
+| `src/components/app-header.tsx` | codes, drawn icons, 44-point buttons, name on one line, menu colors | T-7 |
+| `src/lib/strings.ts` | `flag` removed from `LANGUAGES` | T-7 |
+| `tests/features.test.ts` | flag test removed (AC-25 allows it) | T-7 |
+
+T-6 and T-7 share no file.
+
+## Header at very large text (T-7)
+**Cause:** the name takes only the room the buttons leave, and it could wrap, so it broke after every letter and made the header as tall as the screen.
+
+**Fix:** the name has `numberOfLines={1}` and `adjustsFontSizeToFit`, as the language names already have since PR #16. KI-13 suggests the same. The fixed line height is removed from the name: on iOS it would not shrink with the text, so the small name would sit too low in a tall line. The "?" button has minimum sizes instead of fixed ones, so it grows. The buttons never shrink.
+
+**Calculated, not seen on a phone.** Mac system font, React Native's factor 3.571 for the largest iPhone size. The name is 20 at normal text size; the header row is about 72 points high instead of 52.
+
+| Screen width | Name on Plan | Name on Result |
+| --- | --- | --- |
+| 402 (iPhone 18 Pro) | 31 | 23 |
+| 375 | 26 | 18 |
+| 320 (small iPhone, or display zoom) | 14 | 6, too small to read |
+
+At normal text size the name also shrinks on a 320-point wide Result header, to 16.
+
+**Not chosen:** putting the name on its own line at large sizes. It would show the name larger, but take about 80 points from the map, and the layout would depend on a text size value that can be out of date (D-012).
 
 ## How the fixture was made (T-1)
 The trips are stored in the fixture's `trips`; `expected` comes only from the old code. Time zone: Europe/Istanbul. Trips: all good; good, caution, danger and missing points; one of each; mixed with incomplete points; only incomplete; arrival on the next day; planned by arrival, on time and too late; every weather code. To repeat it, save the script below outside the repository and run:
@@ -144,10 +170,11 @@ Repeat steps 3 and 4. Then, without VoiceOver, tap labels in the middle and at t
 - `icons.test.ts` (2, T-5): each of the 19 names `weatherIcon` returns has its light and dark file, camelCase matched to kebab-case (AC-6); the 13 button icons too; the folders hold no unused file; all are square, transparent and of the expected size.
 - `theme-logic.test.ts` (+1, T-5): `mapSign` for all five kinds of points, and warnings with incomplete data (map part of AC-8, automatic).
 
-No existing test was changed.
+T-1 to T-5 changed no existing test. **T-6 and T-7 add none:** they change no logic in `src/lib/`, and there is no component test setup (testing.md). T-7 removes the flag test "dil listesinde her dilin bayragi var", so the count goes from 137 to 136.
 
 ## Deviations from the plan
 - None in behavior or files.
+- **T-7, small choices where the plan is silent:** the line under the header is gone, as in the design pictures; menu rows are 50 points high instead of 44.
 - **T-5, small addition:** on Android `redraw()` also runs after each render of a marker, not only when an icon loads. A selected label keeps its outer size, as the design wants, so the library gets no size change and would not redraw the thicker border.
 - **T-5, web:** a theme change repaints the route line without moving the map. The preview reset the view.
 - Preview and requirements table: no differing color value. The preview's `dangerSoft` is now `errorSoft`, as the design says.
@@ -166,22 +193,30 @@ The gates ran after each task, always on all uncommitted work so far:
 
 After the T-1 run the fixture was made smaller (fewer widget entries, less indentation) and generated again from `67e5089`, still before any text code changed. The later runs cover that version.
 
-T-1 to T-4 were committed after these runs. Final report for T-5:
+| T-5 | PASS | 137 pass, 0 fail |
+| T-6 | PASS | 137 pass, 0 fail |
+| T-7 | PASS | 136 pass, 0 fail (flag test removed) |
+
+T-1 to T-5 were committed after these runs. Report after T-7 (T-6 included):
 
 ## Automated checks
 
-- Commit: `f91a2db` on `feature/sunset-theme`
-- Uncommitted changes: 59 uncommitted file(s) included: src/components/route-map.tsx, src/components/route-map.web.tsx, src/lib/markers.ts, tests/theme-logic.test.ts, assets/images/ui/back.png, assets/images/ui/chat.png, assets/images/ui/check.png, assets/images/ui/clock.png, assets/images/ui/down.png, assets/images/ui/lamp.png, assets/images/ui/link.png, assets/images/ui/map.png, assets/images/ui/pin.png, assets/images/ui/share.png, assets/images/ui/stop.png, …
-- Run at: 2026-12-30T14:15:04.095Z · node v26.14.0 on darwin
+- Commit: `5a6e275` on `feature/sunset-theme`
+- Uncommitted changes: 6 uncommitted file(s) included: src/components/app-header.tsx, src/components/button.tsx, src/lib/strings.ts, tests/features.test.ts, src/components/card.tsx, src/components/error-box.tsx
+- Run at: 2026-12-30T14:25:51.744Z · node v26.14.0 on darwin
 - Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
 
 | Check | Command | Result | Exit | Time | Summary |
 | --- | --- | --- | --- | --- | --- |
 | lint | `npm run lint` | PASS | 0 | 1.2s | no problems |
 | typecheck | `npm run typecheck` | PASS | 0 | 1.2s | no errors |
-| test | `npm test` | PASS | 0 | 0.6s | 137 tests: 137 pass, 0 fail |
+| test | `npm test` | PASS | 0 | 0.6s | 136 tests: 136 pass, 0 fail |
 
 **Overall: PASS**
+
+Also run for T-6 and T-7, output in a temporary folder:
+- `npx expo export --platform web` finished without an error.
+- That web version in headless Chrome, 402 points wide, light and dark: Plan, open language menu, and Result with its error message and retry button (no network). Codes, icons and colors show, no flag; "?" is 44 × 44, the language button 63 × 44, menu rows 50 high; the name is not cut off. Large text, picking a language and `ErrorBox` (not used on a screen yet) were not checked.
 
 Also run for T-5, output in a temporary folder:
 - `npx expo export` for web, iOS and Android: all three finished without an error. This proves the bundles build, not that the map works on a phone.
@@ -190,13 +225,21 @@ Also run for T-5, output in a temporary folder:
 Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map tiles.
 
 ## Platform notes
-**All platforms, now visible:** purple, peach and cream colors on every screen, new header logo, new opening screen. Layout, emoji, flags and texts are as before.
+**All platforms, now visible:** purple, peach and cream colors on every screen, new header logo, new opening screen, new header and buttons. Apart from that, layout, emoji and texts are as before.
 
 **Unfinished until later tasks, not defects to fix now:**
 - Dark mode: list borders use the light severity colors, because of the temporary alias. They have only 2.9 to 3.4:1, on a selected row 2.1 to 2.4:1 (T-11).
 - Result screen: the list still has emoji and does not overlap the map yet, so the provider's text sits 22 points above the edge of the map (T-11).
 - Plan screen: the border of an empty field is very faint in light mode, because it still uses `backgroundSelected` (T-9).
 - Widgets keep the old colors (T-12).
+
+**Buttons and header (T-6, T-7), iPhone and Android**
+- Largest text size, on Plan and on Result with a trip: the name is on one line, "?" and the code are not cut off, the back button works, and the map is visible. On Android also with the largest display size.
+- Change the text size to the largest and back while the app is open: the header returns to its normal height.
+- Language menu at the largest size: 3 rows inside the box, each name on one line. The code column is wider than the flag was, so the names have less room. Android also closes KI-17.
+- VoiceOver and TalkBack: each language and "Kapat" is a separate element. The code is now read before the name ("TR, Türkçe").
+- Light and dark: filled and outlined buttons, also in the guide and the feedback window.
+- Airplane mode: header icons, error message and retry button still show (AC-26).
 
 **Map (T-5), iPhone**
 - Icons, temperature and signs in light and dark; switch the mode while the map is open. No native change since T-4.
@@ -220,16 +263,20 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 - iOS and Android both take the opening screen's color from the system mode, as the splash does. The app has no theme switch.
 
 ## Risks and open questions
+- **App name at the largest text size, non-blocking:** it gets smaller, not larger, than the text around it. AC-24 says "all text takes the new size", so the stakeholders should accept this when they check it. On a 320-point wide phone with the largest iPhone text size, the name on Result is too small to read. If that matters, hiding the logo there would give it about 46 points more.
 - **VoiceOver on map labels, non-blocking:** variant 1 will probably fail (see above). The fallback A2 is already accepted.
 - **Android map icons, non-blocking for T-6:** the redraw follows the library source and was never run.
 - **Splash color jump (AC-23), non-blocking:** the values in `app.json` and `SplashColors` are equal and tested; what the phone shows is not measured.
 
 ## Knowledge updates proposed
 - README "Logo": it still names `assets/logo/pin.svg`, which is deleted. Use the commands above.
+- `known-issues.md`, after the device checks: remove the app name and the "?" button from KI-13, and note the 320-point case.
 - `testing.md`: contrast test, expected-texts fixture and its rule.
 
 ## Handoff notes
 - `app.json` changed, so `ios/` must be generated again before the build.
 - The only stale reference to the old art outside the task records is README.md:158.
 - T-5 has no native change: a development build with the T-4 icon is enough, a Release build must be built again.
+- T-6 and T-7 have no native change.
+- T-9: use `Card` and `<ErrorBox message={…} />`; pass `icon="link"` to the link button. T-11: `icon="share"`.
 - T-11: use `SeverityIcon` and `WeatherIcon` in the list, and `spokenPoint` as the row label. `SeverityColors` is now used only by `result.tsx`.
