@@ -47,7 +47,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done 2026-12-28 (four revisions) | requirements.md |
 | 3–4 Design and plan | mobile-architect | done, approved 2026-12-29 | design.md |
-| 5 Implementation | software-developer | T-1 to T-4 done and accepted by balmonderb; T-5 in progress | implementation.md |
+| 5 Implementation | software-developer | T-1 to T-4 done and accepted by balmonderb; T-5 done, waiting for the simulator check before T-6 | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
 | 8 Documentation | docs-release-engineer | – | release.md |
@@ -136,6 +136,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-29 mobile-architect: design.md revised for 3 languages, current `main`, PR #16 and the privacy branch. The approved solution and the 13 tasks stay. Manager read it, checked that every active AC has a task and that `reload()` in expo-widgets only redraws. Open: Q13 (needed before T-5). Code still waits for PR #16.
 - 2026-12-30 manager: PR #16 is merged; `main` (`ea7f68f`) merged into this branch without conflicts. Q13 closed. Implementation starts with T-1 to T-4.
 - 2026-12-30 manager: T-1 to T-4 committed; lint, typecheck and 134 tests pass at `35e9983`. Release build installed on an iOS 27.2 simulator: home screen icon, splash, opening screen and the first guide page checked in light and dark. Splash colors measured (see the splash note above). In light mode the iPhone status bar icons are black on the purple opening screen (optional point in requirements.md; balmonderb: leave it). Not checked: Plan, Result and the menus on the simulator, a real iPhone, Android.
+- 2026-12-30 manager: T-5 committed (`3313d5c`); lint, typecheck and 137 tests pass. Release build on the iOS 27.2 simulator with a live Ankara - Erzurum trip: drawn icons, warning triangles on top, light and dark, switching while the map is open, largest text size and back: labels keep their size and place. **For T-7:** at the largest text size the header breaks "HavaTakip" into one letter per line and pushes the map off the screen. `app-header.tsx` is unchanged on this branch. Not checked: tapping and selecting labels, danger and incomplete points on the phone, VoiceOver, Android.
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
