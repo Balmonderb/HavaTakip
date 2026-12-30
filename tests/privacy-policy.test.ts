@@ -178,3 +178,31 @@ test('silme bolumu dugmeyi uygulamadaki adiyla anlatir', () => {
     assert.ok(text(language, '#deletion').includes(`“${clear}”`), `${language}: ${clear}`);
   }
 });
+
+/** Bolumde, kaliplarin hepsini iceren tek bir cumle var mi; sozcuklerin sirasi serbesttir. */
+function assertSays(language: PageLanguage, selector: string, ...patterns: RegExp[]) {
+  const sentences = text(language, selector).split(/(?<=[.!?])\s+/);
+  const found = sentences.some((sentence) => patterns.every((pattern) => pattern.test(sentence)));
+  assert.ok(found, `${language} ${selector}: ${patterns.join(' ve ')} iceren cumle yok`);
+}
+
+test('AC-35: silme bolumu servislerdeki sureleri, silme istegini ve gondermeyi durdurmayi anlatir', () => {
+  // Open-Meteo gunlukleri 90 gun sonra siler; digerlerinin suresini bilmiyoruz.
+  assertSays('tr', '#deletion', /Open-Meteo/, /(?<!\d)90 gün/, /sil/i);
+  assertSays('en', '#deletion', /Open-Meteo/, /\b90 days\b/, /delet/i);
+  assertSays('tr', '#deletion', /servis/i, /süre/i, /bilmiyoruz|bilmeyiz/i);
+  assertSays('en', '#deletion', /services/i, /how long/i, /(do not|don[’']t) know/i);
+  // Silme istegi servise yapilir; servislerin politikalari "services" bolumundedir.
+  assertSays('tr', '#deletion', /silinmesi/i, /servis/i, /başvur|iletişim|ulaş/i);
+  assertSays('en', '#deletion', /delet/i, /service/i, /contact|ask/i);
+  // Veri gondermeyi durdurmak.
+  assertSays('tr', '#deletion', /durdur/i, /kaldır/i);
+  assertSays('en', '#deletion', /\bstop/i, /uninstall/i);
+  // Geri bildirim ayridir: onu biz, 12 ay sonra sileriz.
+  assertSays('tr', '#feedback', /(?<!\d)12 ay/, /sileriz|siliyoruz/i);
+  assertSays('en', '#feedback', /\bwe delete\b/i, /\b12 months\b/);
+  for (const language of PAGES) {
+    const links = elements(language, '#deletion a').map((link) => link.getAttribute('href'));
+    for (const target of ['#services', '#feedback']) assert.ok(links.includes(target), `${language}: ${target}`);
+  }
+});

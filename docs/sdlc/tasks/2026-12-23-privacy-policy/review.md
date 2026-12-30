@@ -379,3 +379,109 @@ No security-relevant change: page texts and tests only.
 
 ## Handoff notes
 The steps before the merge are unchanged: dates in both pages, Pages settings by an admin.
+
+# PR #17 review round (2026-12-30)
+- Agent: code-reviewer · Stage: 7 Code review · Status: complete
+- Scope: `9847bb9..d1bbc7c` (T-8, T-9). QA's uncommitted test files (T-10) were not reviewed
+- Inputs read: task.md, requirements.md, implementation.md, release.md, design.md (retention parts), Baran's review and line comments on GitHub
+- Date: 2026-12-30
+
+## Summary
+A failed read of the recent trips no longer hides "Clear history", and the policy now covers retention and deletion at the services. I found no error in the code. The open points are two sentences in the policy, one missing line in the release checklist, and one code comment.
+
+## Verdict
+APPROVE for this range (no BLOCKER or MAJOR). This is not a yes to merging: Baran's steps before the merge are still open.
+
+## Blockers
+None
+
+## Detailed Findings
+
+**[MINOR] docs/site/privacy/{tr,en}/index.html:197 - "We do not know how long" next to a linked policy that gives a period**
+Problem: the page says that we do not know how long the services other than Open-Meteo keep what they receive. The komoot policy that the page links says: "Your IP address is only saved for a period of 90 days." It does not mention Photon, so the sentence is defensible for searches. Still, a reader or store reviewer who follows the link finds a period we say we do not know. Nobody has read all the linked policies yet (open in release.md).
+Fix: add a half sentence on both pages. AC-35 still holds. This extends Baran's proposed text, so show it to him.
+
+```suggestion
+Apart from feedback, we do not know exactly how long the other services keep what they receive; their privacy policies may give periods.
+Geri bildirim dışında, diğer servislerin aldığı verileri tam olarak ne kadar süre sakladığını bilmiyoruz; gizlilik politikalarında süreler yazıyor olabilir.
+```
+
+**[MINOR] docs/site/privacy/tr/index.html:40 - The replacement for "tanıtmaz" is not natural Turkish**
+Problem: in "Bu bilgiyle siz ya da telefonunuz belirlenemez", the verb does not agree with "siz". It also says "cannot be identified", while the English page says "does not identify you". The new sentence differs from Baran's proposal, and task.md does not say so.
+Fix: use a sentence with "bu bilgi" as the subject, or Baran's own wording.
+
+```suggestion
+Bu bilgi, kim olduğunuzu ya da hangi telefonu kullandığınızı göstermez.
+```
+
+**[MINOR] docs/sdlc/tasks/2026-12-23-privacy-policy/release.md:214 - Baran's point about publishing the placeholders is not recorded**
+Problem: Baran asks, before the merge, to fill in `PUBLISHER_TBD` and `CONTACT_EMAIL_TBD` or to agree that they may be public for now. The checklist names them only under "Before the stores", and the feedback row in task.md leaves the point out. Someone who follows "Before the merge" publishes them without that agreement.
+Fix: add under "Before the merge": "Fill in both placeholders, or balmonderb and Baran agree that they may be public for now". Add the same to the steps in task.md.
+
+**[NIT] src/hooks/use-recent-trips.ts:32 - The comment misses the retry on the same screen**
+Problem: the comment says that the next screen tries again. In fact the same screen does so at once: `unread` shows `ClearHistory`, which uses the same hook and starts a second read. This is useful and cannot loop (see below), but a later change could remove it unnoticed.
+Fix: `// yeni bir abone (sonraki ekran ya da beliren silme dugmesi) yeniden dener`
+
+## What was checked
+
+**Store, `use-recent-trips.ts`**
+- I ran 4,000 random sequences of up to 4 screens, new trips, clears and storage results, about half of them with random failures. The fake storage finished its operations in order.
+- After each sequence, none of these occurred: stored trips with an empty list and no `unread`; a trip back after a successful clear; a list that differs from storage without a failed save; screens that disagree; `unread` that stays after a good read.
+- The same run on the version from `9847bb9` found the hidden trips 22 times, so the check can see the bug.
+- By reading: a read that starts during a clear may show the old list for a moment, but a successful clear removes it and drops later results.
+- After a new trip, the store does not read again even if saving failed. The list and the button stay visible, so nothing is hidden.
+- Tearing: both values change before any listener runs, and React reads both in the same render. No mixed state was seen.
+
+**Changed behavior:** a failed first read is now tried again at once on the same screen. In a test with the hook only:
+
+| Second read | What the screen shows |
+| --- | --- |
+| Fails too | The button stays; 2 reads in total, no loop |
+| Finds trips | The button, then the list |
+| Finds nothing | The button for a moment, then nothing |
+
+**Plan screen when only `unread` is true** (from code, not on a device)
+- Seen: "Clear history" alone, without heading or explanation, as after a failed clear. If the widget may also hold a trip, its line is shown too, and it is true.
+- Heard: "Clear history: recent searches and the trip on the widget", a button. The dialog text also fits. The button's appearance is not announced, which is acceptable because nothing is asked of the user.
+- During a clear the button stays, so a failure can be shown and tried again.
+
+**Policy text**
+- The Open-Meteo sentence matches its terms page (90 days), read today. The link targets exist, and the services section links a policy for each service.
+- "Stop using the app" is enough to stop sending: requests start only from the open app. Feedback is kept separate correctly.
+- Apart from the "tanıtmaz" sentence, Turkish and English say the same.
+- Apple 5.1.1(i), third bullet, asks for retention and deletion rules and how to withdraw consent or request deletion. The page now answers it: feedback 12 months, Open-Meteo 90 days, the rest stated as unknown, whom to ask, how to stop. The request for deletion of feedback needs the real email address. Whether Apple accepts "unknown" cannot be checked here.
+
+**KI-32:** correct. `clears` starts at 0 in a new process, `result.tsx` plans the trip from the link again, and `showTripOnWidget` then sees equal counts and writes. It rightly says that Android's part is unconfirmed, and the check is in release.md.
+
+**Baran's points**
+
+| Point | State |
+| --- | --- |
+| Clear button hidden after a failed read | Resolved |
+| Deletion and retention at the services | Resolved; see the first finding |
+| "tanıtmaz" | Changed, but needs another edit |
+| Old Android link | Openly recorded: KI-32 and an Android check |
+| Five test gaps | T-10, still in progress; not judged here |
+| Android checks, GitHub settings, dates | Openly left for people in release.md |
+| Placeholders public after the merge | Not recorded; see the third finding |
+
+**Checks run in this session:** `npm test` in a clean copy of `d1bbc7c`: `ℹ pass 178`, `ℹ fail 0`. `npm run typecheck` and `npm run lint` in the worktree, with QA's uncommitted files present: no errors, no problems. No device, browser or build.
+
+## Security Review
+- No new request, permission, dependency, secret or stored value. `unread` exists only in memory.
+- Logging is unchanged.
+- The change helps privacy: stored trips can be deleted even if they cannot be read.
+
+## Assumptions
+- AsyncStorage finishes operations in the order they were started. The code relied on this before too.
+
+## Risks and open questions
+- **non-blocking:** a damaged stored value counts as an empty list, so the button stays hidden although data is stored. implementation.md reports this; it is not in known-issues.md.
+- **non-blocking:** the FOSSGIS privacy page refused our tool again, so its retention period is still unread.
+
+## Knowledge updates proposed
+- `docs/knowledge/known-issues.md`: the damaged stored value above, if it is accepted.
+
+## Handoff notes
+- The two text findings and the checklist go to docs-release-engineer, the comment to software-developer.
+- FR-13 still names only two cases in which the button is shown; AC-34 adds the third. One half sentence in FR-13 would align them.

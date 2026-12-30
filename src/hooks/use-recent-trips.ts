@@ -29,7 +29,7 @@ async function load() {
   } catch (error) {
     console.warn('Son aramalar okunamadı:', error);
     if (atStart !== changes) return;
-    loaded = false; // sonraki ekran yeniden dener
+    loaded = false; // yeni bir abone (sonraki ekran ya da beliren silme dugmesi) yeniden dener
     show(list, true);
   }
 }

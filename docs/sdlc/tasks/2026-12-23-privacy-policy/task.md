@@ -89,7 +89,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | G4 Automated checks pass | PASS | checks.md (171 tests) | 2026-12-30 |
 | G5 Acceptance verified | PASS for all 13 automatic criteria; manual ones open; VoiceOver on a real iPhone waived by balmonderb | test-report.md | 2026-12-30 |
 | G6 Review clear | PASS | review.md, APPROVE for `d6c4fea`, no open findings | 2026-12-30 |
-| G7 Docs updated | PASS | release.md, D-014 to D-019, KI-24 to KI-32 | 2026-12-30 |
+| G7 Docs updated | PASS | release.md, D-014 to D-019, KI-24 to KI-33 | 2026-12-30 |
 | G8 Ready for review | PASS; device checks block the merge | release.md, checks.md | 2026-12-30 |
 
 ## File ownership
@@ -214,10 +214,13 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-30 balmonderb: "I dont want to voiceover in phone, we can forced this rules". Recorded as a waiver of the VoiceOver part of AC-13 and AC-33 on a real iPhone; no other reason was given. Remaining risk: spoken errors, and whether VoiceOver stays inside the clear dialog. The dialog uses the same `Modal` structure as the language menu, which passed with VoiceOver on a real iPhone on 2026-12-29. TalkBack on Android is not waived.
 - 2026-12-30 manager: PR #17 review round started (workflow §6, small items inside the task). Baseline at `9847bb9`: lint, typecheck and 171 tests pass. GitHub shows no Pages site and no `github-pages` environment yet.
 - 2026-12-30 software-developer and docs-release-engineer: T-8 and T-9 done, no deviations. Manager reviewed the diff and reran the checks: PASS, 178 tests.
+- 2026-12-30 code-reviewer: APPROVE for `9847bb9..d1bbc7c`, 3 MINOR and 1 NIT, all fixed. Two texts go beyond Baran's wording and are shown to Baran: the services' own policies may give periods; the Turkish sentence about the app name and version is "Bu bilgi, kim olduğunuzu ya da hangi telefonu kullandığınızı göstermez."
+- 2026-12-30 qa-engineer: T-10 done. Tests that draw the real Plan and Forecast screens cover all five of Baran's breaks; each break fails a test in a scratch copy. 194 tests pass. No device was used.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
 - [ ] **Release blocker:** set the publisher in place of `PUBLISHER_TBD` before submission to the App Store or Google Play
+- [ ] Before merging: fill in both placeholders, or balmonderb and Baran agree that they may be public for now (Baran, PR #17)
 - [ ] Set the Pages source to "GitHub Actions" and limit the `github-pages` environment to `main` (admin, before merging)
 - [ ] Enter the App Privacy answers and the policy URL in App Store Connect
 - [ ] Enter the Data safety answers and the policy URL in Google Play Console

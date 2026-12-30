@@ -1,7 +1,8 @@
 /**
  * Silinen bir yolculuk widget'a geri donmemeli. Kurali `use-widget-trip` uygular (davranisi kendi
  * testinde); burada, ekranlarin onu atlamadigi ve silme sayisini dogru anda aldigi denetlenir.
- * Ekran testi kurulumu olmadigi icin kod soz dizimi agacindan okunur.
+ * Hicbir ekranin kurali atlamadigi cizerek gorulemez, bu yuzden kod soz dizimi agacindan okunur.
+ * Tahmin ekraninin davranisi `result-screen.test.ts`te sinanir.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
