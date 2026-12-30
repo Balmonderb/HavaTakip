@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { markerLayer } from '../src/lib/markers.ts';
+import { mapSign, markerLayer } from '../src/lib/markers.ts';
 import { searchTarget, splitPlaceName, type PlaceField } from '../src/lib/places.ts';
 import { LANGUAGES, STRINGS } from '../src/lib/strings.ts';
 import type { Trip, TripPoint } from '../src/lib/trip.ts';
@@ -48,6 +48,18 @@ test('harita etiketi sirasi: iyi, tahmin yok ya da eksik, dikkat, tehlike, en us
   const severities = ['good', 'unknown', 'caution', 'danger'] as const;
   assert.deepEqual(severities.map((severity) => markerLayer(severity, false)), [1, 2, 3, 4]);
   for (const severity of severities) assert.equal(markerLayer(severity, true), 5);
+});
+
+test('harita isareti: dikkat ucgen, tehlike sekizgen, eksik tahmin "?", iyi ve tahminsiz bos', () => {
+  const incomplete = { precipitation: null, snowfall: null, gusts: null };
+  assert.equal(mapSign(point(CLEAR)), null);
+  assert.equal(mapSign(point({ ...CLEAR, code: 63 })), 'warn');
+  assert.equal(mapSign(point({ ...CLEAR, code: 95 })), 'stop');
+  assert.equal(mapSign(point(null)), null);
+  assert.equal(mapSign(point({ ...CLEAR, ...incomplete })), '?');
+  // Eksik veri, bilinen bir uyarinin isaretini degistirmez.
+  assert.equal(mapSign(point({ ...CLEAR, ...incomplete, code: 63 })), 'warn');
+  assert.equal(mapSign(point({ ...CLEAR, ...incomplete, code: 95 })), 'stop');
 });
 
 test('sonuc kutulari: varis ayni gunse yalniz saat, baska gunse gun adiyla', () => {

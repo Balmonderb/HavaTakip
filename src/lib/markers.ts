@@ -1,3 +1,4 @@
+import type { TripPoint } from './trip.ts';
 import type { Severity } from './weather.ts';
 
 const RANK: Record<Severity, number> = { good: 0, unknown: 1, caution: 2, danger: 3 };
@@ -28,3 +29,13 @@ export function visibleMarkers(severities: Severity[], selected: number | null):
 
 /** Harita etiketlerinin cizim sirasi (1-5): onemli hava digerlerini, secili etiket hepsini orter. */
 export const markerLayer = (severity: Severity, selected: boolean): number => (selected ? 5 : RANK[severity] + 1);
+
+/**
+ * Harita etiketinde sicakligin yanindaki isaret. Tahmin hic yoksa hava simgesi zaten soru isaretidir;
+ * eksik tahminde "?" yazilir ki etiket yalnizca renkle ayrilmasin.
+ */
+export function mapSign({ severity, weather }: TripPoint): 'warn' | 'stop' | '?' | null {
+  if (severity === 'danger') return 'stop';
+  if (severity === 'caution') return 'warn';
+  return severity === 'unknown' && weather ? '?' : null;
+}
