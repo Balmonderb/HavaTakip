@@ -257,6 +257,8 @@ Verification "review" means the reviewer or manager checks a document against th
 | AC-31 | Given a shared `https://goo.gl/abc` link, when it is read, then no request is sent and the user gets the "no Maps link" error; given `https://goo.gl/maps/abc`, then it is opened as before | auto | FR-3, FR-23 |
 | AC-32 | Given the Pages workflow, then its job runs only on `main`, every action has a full commit SHA, and only the policy folder is uploaded. The `github-pages` environment allows only `main` (checked by an admin before the merge) | review | FR-1 |
 | AC-33 | Given the Plan screen in each of the 3 languages, then the line about the place search is visible near the fields and is read by VoiceOver and TalkBack | manual-ios, manual-android | FR-24 |
+| AC-34 | Given stored recent trips whose read fails, when the Plan screen opens, then the hook reports that trips may be stored and "Clear history" is shown. Given a later successful read, a new trip or a successful clear, then the report ends. A clear that fails keeps it while the stored list is still unread | auto (hook test); the button itself by review | FR-13 |
+| AC-35 | Given both policy files, when the deletion section is read, then it says that Open-Meteo deletes its logs after 90 days, that we do not know how long the other services keep what they receive, how to ask a service for deletion, and how to stop sending data. Feedback stays separate: we delete it after 12 months | auto (wording by review) | FR-5, FR-22 |
 
 Where to look for AC-25 and AC-27:
 - **iOS** (app data container): `Library/Caches/com.havatakip.app/Cache.db` (and its `-wal` file) and `Library/Cookies`.

@@ -7,13 +7,16 @@ const STORAGE_KEY = 'recent-trips';
 
 // Liste butun ekranlarda ortaktir: her ekranin kendi kopyasi olsaydi, biri silinen aramalari geri yazabilirdi.
 let list: RecentTrip[] = [];
+/** Kayit okunamadi: liste bos gorunse de telefonda arama olabilir, silme dugmesi gerekir. */
+let unread = false;
 /** Her ekleme ve silmede artar; bu sirada suren bir okumanin sonucu atilir. */
 let changes = 0;
 let loaded = false;
 const listeners = new Set<() => void>();
 
-function show(next: RecentTrip[]) {
+function show(next: RecentTrip[], isUnread = false) {
   list = next;
+  unread = isUnread;
   listeners.forEach((listener) => listener());
 }
 
@@ -24,8 +27,10 @@ async function load() {
     const json = await AsyncStorage.getItem(STORAGE_KEY);
     if (atStart === changes) show(parseRecent(json));
   } catch (error) {
-    loaded = false; // sonraki ekran yeniden dener
     console.warn('Son aramalar okunamadı:', error);
+    if (atStart !== changes) return;
+    loaded = false; // sonraki ekran yeniden dener
+    show(list, true);
   }
 }
 
@@ -38,9 +43,11 @@ function subscribe(listener: () => void) {
 }
 
 const getList = () => list;
+const getUnread = () => unread;
 
 function remember(trip: RecentTrip) {
   changes++;
+  loaded = true; // kaydin uzerine yazilir, eskisini okumak gerekmez
   show(addRecent(list, trip));
   AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(list)).catch((error) =>
     console.warn('Son aramalar kaydedilemedi:', error)
@@ -51,9 +58,14 @@ function remember(trip: RecentTrip) {
 async function clear(): Promise<boolean> {
   const previous = list;
   const mine = ++changes;
-  show([]);
+  show([], unread);
   try {
     await AsyncStorage.removeItem(STORAGE_KEY);
+    if (mine === changes) {
+      changes++; // silme surerken baslayan bir okumanin sonucu da atilir
+      loaded = true;
+      show([]);
+    }
     return true;
   } catch (error) {
     console.warn('Son aramalar silinemedi:', error);
@@ -65,8 +77,9 @@ async function clear(): Promise<boolean> {
   }
 }
 
-/** Son 3 arama; telefonda saklanir. */
+/** Son 3 arama; telefonda saklanir. `unread`: kayit okunamadi, telefonda arama olabilir. */
 export function useRecentTrips() {
   const recent = useSyncExternalStore(subscribe, getList, getList);
-  return { recent, remember, clear };
+  const mayBeStored = useSyncExternalStore(subscribe, getUnread, getUnread);
+  return { recent, unread: mayBeStored, remember, clear };
 }

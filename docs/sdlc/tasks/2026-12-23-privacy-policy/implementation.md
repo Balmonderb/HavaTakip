@@ -401,6 +401,42 @@ Added beyond the findings: `privacy-policy.test.ts` checks the new weather and i
 
 **Overall: PASS**
 
+## PR #17 review round (2026-12-30)
+By software-developer. T-8, for Baran's comment and AC-34: a failed read of the recent trips could hide "Clear history" while trips were still stored.
+
+**Changes**
+- `src/hooks/use-recent-trips.ts`: the shared store (D-017) has a second value, `unread`: the stored list could not be read. It starts when a read fails and nothing changed meanwhile. It ends with a successful read, a new trip or a successful clear. It stays on during a clear and after a failed one, if the list still cannot be read.
+- Same file: after a new trip or a successful clear the store counts as loaded, so a later screen does not read again and cannot turn `unread` back on. A read that started during a clear is dropped once the clear succeeds.
+- `src/app/index.tsx`: `unread` also shows the block with "Clear history". No new text; with no trips listed, the button stands alone, as after a failed clear.
+
+**Tests** (7 added in `tests/use-recent-trips.test.ts`)
+- A failed read reaches all open screens; a later successful read ends it on all of them.
+- An empty list that was read does not turn it on.
+- A new trip and a successful clear end it, and the next screen does not bring it back.
+- A failed clear keeps it on in every render.
+- A read that fails after a new trip or a clear, or that started during a clear, does not turn it on.
+
+Proof: in a copy outside the repository, each of the six guards was removed in turn; at least one test failed each time. The button's condition in `index.tsx` has no automatic test (AC-34: by review).
+
+**Deviations:** none.
+
+**Open, non-blocking:** `parseRecent` turns a damaged stored value into an empty list. That counts as a successful read, so `unread` stays off although data is stored. AC-34 covers only failed reads.
+
+### Automated checks (T-8)
+
+- Commit: `9847bb9` on `feature/privacy-policy-pages`
+- Uncommitted changes: 6 uncommitted file(s) included: docs/knowledge/known-issues.md, docs/site/privacy/en/index.html, docs/site/privacy/tr/index.html, src/app/index.tsx, src/hooks/use-recent-trips.ts, tests/use-recent-trips.test.ts
+- Run at: 2026-12-30T13:04:04.067Z · node v26.14.0 on darwin
+- Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
+
+| Check | Command | Result | Exit | Time | Summary |
+| --- | --- | --- | --- | --- | --- |
+| lint | `npm run lint` | PASS | 0 | 1.0s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.2s | no errors |
+| test | `npm test` | PASS | 0 | 0.8s | 178 tests: 178 pass, 0 fail |
+
+**Overall: PASS**
+
 ## Platform notes
 All device checks are MANUAL and have not been run.
 - iOS and Android: no cookies or cached responses after normal use (AC-25); Google and Apple short links still give the same stops, also from the EU, and feedback still arrives (AC-26). On Android this has only been checked in source code.

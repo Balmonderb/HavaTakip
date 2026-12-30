@@ -3,8 +3,8 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 9 release readiness
-status: ready-for-review
+stage: 6-7 testing and review (PR #17 review round)
+status: active
 branch: feature/privacy-policy-pages
 base: main
 requested_by: balmonderb
@@ -89,7 +89,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | G4 Automated checks pass | PASS | checks.md (171 tests) | 2026-12-30 |
 | G5 Acceptance verified | PASS for all 13 automatic criteria; manual ones open; VoiceOver on a real iPhone waived by balmonderb | test-report.md | 2026-12-30 |
 | G6 Review clear | PASS | review.md, APPROVE for `d6c4fea`, no open findings | 2026-12-30 |
-| G7 Docs updated | PASS | release.md, D-014 to D-019, KI-24 to KI-31 | 2026-12-30 |
+| G7 Docs updated | PASS | release.md, D-014 to D-019, KI-24 to KI-32 | 2026-12-30 |
 | G8 Ready for review | PASS; device checks block the merge | release.md, checks.md | 2026-12-30 |
 
 ## File ownership
@@ -102,6 +102,9 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | done |
 | T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | done |
 | T-7 | `tests/{privacy-policy,data-inventory}.test.ts` | software-developer | done |
+| T-8 | `src/hooks/use-recent-trips.ts`, `src/app/index.tsx`, `tests/use-recent-trips.test.ts` | software-developer | PR #17 review round |
+| T-9 | `docs/site/privacy/{tr,en}/index.html`, `docs/knowledge/known-issues.md` | docs-release-engineer | PR #17 review round |
+| T-10 | other files in `tests/`, `test-report.md` | qa-engineer | after T-8 and T-9 |
 
 ## Decisions
 | # | Decision | By | Date | Recorded in decisions.md? |
@@ -169,6 +172,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 2026-12-29 | Baran | PR #10 review of `9120944`: G2 approved with four changes before code, and a list for the stores | checked against code and official pages; the changes are made, the services text needed corrections | stage 3 |
 | 2026-12-29 | balmonderb | "Yes I agree" (Baran's new wording for the services) | the corrected version is shown again before use | P4 |
 | 2026-12-29 | balmonderb | "yes to all three, push it and ask Baran" (corrected services text, search note, only `goo.gl/maps/` links) | recorded as P4, P6 and P7 | T-1, T-3 |
+| 2026-12-30 | Baran | PR #17 review of `9847bb9`: no blocking bug, not an approval. Policy lacks service-side deletion and retention; clear button hidden when the recent-trips read fails; "tanıtmaz" unclear; an old link can refill the Android widget after a restart; five deliberate code breaks pass the tests | all checked against the code and valid. Deletion text: Baran's proposal, with feedback kept separate (12 months). Old link: known issue plus Android check, one of Baran's two options; it is a rare exception to "a cleared trip never comes back" (2026-12-29). No new data flow | T-8, T-9, T-10 |
+| 2026-12-30 | balmonderb | "it run about the problems with agents" | read as: fix these points with the agents. Push and replies wait until balmonderb has seen the diff | T-8, T-9, T-10 |
 
 ## Activity log
 - 2026-12-23 manager: data inventory (read-only) shown to balmonderb before any change; plan approved with answers.
@@ -207,6 +212,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-30 balmonderb: "yes, push feature/privacy-policy-pages to GitHub as a backup", then "yes, open the PR and ask Baran to review it and we should decied program name and website with baran." The pull request asks Baran about both; neither is decided yet (P5).
 - 2026-12-30 manager, same simulator, app code of `d195974`: after a clear and a restart the list stays empty; a full Google link fills the form; short Google and Apple links without a route give the right message; a route shared from Apple Maps fills both places. Afterwards there are no cookies and no cached answers; iOS keeps only the host name `maps.app.goo.gl` (HTTP/3 data). Labels and roles of the clear button, dialog and privacy link are right, and Apple's automatic accessibility audit reports nothing. Feedback was not sent: the build has no form address, and the app says so.
 - 2026-12-30 balmonderb: "I dont want to voiceover in phone, we can forced this rules". Recorded as a waiver of the VoiceOver part of AC-13 and AC-33 on a real iPhone; no other reason was given. Remaining risk: spoken errors, and whether VoiceOver stays inside the clear dialog. The dialog uses the same `Modal` structure as the language menu, which passed with VoiceOver on a real iPhone on 2026-12-29. TalkBack on Android is not waived.
+- 2026-12-30 manager: PR #17 review round started (workflow §6, small items inside the task). Baseline at `9847bb9`: lint, typecheck and 171 tests pass. GitHub shows no Pages site and no `github-pages` environment yet.
+- 2026-12-30 software-developer and docs-release-engineer: T-8 and T-9 done, no deviations. Manager reviewed the diff and reran the checks: PASS, 178 tests.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play

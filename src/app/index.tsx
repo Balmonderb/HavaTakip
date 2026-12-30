@@ -56,7 +56,7 @@ export default function TripForm() {
   // Plan bolumu kapaliyken yolculuk "hemen" baslar. Saat, gonderildigi anda gecerli araliga cekilir.
   const timeAt = (now = new Date()): TripTime =>
     planOpen ? { timing: plan.mode, date: effectivePlan(plan, FORECAST_DAYS, now).date } : { timing: 'now' };
-  const { recent, remember } = useRecentTrips();
+  const { recent, unread, remember } = useRecentTrips();
   const { onWidget, emptied } = useWidgetTrip();
   const [clearFailed, setClearFailed] = useState(false);
   const [link, setLink] = useState('');
@@ -224,8 +224,8 @@ export default function TripForm() {
           <TripPlanner plan={plan} setPlan={setPlan} stops={stops} avoid={avoid} onSubmit={() => submit(timeAt())} />
         )}
 
-        {/* Silme basarisizsa silinecek bir sey gorunmese de dugme kalir, yeniden denenebilir. */}
-        {(recent.length > 0 || onWidget || clearFailed) && (
+        {/* Kayit okunamadiysa ya da silme basarisizsa silinecek bir sey gorunmese de dugme gorunur. */}
+        {(recent.length > 0 || unread || onWidget || clearFailed) && (
           <View style={styles.recent}>
             <View style={styles.recentHeading}>
               {recent.length > 0 ? (

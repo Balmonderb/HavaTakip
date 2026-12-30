@@ -10,7 +10,7 @@
 | `docs/knowledge/architecture.md` | Clear flow, `widget-trip` key, shared stores, backups, request settings, short links, policy pages, how errors are read aloud |
 | `docs/knowledge/testing.md` | Fake storage and widget, fresh store copies, what to do when a privacy test fails |
 | `docs/knowledge/decisions.md` | D-014 to D-019 |
-| `docs/knowledge/known-issues.md` | KI-24 to KI-31 new; KI-1 (PRD privacy text) and KI-4 (Open-Meteo is free for non-commercial use only) extended |
+| `docs/knowledge/known-issues.md` | KI-24 to KI-32 new (KI-32 from the PR #17 review); KI-1 (PRD privacy text) and KI-4 (Open-Meteo is free for non-commercial use only) extended |
 
 - **AC-17:** the voice input follow-up is KI-24. It names the policy, App Privacy and Data safety.
 - **`remember()` race:** T-4 fixed only half of it. Screen and storage now agree, but older trips are still lost if a trip is planned before the first read ends. Recorded as KI-30.
@@ -216,6 +216,7 @@ Nothing has been tried on Android or on a real iPhone.
 - [ ] Admin: limit the `github-pages` environment to `main` (AC-32)
 - [ ] Set both dates on both pages to the publishing date. They are 29 December 2026 now
 - [ ] Android checks (Baran): [test-report.md](test-report.md#android). QA counts these as blocking for the merge, above all AC-25 and TalkBack
+- [ ] Android, from the PR #17 review: try whether an old link fills the widget again after a clear, a closed process and reopening from recents (steps in KI-32)
 - [ ] iPhone checks on a real iPhone, and AC-25 and AC-27 on the simulator: [test-report.md](test-report.md#iphone)
 - [ ] Web checks: [test-report.md](test-report.md#web)
 - [ ] Baran and balmonderb have seen the changed sentence about exact coordinates (pull request text)
@@ -259,7 +260,7 @@ No test stops a release that still has these placeholders.
 `version` in `app.json` (1.0.0) does not need a bump for this pull request; decide it when a release is prepared.
 
 ## Assumptions
-- D-014 to D-019 and KI-24 to KI-31 are free. No branch in this clone uses them; whichever branch merges second renumbers if needed.
+- D-014 to D-019 and KI-24 to KI-32 are free. No branch in this clone uses them; whichever branch merges second renumbers if needed.
 
 ## Risks and open questions
 - **blocking for the merge:** the Android checks. Cookies and cache on Android are known only from source code.
@@ -271,4 +272,4 @@ None; the accepted ones are applied. The notes on errors read aloud and on expo-
 
 ## Handoff notes
 - The complete checklist (FR-18) is in this file; task.md has only the main lines. The separate task for the extension manifests is not recorded as opened.
-- No problem found in the app code, the tests or the pages.
+- Stage 8 found no problem in the app code, the tests or the pages. The PR #17 review did; its findings and routing are in [task.md](task.md) (T-8 to T-10). Known issue from it: KI-32.
