@@ -90,11 +90,14 @@ Q1 to Q5 in requirements.md, all blocking. Q1 (build now, later or not at all) a
 ## Stakeholder feedback
 | Date | From | Feedback (verbatim) | Evaluation | Routed to |
 | --- | --- | --- | --- | --- |
+| 2026-12-30 | balmonderb | "I think we can use the apple weather application on apple. Android is also suitable for this and we urgently need to lay a foundation to start making money and start working. Likewise, we must bring precision to the map distortions and determine which subshapes and which ones we will use." | Q1: build it now. Q2: the app should earn money; ads or subscriptions not chosen yet. Then the free Open-Meteo service is not allowed, also not as the fallback (FR-2, FR-15, Q5) or on Android. The map part is not clear yet; balmonderb is asked. Baran has not answered | Stage 2, after the answers |
 
 ## Activity log
 - 2026-12-30 manager: task created on branch `feature/apple-weather` (track L).
 - 2026-12-30 requirements-analyst: requirements.md written. Recommendation: do not build now; keep Open-Meteo while the app has no ads or subscriptions.
 - 2026-12-30 manager: requirements checked; balmonderb agreed to a draft pull request with the questions for Baran.
+
+- 2026-12-30 manager: draft PR #18 opened. balmonderb answered Q1 (now) and part of Q2 (earn money); see Stakeholder feedback.
 
 ## Remaining manual steps
 - [ ] Both stakeholders answer the blocking questions (G1)
