@@ -103,12 +103,16 @@ Done on an iPhone 18 Pro simulator (iOS 27.2). Not tried on a real iPhone.
 - [x] Planning a trip works, and place search still works right after a clear
 - [x] The built app's privacy manifest lists `CA92.1` and `1C8F.1`
 - [x] Clean install, then place search and planning: no service address in the app's cache and no cookies (part of AC-25)
-- [ ] The same after short links and feedback (rest of AC-25)
+- [x] The same after opening short links and sharing a route from Apple Maps
+- [x] After a clear and a restart, the list stays empty
+- [x] A full Google link and a route shared from Apple Maps fill the form; short links without a route give a clear message
+- [x] Labels and roles for VoiceOver are right; Apple's automatic accessibility audit reports nothing
+- [ ] Feedback: the build has no form address, so nothing could be sent
 
 On a real iPhone:
-- [ ] Clear history and the widget, also after a restart (AC-8 to AC-10)
+- [ ] Clear history and the widget (AC-8 to AC-10)
 - [ ] Privacy link, also in airplane mode (AC-11, AC-12)
-- [ ] VoiceOver: link, button, dialog, error, search note (AC-13, AC-33)
+- VoiceOver (AC-13, AC-33): **not tested, waived by balmonderb** on 2026-12-30. The clear dialog is built like the language menu, which passed with VoiceOver on a real iPhone.
 - [ ] Google and Apple short links, and feedback (AC-26)
 
 **Android** (Baran; nothing has been tried on Android yet)
@@ -202,7 +206,7 @@ Final automated checks are in [checks.md](checks.md). This earlier run also had 
 **Simulator checks** (manager, iPhone 18 Pro, iOS 27.2, `d195974`; no app code or `app.json` change since then):
 - Pass: planning, cancel, outside tap and clear; place search after the clear returns results; the widget shows its empty text.
 - The built app's `PrivacyInfo.xcprivacy` lists `CA92.1` and `1C8F.1` for `UserDefaults`.
-- AC-25, first part, on a clean install: after a place search and planning a trip, no file in `Library` holds a service address, and there is no `Cookies` folder. The data of older builds on the same simulator did hold such addresses, so the search finds them. Short links and feedback were **not** tried.
+- AC-25, first part, on a clean install: after a place search and planning a trip, no file in `Library` holds a service address, and there is no `Cookies` folder. The data of older builds on the same simulator did hold such addresses, so the search finds them. Later the same day: short links and a route shared from Apple Maps, same result. Feedback was **not** tried, because the build has no form address.
 
 Nothing has been tried on Android or on a real iPhone.
 

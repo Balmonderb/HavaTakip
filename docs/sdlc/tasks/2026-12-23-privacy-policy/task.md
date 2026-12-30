@@ -87,7 +87,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | G2 Design ready | PASS | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. Baran accepted the services text (P4) on PR #12, 2026-12-29 | 2026-12-29 |
 | G3 Implementation complete | PASS | T-1 to T-7, implementation.md, `d195974` | 2026-12-29 |
 | G4 Automated checks pass | PASS | checks.md (171 tests) | 2026-12-30 |
-| G5 Acceptance verified | PASS for all 13 automatic criteria; manual ones open | test-report.md | 2026-12-30 |
+| G5 Acceptance verified | PASS for all 13 automatic criteria; manual ones open; VoiceOver on a real iPhone waived by balmonderb | test-report.md | 2026-12-30 |
 | G6 Review clear | PASS | review.md, APPROVE for `d6c4fea`, no open findings | 2026-12-30 |
 | G7 Docs updated | PASS | release.md, D-014 to D-019, KI-24 to KI-31 | 2026-12-30 |
 | G8 Ready for review | PASS; device checks block the merge | release.md, checks.md | 2026-12-30 |
@@ -205,6 +205,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-30 manager, iPhone 18 Pro simulator (iOS 27.2). `e18606e` and `19d388e`: cancel, outside tap, clear, widget-only line, second Plan screen, language change on an old forecast, privacy link (404 until published), dark mode, largest text: pass. `d195974`: planning, cancel, outside tap, clear, place search after a clear, manifest reasons in the built app: pass. Clean install, search and planning: no service address in the cache, no cookies. Not tried: a real iPhone, Android, short links and feedback for AC-25.
 - 2026-12-30 docs-release-engineer: stage 8 done. expo-doctor reports 8 packages behind the expected versions; this branch changes no package, so it needs its own task.
 - 2026-12-30 balmonderb: "yes, push feature/privacy-policy-pages to GitHub as a backup", then "yes, open the PR and ask Baran to review it and we should decied program name and website with baran." The pull request asks Baran about both; neither is decided yet (P5).
+- 2026-12-30 manager, same simulator, app code of `d195974`: after a clear and a restart the list stays empty; a full Google link fills the form; short Google and Apple links without a route give the right message; a route shared from Apple Maps fills both places. Afterwards there are no cookies and no cached answers; iOS keeps only the host name `maps.app.goo.gl` (HTTP/3 data). Labels and roles of the clear button, dialog and privacy link are right, and Apple's automatic accessibility audit reports nothing. Feedback was not sent: the build has no form address, and the app says so.
+- 2026-12-30 balmonderb: "I dont want to voiceover in phone, we can forced this rules". Recorded as a waiver of the VoiceOver part of AC-13 and AC-33 on a real iPhone; no other reason was given. Remaining risk: spoken errors, and whether VoiceOver stays inside the clear dialog. The dialog uses the same `Modal` structure as the language menu, which passed with VoiceOver on a real iPhone on 2026-12-29. TalkBack on Android is not waived.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
