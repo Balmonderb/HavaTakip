@@ -336,7 +336,7 @@ test('eksik veri ayrintida, ozette, paylasimda ve widget\'ta soylenir', () => {
   assert.equal(now.props.severity, 'unknown');
 });
 
-test('tahmin uyarilari: tr ve en metinleri belirtildigi gibi, alti dilde de var', () => {
+test('tahmin uyarilari: tr ve en metinleri belirtildigi gibi, her dilde var', () => {
   assert.equal(STRINGS.en.result.notice, 'Forecasts can be wrong. Check official weather and road warnings before you leave.');
   assert.equal(STRINGS.tr.result.notice, 'Tahminler yanılabilir. Yola çıkmadan önce resmî hava ve yol uyarılarına bakın.');
   assert.equal(STRINGS.en.widget.allGood, 'No significant weather');
@@ -344,8 +344,7 @@ test('tahmin uyarilari: tr ve en metinleri belirtildigi gibi, alti dilde de var'
   const read = (code: keyof typeof STRINGS) => STRINGS[code].tutorial.steps.find((s) => s.icon === '🟢')!.body;
   assert.match(read('en'), /ice, accidents or closed roads.*while driving/);
   assert.match(read('tr'), /buzlanmayı, kazaları ya da kapalı yolları.*Sürüş sırasında/);
-  const added = { es: /hielo.*conduces/, fr: /verglas.*conduisant/, hi: /दुर्घटना.*गाड़ी चलाते/, zh: /结冰.*驾驶/ };
-  for (const [code, pattern] of Object.entries(added)) assert.match(read(code as keyof typeof added), pattern, code);
+  assert.match(read('es'), /hielo.*conduces/);
 
   for (const { code } of LANGUAGES) {
     const t = STRINGS[code];
