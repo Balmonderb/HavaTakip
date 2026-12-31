@@ -1,7 +1,7 @@
 # Implementation — 2026-12-27-sunset-theme
-- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 to T-10 of 13; T-11 to T-13 not started). T-1 to T-8 are committed and accepted
-- Inputs read: task.md, design.md, requirements.md, `reference/`, AGENTS.md, docs/knowledge/testing.md, installed source of react-native-maps 1.29.11, react-native 0.88.2, react-native-web and leaflet, preview commit `8c097bd` (read only), Expo SDK 58 docs for [map view](https://docs.expo.dev/versions/v58.0.0/sdk/map-view/), [app config](https://docs.expo.dev/versions/v58.0.0/config/app/) and [splash screen](https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/)
-- Date: 2026-12-30, updated 2026-12-31 (T-10)
+- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 to T-12 of 13; T-13 not started). T-1 to T-10 are committed and accepted
+- Inputs read: task.md, design.md, requirements.md, `reference/`, AGENTS.md, docs/knowledge/testing.md, installed source of react-native-maps 1.29.11, react-native 0.88.2, react-native-web and leaflet, preview commit `8c097bd` (read only), Expo SDK 58 docs for [map view](https://docs.expo.dev/versions/v58.0.0/sdk/map-view/), [app config](https://docs.expo.dev/versions/v58.0.0/config/app/) and [splash screen](https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/), [widgets](https://docs.expo.dev/versions/v58.0.0/sdk/widgets/); installed source of expo-widgets 58.0.33
+- Date: 2026-12-30, updated 2026-12-31 (T-12)
 
 ## Summary
 - **T-1:** the shared text, summary and widget data of `67e5089` are saved for 9 trips in tr, en and es. The test runs today's code against them.
@@ -14,6 +14,9 @@
 - **T-8:** each guide step shows a drawn picture in a circle; "Read the forecast" shows check, triangle and octagon side by side, and its text names them. The round feedback button is white (dark: card color) with a drawn speech bubble that does not grow with the text. The feedback window has the theme look and now scrolls when large text does not fit. Checked in a browser; **not run on iOS or Android**.
 - **T-9:** the Plan screen follows the design: form card with bordered fields, results in their own card with two lines and the "Bölge" mark, red error box, cards for recent trips, link and time planner. One search (`usePlaceSearch`) follows the field typed in last. Checked in a browser; **not run on iOS or Android**.
 - **T-10:** the lamp is a round button. Its label and help line show while the card is open. Card and button scroll together when they do not fit. `check`, `apply` and the saved arrival target are unchanged. Checked in a browser; **not run on iOS or Android**.
+- **T-11:** the Result screen follows the design, without the warning banner: departure line, three boxes, note, plain summary, forecast notice, share button with icon, and list rows in one card with drawn weather icons and signs. The list lies 22 points over the map with round corners. Each row has one spoken text (`spokenPoint`). `SeverityColors` is gone. Checked in a browser; **not run on iOS or Android**.
+- **T-8 follow-up:** the text field of the feedback window is rebuilt when the text size changes, like the Plan fields. The typed message stays, because it is kept in the component.
+- **T-12:** both widgets use the theme colors. Caution and danger rows have ⚠️ or 🛑 before the time (Android and medium iPhone widget). The widget is redrawn when the app starts and when light/dark changes, on Android also when the app comes to the front. Checked with tests and in the compiled bundles; **no widget was seen on a phone or simulator**.
 
 ## Changed files
 No file belongs to two tasks. Commit in the order T-1 to T-4 (T-4's test imports `colors.ts` from T-2).
@@ -67,6 +70,16 @@ No file belongs to two tasks. Commit in the order T-1 to T-4 (T-4's test imports
 | `tests/use-place-search.test.ts` | new | T-9 |
 | `src/components/suggest-button.tsx` | round lamp, label and help line, scrolling | T-10 |
 
+| `src/app/result.tsx` | new layout, see the summary | T-11 |
+| `src/constants/theme.ts` | `SeverityColors` removed | T-11 |
+| `src/components/feedback-button.tsx` | text size key on the text field | T-8 follow-up |
+| `src/widgets/trip-widget.android.tsx`, `trip-widget.ios.tsx` | theme colors as two literals, signs; `PlatformColor` removed (iOS) | T-12 |
+| `src/widgets/update.ts`, `update.web.ts` | `refreshTripWidget()`; `updateTripWidget` behaves as before | T-12 |
+| `src/hooks/use-widget-refresh.ts` | new | T-12 |
+| `src/app/_layout.tsx` | calls `useWidgetRefresh()` | T-12 |
+| `tests/widget-colors.test.ts`, `tests/use-widget-refresh.test.ts` | new | T-12 |
+
+T-11, the follow-up and T-12 share no file and can be committed separately, in any order.
 T-9 and T-10 share no file; T-9 also passes all checks without T-10.
 T-6 and T-7 share no file. T-8 depends on T-7 (`strings.ts`, `features.test.ts`).
 
@@ -92,6 +105,19 @@ At normal text size the name also shrinks on a 320-point wide Result header, to 
 - **Open:** the lamp's label wraps and is never shortened. If card and button are taller than the screen, they scroll together below the header, starting at the card. The form behind an open card is reached by closing it (✕), as today.
 - The shadow sits on the outer box while closed, because a ScrollView cuts off shadows. While open, padding inside leaves room for it.
 - The button is never rebuilt when the card opens, so a screen reader should keep its focus. The scroll position returns to the top when the state changes; otherwise the closed lamp could be scrolled out of view on iPhone.
+
+## Feedback text field: what the source shows (T-8 follow-up)
+React Native 0.88.2, read only, not tried on a phone:
+- **iPhone:** the field keeps typed text at the old size. On a text size change React Native only sets new default attributes (`RCTTextInputComponentView.mm`, `traitCollectionDidChange`). For a field with several lines that changes the placeholder and the next typed letters, not the text already there (`RCTUITextView.mm`, `setDefaultTextAttributes`).
+- **Android:** the field sets its size again when the setting changes (`ReactEditText.kt`, `onConfigurationChanged`), but with a value that React Native can still hold from before the change (D-012). So the old size can stay.
+
+The new key rebuilds the field. As on Plan, the keyboard closes if it was open.
+
+## Widget refresh: what the source shows (T-12)
+- Loading the widget module writes only the layout and the empty state (`WidgetObject.swift`, `WidgetObject.kt`, `init`). `reload()` writes nothing. So an empty widget stays empty, and a trip saved by the old version stays.
+- `TripWidgetProps` is unchanged. The signs come from `row.severity`, which old data has.
+- On iPhone, React Native does not report light/dark changes while the app is in the background, so the system's background screenshots cause no extra redraws (`RCTSurfaceHostingView.mm`).
+- The compiled layout text in the iOS and Android bundles holds both color sets and the signs, and uses no constant from outside the function.
 
 ## How the fixture was made (T-1)
 The trips are stored in the fixture's `trips`; `expected` comes only from the old code. Time zone: Europe/Istanbul. Trips: all good; good, caution, danger and missing points; one of each; mixed with incomplete points; only incomplete; arrival on the next day; planned by arrival, on time and too late; every weather code. To repeat it, save the script below outside the repository and run:
@@ -201,8 +227,20 @@ T-1 to T-5 changed no existing test. **T-6 and T-7 add none:** they change no lo
 
 **T-9 adds 7 tests** in `use-place-search.test.ts` (136 to 143): one request after typing stops, with the region mark; no search for short text or a picked place; an old request is cancelled and its late answer ignored; picking clears the results; switching fields never shows the other field's results; no results, error and recovery; a language change searches again. **T-10 adds none:** it changes only the display.
 
+**T-11 and the follow-up add none:** they change no logic. The values and spoken texts they show are tested since T-3.
+
+**T-12 adds 9 tests** (143 to 152):
+- `widget-colors.test.ts` (4): the two color sets equal `Colors` and no other color is in the files (widget part of AC-3); every text and the background take the color of the mode, also in the empty state; with all Turkish trips saved from `67e5089`, the signs are right and everything else, including both dates, is unchanged; the small iPhone widget has no row signs.
+- `use-widget-refresh.test.ts` (5), with the real `update.ts` and a fake widget: redraw on start and on light/dark change, not on other renders; Android also when the app comes to the front; iPhone not; Expo Go never loads the module; a load error does not stop the app. Each redraw calls only `reload`, never a function that writes a trip.
+
+`tests/pre-release.test.ts` did not need a change.
+
 ## Deviations from the plan
 - None in files.
+- **T-11, addition for large text (AC-24):** the loading, error and "incomplete" messages can scroll, so "Tekrar dene" stays reachable. The trip title is no longer cut after two lines.
+- **T-11, map and list share the height 1 to 1.4** instead of 1 to 1, as in the preview, because the header is taller. The map is smaller than before.
+- **T-11, small choice:** the time column stays 62 wide, as before. At the largest text size times still break in the middle (KI-13, not part of this task).
+- **T-12, small addition:** on iPhone the time line of the medium widget may shrink to 70 % to stay on one line with the sign.
 - **T-9, large text (AC-24), not in the design:** day options and the recent trips wrap instead of running off the screen or being cut with "…". The time shrinks to fit between − and +, and − and + grow at most 1.5 times, because their round buttons have a fixed size.
 - **T-9, text fields:** the three fields get the text size key, as `ThemedText` has (D-012). Changing the text size while typing closes the keyboard; the text stays.
 - **T-9, small choices:** start and destination marks sit beside the labels, because the fields now have borders. "Bölge" is a small mark beside the first line. "Kaldır" is a text button, as in the picture.
@@ -236,22 +274,34 @@ After the T-1 run the fixture was made smaller (fewer widget entries, less inden
 | T-9 alone | PASS | 143 pass, 0 fail (lint, typecheck and tests in a temporary copy of `9a30a2d` with only the T-9 files) |
 | T-10 | PASS | 143 pass, 0 fail |
 
-T-1 to T-8 were committed after these runs. Report after T-10 (includes T-9):
+| T-11 | PASS | 143 pass, 0 fail |
+| T-8 follow-up (with T-11) | PASS | 143 pass, 0 fail |
+| T-12 alone | PASS | 152 pass, 0 fail (lint, typecheck and tests in a temporary copy of `d9383b4` with only the T-12 files) |
+
+The first run after T-12 failed: one new test file could not load a hook file (a mistake in the test, not in the app). It was fixed; the report below is the run after that.
+
+T-1 to T-10 were committed after their runs. Report with T-11, the follow-up and T-12:
 
 ## Automated checks
 
-- Commit: `9a30a2d` on `feature/sunset-theme`
-- Uncommitted changes: 8 uncommitted file(s) included: src/app/handle-share.tsx, src/app/index.tsx, src/components/place-input.tsx, src/components/suggest-button.tsx, src/components/trip-planner.tsx, src/components/place-results.tsx, src/hooks/use-place-search.ts, tests/use-place-search.test.ts
-- Run at: 2026-12-31T07:38:05.974Z · node v26.14.0 on darwin
+- Commit: `d9383b4` on `feature/sunset-theme`
+- Uncommitted changes: 11 uncommitted file(s) included: src/app/_layout.tsx, src/app/result.tsx, src/components/feedback-button.tsx, src/constants/theme.ts, src/widgets/trip-widget.android.tsx, src/widgets/trip-widget.ios.tsx, src/widgets/update.ts, src/widgets/update.web.ts, src/hooks/use-widget-refresh.ts, tests/use-widget-refresh.test.ts, tests/widget-colors.test.ts
+- Run at: 2026-12-31T08:11:13.701Z · node v26.14.0 on darwin
 - Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
 
 | Check | Command | Result | Exit | Time | Summary |
 | --- | --- | --- | --- | --- | --- |
-| lint | `npm run lint` | PASS | 0 | 0.8s | no problems |
-| typecheck | `npm run typecheck` | PASS | 0 | 1.2s | no errors |
-| test | `npm test` | PASS | 0 | 0.7s | 143 tests: 143 pass, 0 fail |
+| lint | `npm run lint` | PASS | 0 | 0.6s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.0s | no errors |
+| test | `npm test` | PASS | 0 | 0.7s | 152 tests: 152 pass, 0 fail |
 
 **Overall: PASS**
+
+Also run for T-11 and T-12, output in a temporary folder:
+- `npx expo export` for web, iOS and Android: all three finished without an error. This proves the bundles build, not that they work on a phone.
+- The web version in headless Chrome with invented places, route and weather, map tiles blocked, Turkish. At 402 × 800, light and dark: all five kinds of points in the list and their spoken labels; a row selected from the map; the end of the list; the attribution above the list. Light only: planned by arrival on time (arrival on the next day, all good) and too late; loading; route error. 320 wide: the third box moves to a second line.
+- All text enlarged 3.571 times by a script at 402 wide: title, boxes and summary complete, times break in the middle (KI-13), retry button visible. This is not a phone check.
+- Not checked: the feedback window (the browser has no text size setting), English and Spanish, the missing-map message, the "incomplete" message.
 
 Also run for T-9 and T-10, output in a temporary folder:
 - `npx expo export` for web, iOS and Android: all three finished without an error. This proves the bundles build, not that they work on a phone.
@@ -276,12 +326,26 @@ Also run for T-5, output in a temporary folder:
 Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map tiles.
 
 ## Platform notes
-**All platforms, now visible:** purple, peach and cream colors on every screen, new header logo, new opening screen, new header and buttons. Apart from that, layout, emoji and texts are as before.
+**All platforms, now visible:** purple, peach and cream colors on every screen, new header logo, new opening screen, new header and buttons. The shared text and the widgets keep their emoji.
 
-**Unfinished until later tasks, not defects to fix now:**
-- Dark mode: list borders use the light severity colors, because of the temporary alias. They have only 2.9 to 3.4:1, on a selected row 2.1 to 2.4:1 (T-11).
-- Result screen: the list still has emoji and does not overlap the map yet, so the provider's text sits 22 points above the edge of the map (T-11).
-- Widgets keep the old colors (T-12).
+**Result screen (T-11), iPhone and Android**
+- Trip with good, caution and danger points, light and dark, also in grayscale: check, triangle, octagon; "veri eksik" without a check mark (AC-8).
+- "Maps" and "Legal" (iPhone) and the Google logo (Android) are complete above the list (AC-17).
+- Android: the list's top corners are round while scrolling; rows do not show in the corners.
+- Tap a map label: the list scrolls to its row. Tap a row: the map moves to its label.
+- VoiceOver and TalkBack: a row says time, distance, severity, temperature, weather and details once; each box is one element (AC-9).
+- Plan by arrival, reachable and too late: the note is below the boxes, red and an alert only when too late (AC-32).
+- Largest text size, also changed while the screen is open: boxes move to new lines, nothing is cut off. Airplane mode: error and retry button (AC-26).
+
+**Feedback field (T-8 follow-up), iPhone and Android**
+- Type a message, change the text size with the window open: the text has the new size and is still there.
+
+**Widgets (T-12); a new native build is needed.** Follow "Steps for AC-36 and AC-40" in design.md. There is a small and a medium iPhone widget and one Android widget; no lock screen widget exists.
+- iPhone medium: 5 points, signs before the times on one line. Small: 2 points without signs, the status line names the worst severity. Both dates are visible (AC-20, AC-35).
+- iPhone: switch light/dark without opening the app; the widget follows. Also look at it with tinted or clear home screen icons, where iOS changes the colors itself.
+- Android: 4 points. The sign and the time must fit the 60 dp column; with larger text the time can move to a second line and push the "Tahmin: …" line out. Check this at normal and at larger text size.
+- Android: switch light/dark on the home screen, then open the app: the widget follows. If it is one change behind, the app still knew the old mode when it redrew.
+- An empty widget stays empty in the new colors (AC-40).
 
 **Buttons and header (T-6, T-7), iPhone and Android**
 - Largest text size, on Plan and on Result with a trip: the name is on one line, "?" and the code are not cut off, the back button works, and the map is visible. On Android also with the largest display size.
@@ -340,13 +404,15 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 - **Android map icons, non-blocking for T-6:** the redraw follows the library source and was never run.
 - **Splash color jump (AC-23), non-blocking:** the values in `app.json` and `SplashColors` are equal and tested; what the phone shows is not measured.
 - **New Spanish guide texts (T-8), non-blocking:** not checked by a native speaker (Q8).
-- **Guide step 6 names symbols the list does not show yet, non-blocking:** the list gets them in T-11.
+- **Android widget with larger text, non-blocking:** by calculation the sign and the time need about 51 of 60 dp at normal text size, so from about 1.2 times the size the time moves to a second line. If the forecast date is then cut off, AC-35 fails there and the sign needs another place.
+- **Longer trip titles, non-blocking:** a long title now takes more than two lines.
 
 ## Knowledge updates proposed
 - README "Logo": it still names `assets/logo/pin.svg`, which is deleted. Use the commands above.
 - `known-issues.md`, after the device checks: remove the app name and the "?" button from KI-13, and note the 320-point case.
 - `architecture.md`: `use-place-search`, `place-results`.
 - `known-issues.md`: remove the lamp label from KI-13 after the device check.
+- `architecture.md`: `use-widget-refresh` and when the widgets are redrawn.
 - `testing.md`: contrast test, expected-texts fixture and its rule.
 
 ## Handoff notes
@@ -355,6 +421,6 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 - T-5 has no native change: a development build with the T-4 icon is enough, a Release build must be built again.
 - T-6 to T-8 have no native change.
 - T-9 and T-10 have no native change.
-- T-11: pass `icon="share"` to the share button.
-- The text field in the feedback window (T-8) has no text size key. If it keeps its old size when the text size changes, give it the same `key` as the Plan fields.
-- T-11: use `SeverityIcon` and `WeatherIcon` in the list, and `spokenPoint` as the row label. `SeverityColors` is now used only by `result.tsx`.
+- T-11 and the follow-up have no native change. T-12 has none in the settings, but the widget's built-in layout is part of the native build: build again, on Android a clean build.
+- Privacy task: when it lands, `useWidgetRefresh()` must call `redrawWidget()` instead (design.md, "Working with the privacy task").
+- T-13: a search for the old colors of AC-3 in `src/` and `app.json` finds nothing now.
