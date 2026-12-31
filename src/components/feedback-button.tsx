@@ -19,6 +19,7 @@ import { ThemedText } from '@/components/themed-text';
 import { FloatingButtonSize, Shadow, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useModalStatusBar } from '@/hooks/use-modal-status-bar';
+import { useTextSizeKey } from '@/hooks/use-text-size';
 import { useTheme } from '@/hooks/use-theme';
 import { FEEDBACK_FORM, sendFeedback, type FeedbackType } from '@/lib/feedback';
 
@@ -30,6 +31,7 @@ export function FeedbackButton() {
   const onShow = useModalStatusBar();
   const insets = useSafeAreaInsets();
   const { scale } = useWindowDimensions();
+  const textSizeKey = useTextSizeKey();
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<FeedbackType>('suggestion');
@@ -134,6 +136,8 @@ export function FeedbackButton() {
             </View>
 
             <TextInput
+              // Yazi boyutu ayari degisince ThemedText gibi yeniden kurulur; yazilan mesaj durur.
+              key={textSizeKey}
               accessibilityLabel={t.feedback.title}
               editable={status !== 'sending' && status !== 'sent'}
               multiline
