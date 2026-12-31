@@ -1,11 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { ClearHistory } from '@/components/clear-history';
 import { FeedbackButton } from '@/components/feedback-button';
 import { PlaceInput, type PlaceField } from '@/components/place-input';
+import { PrivacyLink } from '@/components/privacy-link';
 import { SuggestButton } from '@/components/suggest-button';
 import { ThemedText } from '@/components/themed-text';
 import { TripPlanner } from '@/components/trip-planner';
@@ -13,6 +15,7 @@ import { FloatingButtonSize, MaxContentWidth, Spacing } from '@/constants/theme'
 import { useLanguage } from '@/hooks/use-language';
 import { useRecentTrips } from '@/hooks/use-recent-trips';
 import { useTheme } from '@/hooks/use-theme';
+import { useWidgetTrip } from '@/hooks/use-widget-trip';
 import { effectivePlan, nextQuarter, tripTimeRequest, type Plan, type TripTime } from '@/lib/departure';
 import type { LatLon } from '@/lib/geo';
 import type { RecentTrip } from '@/lib/history';
@@ -53,7 +56,9 @@ export default function TripForm() {
   // Plan bolumu kapaliyken yolculuk "hemen" baslar. Saat, gonderildigi anda gecerli araliga cekilir.
   const timeAt = (now = new Date()): TripTime =>
     planOpen ? { timing: plan.mode, date: effectivePlan(plan, FORECAST_DAYS, now).date } : { timing: 'now' };
-  const { recent, remember } = useRecentTrips();
+  const { recent, unread, remember } = useRecentTrips();
+  const { onWidget, emptied } = useWidgetTrip();
+  const [clearFailed, setClearFailed] = useState(false);
   const [link, setLink] = useState('');
   const [importing, setImporting] = useState(false);
   const [notice, setNotice] = useState<{ hasOrigin: boolean; driving: boolean } | null>(null);
@@ -113,6 +118,12 @@ export default function TripForm() {
     setPlanOpen(!planOpen);
   }
 
+  function showClearFailed(failed: boolean) {
+    setClearFailed(failed);
+    // Android'de canli bolge okur; iOS'ta (VoiceOver) ayrica duyurulur.
+    if (failed && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t.errors.clearHistory);
+  }
+
   /** Son aramalardan birini forma yazar; kalkis zamani oldugu gibi kalir. */
   function pickRecent(trip: RecentTrip) {
     latestImport.current++; // devam eden bir link aktarimi formu ezmesin
@@ -142,6 +153,7 @@ export default function TripForm() {
       return;
     }
     setError(null);
+    setClearFailed(false);
     remember({ origin: origin.place, destination: destination.place, via, avoid });
     router.push({ pathname: '/result', params: { trip: JSON.stringify(trip) } });
   }
@@ -168,6 +180,9 @@ export default function TripForm() {
           value={destination}
           onChange={edit(setDestination, destination.place !== null)}
         />
+        <ThemedText testID="search-note" type="small" themeColor="textSecondary" style={styles.searchNote}>
+          {t.privacy.searchNote}
+        </ThemedText>
         {via.length > 0 && (
           <View style={styles.via}>
             <ThemedText type="small" style={styles.grow}>
@@ -209,9 +224,35 @@ export default function TripForm() {
           <TripPlanner plan={plan} setPlan={setPlan} stops={stops} avoid={avoid} onSubmit={() => submit(timeAt())} />
         )}
 
-        {recent.length > 0 && (
+        {/* Kayit okunamadiysa ya da silme basarisizsa silinecek bir sey gorunmese de dugme gorunur. */}
+        {(recent.length > 0 || unread || onWidget || clearFailed) && (
           <View style={styles.recent}>
-            <ThemedText type="smallBold">{t.form.recent}</ThemedText>
+            <View style={styles.recentHeading}>
+              {recent.length > 0 ? (
+                <ThemedText type="smallBold" style={styles.recentTitle}>
+                  {t.form.recent}
+                </ThemedText>
+              ) : (
+                onWidget &&
+                !emptied && (
+                  <ThemedText testID="widget-trip-note" type="small" style={styles.recentTitle}>
+                    {t.history.widgetOnly}
+                  </ThemedText>
+                )
+              )}
+              <ClearHistory onFailedChange={showClearFailed} />
+            </View>
+            {clearFailed && (
+              <View collapsable={false} accessibilityLiveRegion="polite">
+                <ThemedText
+                  testID="clear-history-error"
+                  accessibilityRole="alert"
+                  type="small"
+                  themeColor="error">
+                  {errorMessage(new UserError('clearHistory'), t)}
+                </ThemedText>
+              </View>
+            )}
             {recent.map((trip, i) => (
               <Pressable
                 key={i}
@@ -251,6 +292,7 @@ export default function TripForm() {
           />
           <Button secondary busy={importing} title={t.form.linkSubmit} onPress={() => importLink(link)} />
         </View>
+        <PrivacyLink />
       </ScrollView>
       <SuggestButton
         build={() => buildRequest()}
@@ -280,7 +322,11 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   planLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: -Spacing.two },
   planLinkText: { fontWeight: 600 },
+  searchNote: { marginTop: -Spacing.two },
   recent: { gap: Spacing.two },
+  // Buyuk yazida dugme basligin yanina sigmazsa alt satira gecer.
+  recentHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Spacing.three },
+  recentTitle: { flexGrow: 1, flexShrink: 1 },
   recentRow: { minHeight: 48, justifyContent: 'center', borderRadius: 10, paddingHorizontal: 12, paddingVertical: Spacing.two },
   link: { gap: Spacing.two, borderTopWidth: 1, paddingTop: Spacing.three, marginTop: Spacing.two },
   input: { minHeight: 48, borderRadius: 10, paddingHorizontal: 12, fontSize: 16 },

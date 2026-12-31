@@ -9,16 +9,19 @@ import { ThemedText } from '@/components/themed-text';
 import { SeverityColors, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
+import { showTripOnWidget, widgetClears } from '@/hooks/use-widget-trip';
 import { formatKm, formatTime } from '@/lib/format';
 import { errorMessage } from '@/lib/http';
 import { parseTripRequest, planTrip, type Trip, type TripPoint } from '@/lib/trip';
 import { arrivalNote, details, shareMessage, summarize, tripTimes, tripTitle } from '@/lib/trip-text';
 import { describe } from '@/lib/weather';
 import { widgetTimeline } from '@/lib/widget-data';
-import { updateTripWidget } from '@/widgets/update';
 
-/** `for`: hangi istegin sonucu oldugu; oneriyle yeni istek gelince eski sonuc gosterilmez. */
-type State = (({ trip: Trip } | { error: unknown }) & { for: string }) | null;
+/**
+ * `for`: hangi istegin sonucu oldugu; oneriyle yeni istek gelince eski sonuc gosterilmez.
+ * `clears`: planlama baslarken `widgetClears()`; sonra gecmis silinirse yolculuk widget'a yazilmaz.
+ */
+type State = (({ trip: Trip; clears: number } | { error: unknown }) & { for: string }) | null;
 
 /** Ekran cizilirken hata olursa Expo Router bunu gosterir; uygulama kapanmaz, baslik kullanilabilir. */
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
@@ -51,8 +54,9 @@ export default function Result() {
     if (!request) return;
     let active = true;
     const key = params.trip ?? '';
+    const clears = widgetClears();
     planTrip(request).then(
-      (trip) => active && setState({ trip, for: key }),
+      (trip) => active && setState({ trip, clears, for: key }),
       (error) => active && setState({ error, for: key })
     );
     return () => {
@@ -61,11 +65,15 @@ export default function Result() {
   }, [request, params.trip, attempt]);
 
   const current = state?.for === params.trip ? state : null;
-  const points = current && 'trip' in current ? current.trip.points : null;
+  const planned = current && 'trip' in current ? current : null;
+  const points = planned?.trip.points;
+  const clears = planned?.clears;
 
   useEffect(() => {
-    if (points && request) updateTripWidget(widgetTimeline(points, tripTitle(request), t));
-  }, [points, request, t]);
+    if (points && request && clears !== undefined) {
+      void showTripOnWidget(widgetTimeline(points, tripTitle(request), t), clears);
+    }
+  }, [points, request, t, clears]);
 
   if (!request) {
     return (

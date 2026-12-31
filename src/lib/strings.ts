@@ -165,6 +165,20 @@ const tr = {
     snowShowers: 'Kar sağanağı',
     thunderstorm: 'Gök gürültülü fırtına',
   },
+  privacy: {
+    policy: 'Gizlilik politikası',
+    searchNote: 'Yer aramaları siz yazarken Photon’a gönderilir.',
+  },
+  history: {
+    clear: 'Geçmişi temizle',
+    /** Ekran okuyucu icin: ne silinecegini de soyler. */
+    clearLabel: 'Geçmişi temizle: son aramalar ve widget’taki yolculuk',
+    widgetOnly: 'Son yolculuk widget için saklanıyor.',
+    confirmTitle: 'Geçmiş temizlensin mi?',
+    confirmText: 'Son aramalarınız ve varsa widget’taki yolculuk silinir. Bu işlem geri alınamaz.',
+    confirm: 'Temizle',
+    cancel: 'Vazgeç',
+  },
   errors: {
     unexpected: 'Beklenmeyen bir hata oluştu. Tekrar deneyin.',
     network: 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edin.',
@@ -177,6 +191,8 @@ const tr = {
     routeService: 'Rota servisi şu anda yanıt vermiyor. Biraz sonra tekrar deneyin.',
     samePlace: 'Başlangıç ve varış noktası aynı görünüyor.',
     weatherService: 'Hava durumu servisi şu anda yanıt vermiyor.',
+    openPage: 'Sayfa açılamadı. Bir tarayıcının yüklü olduğunu kontrol edip tekrar deneyin.',
+    clearHistory: 'Geçmişin tamamı temizlenemedi. Tekrar deneyin.',
   },
 };
 
@@ -335,6 +351,19 @@ const en: Strings = {
     snowShowers: 'Snow showers',
     thunderstorm: 'Thunderstorm',
   },
+  privacy: {
+    policy: 'Privacy policy',
+    searchNote: 'Place searches are sent to Photon while you type.',
+  },
+  history: {
+    clear: 'Clear history',
+    clearLabel: 'Clear history: recent searches and the trip on the widget',
+    widgetOnly: 'The last trip is saved for the widget.',
+    confirmTitle: 'Clear history?',
+    confirmText: 'Your recent searches and any trip on the widget will be deleted. This can’t be undone.',
+    confirm: 'Clear',
+    cancel: 'Cancel',
+  },
   errors: {
     unexpected: 'Something went wrong. Please try again.',
     network: 'Couldn’t reach the server. Check your internet connection.',
@@ -347,6 +376,8 @@ const en: Strings = {
     routeService: 'The route service isn’t responding. Try again shortly.',
     samePlace: 'The start and destination look the same.',
     weatherService: 'The weather service isn’t responding right now.',
+    openPage: 'Couldn’t open the page. Check that a browser is installed and try again.',
+    clearHistory: 'Couldn’t clear all of your history. Please try again.',
   },
 };
 

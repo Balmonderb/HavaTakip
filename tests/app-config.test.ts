@@ -47,3 +47,42 @@ test('Android: degerler ikinci kez ya da zaten varken tekrarlanmaz', async () =>
   assert.deepEqual(await configChanges('density|uiMode'), ['density', 'uiMode', 'fontScale']);
   assert.deepEqual(await configChanges(undefined), ['fontScale', 'density']);
 });
+
+type PrivacyManifest = {
+  NSPrivacyAccessedAPITypes?: { NSPrivacyAccessedAPIType: string; NSPrivacyAccessedAPITypeReasons: string[] }[];
+};
+
+test('iOS: gizlilik bildirimi ortak depo nedenini ekler, onceki nedenler kalir', () => {
+  const { ios } = appConfig({ config: expo }) as unknown as { ios: { privacyManifests: PrivacyManifest } };
+  const { mergePrivacyInfo } = (
+    createRequire(import.meta.url)('expo/config-plugins') as {
+      IOSConfig: { PrivacyInfo: { mergePrivacyInfo: (existing: PrivacyManifest, added: PrivacyManifest) => PrivacyManifest } };
+    }
+  ).IOSConfig.PrivacyInfo;
+  const reasons = (manifest: PrivacyManifest) =>
+    Object.fromEntries(
+      (manifest.NSPrivacyAccessedAPITypes ?? []).map((item) => [
+        item.NSPrivacyAccessedAPIType,
+        item.NSPrivacyAccessedAPITypeReasons,
+      ])
+    );
+  const userDefaults = 'NSPrivacyAccessedAPICategoryUserDefaults';
+  const fileTimestamp = 'NSPrivacyAccessedAPICategoryFileTimestamp';
+
+  // Widget ve paylasim, uygulama grubunun ortak UserDefaults deposunu kullanir (1C8F.1).
+  assert.deepEqual(ios.privacyManifests, {
+    NSPrivacyAccessedAPITypes: [{ NSPrivacyAccessedAPIType: userDefaults, NSPrivacyAccessedAPITypeReasons: ['1C8F.1'] }],
+  });
+
+  // Expo'nun prebuild sirasinda kullandigi birlestirme; ikinci prebuild nedeni tekrarlamaz.
+  const existing: PrivacyManifest = {
+    NSPrivacyAccessedAPITypes: [
+      { NSPrivacyAccessedAPIType: userDefaults, NSPrivacyAccessedAPITypeReasons: ['CA92.1'] },
+      { NSPrivacyAccessedAPIType: fileTimestamp, NSPrivacyAccessedAPITypeReasons: ['C617.1'] },
+    ],
+  };
+  const once = mergePrivacyInfo(existing, ios.privacyManifests);
+  const expected = { [userDefaults]: ['CA92.1', '1C8F.1'], [fileTimestamp]: ['C617.1'] };
+  assert.deepEqual(reasons(once), expected);
+  assert.deepEqual(reasons(mergePrivacyInfo(once, ios.privacyManifests)), expected);
+});

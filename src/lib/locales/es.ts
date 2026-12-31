@@ -155,6 +155,19 @@ const es: Strings = {
     snowShowers: 'Chubascos de nieve',
     thunderstorm: 'Tormenta',
   },
+  privacy: {
+    policy: 'Política de privacidad (en inglés)',
+    searchNote: 'Las búsquedas de lugares se envían a Photon mientras escribes.',
+  },
+  history: {
+    clear: 'Borrar historial',
+    clearLabel: 'Borrar historial: búsquedas recientes y el viaje del widget',
+    widgetOnly: 'El último viaje está guardado para el widget.',
+    confirmTitle: '¿Borrar el historial?',
+    confirmText: 'Se borrarán tus búsquedas recientes y el viaje del widget, si lo hay. Esta acción no se puede deshacer.',
+    confirm: 'Borrar',
+    cancel: 'Cancelar',
+  },
   errors: {
     unexpected: 'Algo salió mal. Inténtalo de nuevo.',
     network: 'No se pudo conectar con el servidor. Revisa tu conexión a internet.',
@@ -167,6 +180,8 @@ const es: Strings = {
     routeService: 'El servicio de rutas no responde. Inténtalo de nuevo en unos minutos.',
     samePlace: 'El origen y el destino parecen ser el mismo lugar.',
     weatherService: 'El servicio meteorológico no responde ahora.',
+    openPage: 'No se pudo abrir la página. Comprueba que tienes un navegador instalado e inténtalo de nuevo.',
+    clearHistory: 'No se pudo borrar todo el historial. Inténtalo de nuevo.',
   },
 };
 

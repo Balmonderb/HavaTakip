@@ -1,0 +1,40 @@
+# Gizlilik politikasini GitHub Pages'te yayimlar; yalnizca docs/site klasoru yuklenir.
+# Asil koruma depo ayarindadir: `github-pages` ortami yalnizca `main` dalina izin vermeli.
+# Asagidaki `if`, elle baslatmada yanlis dal secilirse isi atlar.
+name: Publish privacy policy
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/site/**']
+  workflow_dispatch:
+
+permissions: {}
+
+# Ayni anda tek yayin; suren yayin yarida kesilmez.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}privacy/tr/
+    steps:
+      # Surumler tam commit SHA'sina sabit; guncellerken SHA ve surum birlikte degisir.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docs/site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

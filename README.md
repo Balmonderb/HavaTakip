@@ -40,7 +40,7 @@ Uygulama anahtarsız çalışır. Anahtar eklemek için `.env.example` dosyasın
 | --- | --- |
 | Rota | iPhone'da önce Apple Haritalar (MapKit, ücretsiz, anahtarsız); o olmazsa ya da iPhone dışında `EXPO_PUBLIC_GOOGLE_ROUTES_API_KEY` varsa Google; ikisi de olmazsa OSRM |
 | Harita | iOS: Apple Haritalar, Android: Google Haritalar, web: OpenStreetMap |
-| Yer arama | Photon (OpenStreetMap) |
+| Yer arama | Photon (OpenStreetMap); metin, siz yazarken gönderilir |
 | Hava | Open-Meteo |
 
 OSRM, Photon ve Open-Meteo'nun ücretsiz sunucuları geliştirme ve düşük kullanım içindir;
@@ -104,6 +104,24 @@ seçmiş kullanıcıda, yeniden seçim yapana kadar dil ilk açılıştaki gibi 
 Son 3 yolculuk (yerler, ara duraklar ve kaçınma tercihleri) telefonda saklanır ve formun altında
 listelenir; birine dokununca form dolar, kalkış zamanı yeniden seçilir.
 
+Başlığın yanındaki **Geçmişi temizle**, onay aldıktan sonra bu listeyi siler ve widget'ı boşaltır;
+dil seçimi kalır, rehber yeniden açılmaz. Düğme, yalnızca widget'ta yolculuk varken de görünür.
+
+## Gizlilik
+
+Gizlilik politikası, uygulamanın hangi veriyi hangi servise gönderdiğini ve cihazda ne sakladığını anlatır:
+[Türkçe](https://balmonderb.github.io/HavaTakip/privacy/tr/),
+[İngilizce](https://balmonderb.github.io/HavaTakip/privacy/en/). Uygulamada plan ekranının en altındaki
+**Gizlilik politikası** bağlantısı açar; İspanyolcada İngilizce sayfa açılır.
+
+- Sayfalar `docs/site/privacy/` altındadır. `main` dalında değişince `.github/workflows/pages.yml`
+  yayımlar; bunun için depo ayarlarında Pages kaynağı **GitHub Actions** olmalıdır.
+- Adres depo adını içerir ve uygulamaya gömülüdür (`src/lib/privacy.ts`); depo adı değişirse
+  yüklü uygulamalardaki bağlantı bozulur.
+- Uygulamanın kendi istekleri çerez kullanmaz. iOS ve Android'de uygulamanın adını ve sürümünü taşır.
+- Uygulamanın gönderdiği ya da sakladığı veri değişirse politika iki dilde de güncellenmelidir;
+  `tests/data-inventory.test.ts` çoğu değişikliği yakalar.
+
 ## Daha iyi kalkış önerisi
 
 Sonuç ekranı aynı rotada seçilen kalkışın 3 saat öncesi ve sonrası arasındaki yarım saatlik
@@ -113,7 +131,8 @@ balon önerir; dokununca o saatle yeniden planlanır. Ek istek atılmaz, tahmin 
 ## Geri bildirim
 
 Sağ alttaki 💬 balonu öneri ya da hata mesajını uygulama içinde alır ve ekranda form göstermeden
-bir Google Formuna gönderir (mesaj, tür, uygulama sürümü, tarih). Kurulum:
+bir Google Formuna gönderir: mesaj, tür, tarih ve `Sürüm` alanında uygulama sürümüyle birlikte telefonun
+işletim sisteminin adı ve sürümü. Kurulum:
 
 1. [forms.google.com](https://forms.google.com)'da yeni, boş bir form oluşturun (ör. "HavaTakip geri bildirim").
 2. Dört soru ekleyin, hepsi **Kısa yanıt** türünde ve sırası önemsiz: `Mesaj`, `Tür`, `Sürüm`, `Tarih`.
@@ -137,7 +156,8 @@ form yalnızca geri bildirim için kullanılmalı.
 ## Widget
 
 Ana ekran widget'i son planlanan yolculuğu ve yol üzerindeki havayı gösterir. iOS'ta yolculuk
-ilerledikçe geçilen noktalar düşer; Android'de uygulamada yeni sonuç açılana kadar aynı kalır.
+ilerledikçe geçilen noktalar düşer; Android'de uygulamada yeni sonuç açılana ya da geçmiş temizlenene
+kadar aynı kalır.
 Tahmin yalnızca uygulamada yolculuk yeniden hesaplanınca yenilenir.
 
 Widget Expo Go'da çalışmaz, development build gerekir.
@@ -175,5 +195,6 @@ proje bilgisi: `docs/knowledge/`.
 - `assets/`: ikon ve görseller
 - `tests/`: testler
 - `app.json`, `app.config.js`: uygulama ayarları
-- `docs/`: ürün belgeleri, proje bilgisi (`docs/knowledge/`) ve geliştirme süreci (`docs/sdlc/`)
+- `docs/`: ürün belgeleri, proje bilgisi (`docs/knowledge/`), geliştirme süreci (`docs/sdlc/`) ve
+  yayımlanan gizlilik politikası (`docs/site/`)
 - `.claude/`: Claude Code ajanları, becerileri ve kancaları

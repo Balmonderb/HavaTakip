@@ -96,3 +96,49 @@ Active · 2026-12-29 · proposed by Baran, agreed by balmonderb on PR #12 · [ta
 - **Reason**: less text to translate and check; only Spanish still needs a native reviewer.
 - **Alternative**: keep all six (rejected for the reason above).
 - **Consequences**: someone who had chosen a removed language gets the first supported language in the phone's list, or English, until they choose again (`src/hooks/use-language.tsx`). The removed texts can be restored from git (`git show a22f3ce:src/lib/locales/fr.ts`, also `hi.ts` and `zh.ts`); texts added later would still need translating.
+
+### D-014 The privacy policy lives in `docs/site/` and is published from `main`
+Active · 2026-12-29 · requested by balmonderb, design approved by both stakeholders · [task](../sdlc/tasks/2026-12-23-privacy-policy/task.md)
+
+- **Context**: both stores need a public policy address, and the policy must stay true to the code.
+- **Decision**: plain HTML pages in Turkish and English in `docs/site/privacy/`, published with GitHub Pages by `.github/workflows/pages.yml`. Spanish links to the English page. The job runs only on `main`, its actions are pinned to full commit SHAs, and an admin limits the `github-pages` environment to `main`; that last rule is the real protection.
+- **Alternatives**: Pages from `/docs` (rejected: it would publish task records and knowledge files); a `gh-pages` branch (rejected: the policy would live apart from the code and skip its review).
+- **Consequences**: the address contains the repository name and is built into the app (`src/lib/privacy.ts`). After a release, renaming or moving the repository breaks the link in installed apps; decide on the name, or use a custom domain, before the first store release. Pinned actions do not update by themselves.
+
+### D-015 The app's own requests use no cookies and no HTTP cache
+Active · 2026-12-27 · proposed by the manager from Baran's options, agreed by balmonderb and Baran · [task](../sdlc/tasks/2026-12-23-privacy-policy/task.md)
+
+- **Context**: Google and Apple set cookies on the app's requests, and responses stayed on the phone with search text and coordinates in their addresses. "Clear history" did not remove them.
+- **Decision**: `request()` in `src/lib/http.ts` always sets `credentials: 'omit'` and `cache: 'no-store'`. On phones it also adds the header `Cache-Control: no-store`, because Expo's `fetch` ignores the `cache` option. On web the header is left out because of CORS.
+- **Alternative**: disclose cookies and cache in the policy (rejected: the fix is small and keeps the policy simple).
+- **Consequences**: the policy and the store answers rely on this. The map components, MapKit and the browser are not covered. Do not set `EXPO_PUBLIC_USE_RN_FETCH`: React Native's own `fetch` would then add a parameter to every GET address. The effect on Android is known only from source code until AC-25 of the task is checked.
+
+### D-016 "Clear history" also empties the widget
+Active · 2026-12-29 · balmonderb and Baran (design approval) · [task](../sdlc/tasks/2026-12-23-privacy-policy/task.md)
+
+- **Context**: the widget shows the last trip, on Android until the next one, and Android cannot read back what the widget holds.
+- **Decision**: clearing deletes the recent trips and empties the widget; language and guide state stay. The app keeps a note, `widget-trip`, and saves it *before* it fills the widget, so the clear button is never missing while a trip may be there. Without a note at start (new install, restored iPhone), it empties the widget once. Only `src/hooks/use-widget-trip.ts` writes to the widget. Code that redraws the widget must never write a trip.
+- **Alternatives**: read the widget back (iOS only); always show the button (rejected: it must not appear when there is nothing to clear).
+- **Consequences**: updating from a version without the note empties the widget once; only testers have such a version.
+
+### D-017 State shared by screens and saved on the phone lives in one store
+Active · 2026-12-29 · mobile-architect, after Baran's design review; design approved by both stakeholders · [task](../sdlc/tasks/2026-12-23-privacy-policy/task.md)
+
+- **Context**: every Plan screen kept its own list of recent trips, and `havatakip:///` can open a second Plan screen, which could write cleared trips back.
+- **Decision**: such state is a module-level store read with `useSyncExternalStore` (`use-recent-trips.ts`, `use-widget-trip.ts`), not a copy per screen.
+- **Alternative**: a React context (works, but the widget part is also called outside rendering).
+- **Consequences**: tests load a fresh copy of the store ([testing.md](testing.md#hook-tests)). On web, each browser tab still has its own store (KI-28).
+
+### D-018 Store privacy answers cover both stores and are cautious
+Active · 2026-12-29 · balmonderb; Google Play added at Baran's request · [task](../sdlc/tasks/2026-12-23-privacy-policy/task.md)
+
+- **Context**: Apple's App Privacy and Google Play's Data safety define "collected" differently, and we do not know how long most services keep requests.
+- **Decision**: when unsure, declare. Route coordinates count as precise location although the app never reads the phone's location. Data collected by Google's map SDK is declared for Google Play. Nothing is called ephemeral, linked to identity or used for tracking.
+- **Consequences**: the drafts are in the [task's release notes](../sdlc/tasks/2026-12-23-privacy-policy/release.md) until someone enters them in the stores. "No tracking" holds only with D-015.
+
+### D-019 Phone backups stay on and are disclosed
+Active · 2026-12-28 · proposed by the manager from Baran's options, confirmed by balmonderb and Baran · [task](../sdlc/tasks/2026-12-23-privacy-policy/task.md)
+
+- **Context**: Android's Auto Backup can copy trips to the user's Google account and bring them back after a reinstall.
+- **Decision**: `allowBackup` keeps its default (on), and the policy explains backups.
+- **Alternative**: turn backups off (rejected: users would lose trips and settings on a new phone, and some Android 12+ devices would still copy them directly).

@@ -3,13 +3,13 @@ id: 2026-12-23-privacy-policy
 title: Privacy policy for the App Store, with an in-app link and clear history
 type: feature
 track: L
-stage: 5 implementation (T-1); P4 waits for Baran
-status: active
-branch: privacy-policy
+stage: 9 release readiness
+status: ready-for-review
+branch: feature/privacy-policy-pages
 base: main
 requested_by: balmonderb
 created: 2026-12-23
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Privacy policy for the App Store, with an in-app link and clear history
@@ -74,34 +74,37 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done, approved 2026-12-28 | requirements.md |
 | 3–4 Design and plan | mobile-architect | done; approved by both, revised after Baran's review | design.md |
-| 5 Implementation | software-developer | T-1 done; T-2 waits for Baran, T-3 for PR #14 | implementation.md |
-| 6 Testing | qa-engineer | – | test-report.md, checks.md |
-| 7 Review | code-reviewer | – | review.md |
-| 8 Documentation | docs-release-engineer | – | release.md |
-| 9 Release readiness | docs-release-engineer, manager | – | release.md, checks.md |
+| 5 Implementation | software-developer | done (T-1 merged with PR #10; T-2 to T-7 on this branch) | implementation.md |
+| 6 Testing | qa-engineer | automatic part done; device checks open | test-report.md, checks.md |
+| 7 Review | code-reviewer | done, APPROVE | review.md |
+| 8 Documentation | docs-release-engineer | done | release.md |
+| 9 Release readiness | docs-release-engineer, manager | done; push and pull request wait for a stakeholder | release.md, checks.md |
 
 ## Quality gates
 | Gate | Result | Evidence | Date |
 | --- | --- | --- | --- |
 | G1 Requirements ready | PASS | requirements.md (22 FR, 9 NFR, 29 AC, all testable). balmonderb approved it with all decisions on 2026-12-27; Baran approved `e006295` with G1-a, G1-b, G1-c and decisions 9 and 10 in the PR #10 review | 2026-12-28 |
-| G2 Design ready | PASS, except P4 | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. T-2 waits until Baran has checked the services text (P4) | 2026-12-29 |
-| G3 Implementation complete | – | | |
-| G4 Automated checks pass | – | | |
-| G5 Acceptance verified | – | | |
-| G6 Review clear | – | | |
-| G7 Docs updated | – | | |
-| G8 Ready for review | – | | |
+| G2 Design ready | PASS | balmonderb approved the first version, Baran approved it with four changes (PR #10 review of `9120944`); all four are made. Baran accepted the services text (P4) on PR #12, 2026-12-29 | 2026-12-29 |
+| G3 Implementation complete | PASS | T-1 to T-7 `d195974`; T-8 to T-10 `d1bbc7c`, `4551232`; implementation.md | 2026-12-30 |
+| G4 Automated checks pass | PASS | checks.md (195 tests) | 2026-12-30 |
+| G5 Acceptance verified | PASS for all 15 automatic criteria; manual ones open; VoiceOver on a real iPhone waived by balmonderb | test-report.md | 2026-12-30 |
+| G6 Review clear | PASS | review.md, APPROVE for `d6c4fea` and, in the PR #17 round, for `4551232`; no open findings | 2026-12-30 |
+| G7 Docs updated | PASS | release.md, D-014 to D-019, KI-24 to KI-33 | 2026-12-30 |
+| G8 Ready for review | PASS; device checks block the merge | release.md, checks.md | 2026-12-30 |
 
 ## File ownership
 | Task | Files | Owner | Status |
 | --- | --- | --- | --- |
 | T-1 | `src/lib/{http,maps-link}.ts`, `tests/http.test.ts` | software-developer | done; phone and web checks open (AC-25 to AC-28) |
-| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | waits for Baran (P4) |
-| T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | software-developer | waits for PR #14 and the language task |
-| T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | after T-3 |
-| T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | after the earlier tasks |
-| T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | after the earlier tasks |
-| T-7 | `tests/{privacy-policy,data-inventory}.test.ts` | software-developer | after the earlier tasks |
+| T-2 | `docs/site/privacy/**`, `.github/workflows/pages.yml` | docs-release-engineer | done |
+| T-3 | `src/lib/{privacy,strings}.ts`, `src/lib/locales/es.ts`, `tests/privacy-texts.test.ts` | software-developer | done |
+| T-4 | `src/hooks/{use-recent-trips,use-widget-trip}.ts`, `src/widgets/update.ts`, `src/widgets/update.web.ts`, `src/app/result.tsx`, `tests/fake-async-storage.ts`, `tests/{use-recent-trips,use-widget-trip}.test.ts` | software-developer | done; device checks with the button after T-5 |
+| T-5 | `src/components/{confirm-dialog,clear-history,privacy-link,button}.tsx`, `src/app/index.tsx` | software-developer | done |
+| T-6 | `app.json`, `tests/app-config.test.ts` | software-developer | done |
+| T-7 | `tests/{privacy-policy,data-inventory}.test.ts` | software-developer | done |
+| T-8 | `src/hooks/use-recent-trips.ts`, `src/app/index.tsx`, `tests/use-recent-trips.test.ts` | software-developer | done |
+| T-9 | `docs/site/privacy/{tr,en}/index.html`, `docs/knowledge/known-issues.md` | docs-release-engineer | done |
+| T-10 | other files in `tests/`, `test-report.md` | qa-engineer | done |
 
 ## Decisions
 | # | Decision | By | Date | Recorded in decisions.md? |
@@ -142,7 +145,7 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | P1 | Approve the design and plan (G2)? | yes | 2026-12-29 | yes (balmonderb; Baran with four changes, 2026-12-29) |
 | P2 | Add one privacy manifest entry to `app.json` for the storage shared with the widget, and make a separate task for the widget and share extensions? Recommended: yes to both | before T-6 | 2026-12-29 | yes to both (balmonderb, Baran, 2026-12-29); the separate task blocks the first upload, TestFlight included |
 | P3 | Add a GitHub workflow that publishes only the policy folder (an admin sets the Pages source to "GitHub Actions")? Recommended: yes | before merging | 2026-12-29 | yes (balmonderb; Baran with safeguards, 2026-12-29) |
-| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | first wording: Baran no. Baran's new wording: balmonderb yes (2026-12-29). It was then corrected in design.md section 1; balmonderb: yes (2026-12-29); **Baran open** |
+| P4 | Say in the policy that the services follow their own policies and we have no contract with them? Recommended: yes | before the store | 2026-12-29 | first wording: Baran no. Baran's new wording: balmonderb yes (2026-12-29). It was then corrected in design.md section 1; balmonderb: yes (2026-12-29); Baran: yes (PR #12, 2026-12-29) |
 | P5 | Will the repository keep its name and owner after release? Decide with the app name | before the store | 2026-12-29 | open; decided with the app name |
 | P6 | One line on the Plan screen: place searches are sent to Photon while you type? Recommended: yes | before T-3 | 2026-12-29 | yes (balmonderb, 2026-12-29; suggested by Baran) |
 | P7 | Open only `goo.gl/maps/` links instead of every `goo.gl` address? Recommended: yes | before T-1 (links) | 2026-12-29 | yes (balmonderb, 2026-12-29; suggested by Baran) |
@@ -169,6 +172,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 | 2026-12-29 | Baran | PR #10 review of `9120944`: G2 approved with four changes before code, and a list for the stores | checked against code and official pages; the changes are made, the services text needed corrections | stage 3 |
 | 2026-12-29 | balmonderb | "Yes I agree" (Baran's new wording for the services) | the corrected version is shown again before use | P4 |
 | 2026-12-29 | balmonderb | "yes to all three, push it and ask Baran" (corrected services text, search note, only `goo.gl/maps/` links) | recorded as P4, P6 and P7 | T-1, T-3 |
+| 2026-12-30 | Baran | PR #17 review of `9847bb9`: no blocking bug, not an approval. Policy lacks service-side deletion and retention; clear button hidden when the recent-trips read fails; "tanıtmaz" unclear; an old link can refill the Android widget after a restart; five deliberate code breaks pass the tests | all checked against the code and valid. Deletion text: Baran's proposal, with feedback kept separate (12 months). Old link: known issue plus Android check, one of Baran's two options; it is a rare exception to "a cleared trip never comes back" (2026-12-29). No new data flow | T-8, T-9, T-10 |
+| 2026-12-30 | balmonderb | "it run about the problems with agents" | read as: fix these points with the agents. Push and replies wait until balmonderb has seen the diff | T-8, T-9, T-10 |
 
 ## Activity log
 - 2026-12-23 manager: data inventory (read-only) shown to balmonderb before any change; plan approved with answers.
@@ -192,10 +197,34 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - 2026-12-29 balmonderb: approved the design and P2 to P4. Manager corrected the outdated text, pushed, and asked Baran for G2.
 - 2026-12-29 mobile-architect: design.md and requirements.md revised after Baran's review (24 FR, 9 NFR, 33 AC). Manager read the changes. A separate task for the extension privacy manifests still has to be opened.
 - 2026-12-29 software-developer: T-1 done (request settings, `goo.gl/maps/` rule). Manager read the diff and reran the checks: lint, typecheck, 93 of 93 tests PASS. Not tried on a phone or in a browser yet.
+- 2026-12-29 manager: Baran merged PR #10 with the design and T-1. The rest (T-2 to T-7) continues on `feature/privacy-policy-pages` from `main` (`67e5089`), with its own pull request. Baran was reminded of P4 on PR #10.
+- 2026-12-29 manager: balmonderb asked to see the plan before any code.
+- 2026-12-29 balmonderb: "yes, I approve the plan, start the clear history code". T-4 now comes before T-3, because its files need none of the new texts.
+- 2026-12-29 software-developer: T-4 done, commit `b2a7549`. code-reviewer: APPROVE, 2 MINOR. The missing test was added and fails without the guard. The web finding (a second browser tab can write cleared trips back; older than this task, web is not a release target) goes to known-issues.md at stage 8.
+- 2026-12-29 manager: T-4 on an iPhone 18 Pro simulator (iOS 27.2, `b2a7549`), installed over the version without the note. The recent trips stayed; a forecast from a recent trip filled the widget and saved the note; a language change on the forecast updated the widget; with the note removed, a `havatakip://result` link after a cold start filled the widget with the new trip. Clearing itself has only automatic tests until T-5 adds the button. Android, a real iPhone and the web version in a browser were not tried.
+- 2026-12-29 manager: PR #16 (three languages) merged by balmonderb; `main` (`ea7f68f`) merged into this branch, 136 tests pass. T-3 and T-5 start.
+- 2026-12-29 Baran, PR #12: P4 yes, the corrected services text is accepted for the policy pages. The services' terms were not checked again; a lawyer should read the full policy before the store release.
+- 2026-12-29 software-developer: T-3 (`9af587d`), T-5 (`e18606e`) and the rework after review (`19d388e`). code-reviewer: APPROVE, 2 MINOR and 2 NIT, all fixed. T-2 starts.
+- 2026-12-29 docs-release-engineer and software-developer: T-2 (`0ef979c`), T-6 and T-7 (`d195974`). The sentence about exact coordinates follows the code, not design.md; it is shown to both stakeholders in the pull request text.
+- 2026-12-30 qa-engineer: 13 automatic criteria pass, 5 tests added. code-reviewer: APPROVE, 3 MINOR and 2 NIT, all fixed (`d6c4fea`), re-review APPROVE.
+- 2026-12-30 manager, iPhone 18 Pro simulator (iOS 27.2). `e18606e` and `19d388e`: cancel, outside tap, clear, widget-only line, second Plan screen, language change on an old forecast, privacy link (404 until published), dark mode, largest text: pass. `d195974`: planning, cancel, outside tap, clear, place search after a clear, manifest reasons in the built app: pass. Clean install, search and planning: no service address in the cache, no cookies. Not tried: a real iPhone, Android, short links and feedback for AC-25.
+- 2026-12-30 docs-release-engineer: stage 8 done. expo-doctor reports 8 packages behind the expected versions; this branch changes no package, so it needs its own task.
+- 2026-12-30 balmonderb: "yes, push feature/privacy-policy-pages to GitHub as a backup", then "yes, open the PR and ask Baran to review it and we should decied program name and website with baran." The pull request asks Baran about both; neither is decided yet (P5).
+- 2026-12-30 manager, same simulator, app code of `d195974`: after a clear and a restart the list stays empty; a full Google link fills the form; short Google and Apple links without a route give the right message; a route shared from Apple Maps fills both places. Afterwards there are no cookies and no cached answers; iOS keeps only the host name `maps.app.goo.gl` (HTTP/3 data). Labels and roles of the clear button, dialog and privacy link are right, and Apple's automatic accessibility audit reports nothing. Feedback was not sent: the build has no form address, and the app says so.
+- 2026-12-30 balmonderb: "I dont want to voiceover in phone, we can forced this rules". Recorded as a waiver of the VoiceOver part of AC-13 and AC-33 on a real iPhone; no other reason was given. Remaining risk: spoken errors, and whether VoiceOver stays inside the clear dialog. The dialog uses the same `Modal` structure as the language menu, which passed with VoiceOver on a real iPhone on 2026-12-29. TalkBack on Android is not waived.
+- 2026-12-30 manager: PR #17 review round started (workflow §6, small items inside the task). Baseline at `9847bb9`: lint, typecheck and 171 tests pass. GitHub shows no Pages site and no `github-pages` environment yet.
+- 2026-12-30 software-developer and docs-release-engineer: T-8 and T-9 done, no deviations. Manager reviewed the diff and reran the checks: PASS, 178 tests.
+- 2026-12-30 code-reviewer: APPROVE for `9847bb9..d1bbc7c`, 3 MINOR and 1 NIT, all fixed. Two texts go beyond Baran's wording and are shown to Baran: the services' own policies may give periods; the Turkish sentence about the app name and version is "Bu bilgi, kim olduğunuzu ya da hangi telefonu kullandığınızı göstermez."
+- 2026-12-30 qa-engineer: T-10 done. Tests that draw the real Plan and Forecast screens cover all five of Baran's breaks; each break fails a test in a scratch copy. 194 tests pass. No device was used.
+- 2026-12-30 code-reviewer: re-review of `4551232` APPROVE; 1 MINOR (airplane mode in an iPhone step) and 1 NIT (the test helper pressed disabled buttons), both fixed by the manager.
+- 2026-12-30 docs-release-engineer: testing.md, KI-8, pull request text and a draft reply to Baran (release.md). Push, description update and reply wait for balmonderb.
+- 2026-12-30 balmonderb: "chech it with agents". Three new agents checked `864c0e5`. Code review: APPROVE for the push; 1 MINOR (no test for the screen reader tap outside the dialog; test added, it fails when the tap confirms or is removed) and 1 NIT (fixed). Fact check of the policy, pull request text and reply: no errors. App run on web and an iPhone simulator: all checks pass, details in release.md.
+- 2026-12-30 balmonderb: "Yes you can" (push, description, reply). Pushed up to `106b6c5`, updated the PR #17 description and posted the reply to Baran. Then balmonderb asked to tell Baran that the open decisions need a talk between the two of them; posted on PR #17.
 
 ## Remaining manual steps
 - [ ] **Release blocker:** set the real contact email in place of `CONTACT_EMAIL_TBD` before submission to the App Store or Google Play
 - [ ] **Release blocker:** set the publisher in place of `PUBLISHER_TBD` before submission to the App Store or Google Play
+- [ ] Before merging: fill in both placeholders, or balmonderb and Baran agree that they may be public for now (Baran, PR #17)
 - [ ] Set the Pages source to "GitHub Actions" and limit the `github-pages` environment to `main` (admin, before merging)
 - [ ] Enter the App Privacy answers and the policy URL in App Store Connect
 - [ ] Enter the Data safety answers and the policy URL in Google Play Console
@@ -206,4 +235,8 @@ Corrections (2026-12-26, PR #10 review; checked in the installed packages and th
 - [ ] Merge into main (stakeholders, after device checks)
 
 ## Retrospective
-Filled in at stage 9: gate failures and their causes, rework loops, misunderstandings, unnecessary agent calls, what to improve.
+- **Gate failures:** none. Rework: one loop each for T-3/T-5 and for the pages and their tests, only MINOR and NIT findings.
+- **Design against code:** the approved sentence about exact coordinates did not match the code. The writer noticed it only because the assignment was to check every statement against the code. For a public statement, check its wording against the code already at G2.
+- **Review found what tests could not:** two incomplete statements in the policy, and three ways around the inventory test.
+- **Late device checks:** nothing ran on Android or a real iPhone during the task, so the pull request starts with a long manual list.
+- **PR #17 round:** the first replacement for "tanıtmaz" came from the manager and was not natural Turkish; the reviewer caught it. New policy wording needs a language check before it goes into an assignment.

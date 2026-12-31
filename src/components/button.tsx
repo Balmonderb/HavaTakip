@@ -11,13 +11,26 @@ type Props = {
   secondary?: boolean;
   /** Ekranin ana eylemi icin daha buyuk dugme. */
   large?: boolean;
+  /** Geri alinamayan bir silme icin kirmizi dugme. */
+  destructive?: boolean;
+  testID?: string;
 };
 
-export function Button({ title, onPress, busy = false, secondary = false, large = false }: Props) {
+export function Button({
+  title,
+  onPress,
+  busy = false,
+  secondary = false,
+  large = false,
+  destructive = false,
+  testID,
+}: Props) {
   const theme = useTheme();
   const color = secondary ? theme.text : theme.background;
+  const filled = destructive ? theme.error : theme.accent;
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityState={{ busy, disabled: busy }}
       disabled={busy}
@@ -25,7 +38,7 @@ export function Button({ title, onPress, busy = false, secondary = false, large 
       style={({ pressed }) => [
         styles.button,
         large && styles.large,
-        { backgroundColor: secondary ? theme.backgroundSelected : theme.accent },
+        { backgroundColor: secondary ? theme.backgroundSelected : filled },
         pressed && styles.pressed,
       ]}>
       {busy ? (
