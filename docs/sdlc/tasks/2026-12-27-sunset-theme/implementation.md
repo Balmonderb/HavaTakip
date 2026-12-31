@@ -1,7 +1,7 @@
 # Implementation — 2026-12-27-sunset-theme
-- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 to T-8 of 13; T-9 to T-13 not started). T-1 to T-7 are committed and accepted
+- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 to T-10 of 13; T-11 to T-13 not started). T-1 to T-8 are committed and accepted
 - Inputs read: task.md, design.md, requirements.md, `reference/`, AGENTS.md, docs/knowledge/testing.md, installed source of react-native-maps 1.29.11, react-native 0.88.2, react-native-web and leaflet, preview commit `8c097bd` (read only), Expo SDK 58 docs for [map view](https://docs.expo.dev/versions/v58.0.0/sdk/map-view/), [app config](https://docs.expo.dev/versions/v58.0.0/config/app/) and [splash screen](https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/)
-- Date: 2026-12-30, updated 2026-12-31 (T-8)
+- Date: 2026-12-30, updated 2026-12-31 (T-10)
 
 ## Summary
 - **T-1:** the shared text, summary and widget data of `67e5089` are saved for 9 trips in tr, en and es. The test runs today's code against them.
@@ -9,9 +9,11 @@
 - **T-3:** new functions and texts, only additions. No screen uses them yet. `tripTimes`, `arrivalNote`, `summarize`, `details`, `describe` and `severityOf` are unchanged.
 - **T-4:** new app icon, Android layers, splash, favicon, header logo and opening screen. The native builds and the splash measurement are not done; the manager does them.
 - **T-5:** the map labels show a drawn weather icon, the temperature and a sign (triangle, octagon, or `?` for an incomplete forecast), the same on phone and web. Warnings lie above other labels, the selected label above all. Checked in a browser with prepared data; **not run on iOS or Android**, and VoiceOver is not tried.
-- **T-6:** new `Card` and `ErrorBox` (first used in T-9), and `Button` in the theme look: `onAccent` text on the filled button, outlined secondary button, optional `icon`. Every existing button changes at once; no button passes an icon yet.
+- **T-6:** new `Card` and `ErrorBox` (used since T-9), and `Button` in the theme look: `onAccent` text on the filled button, outlined secondary button, optional `icon`. Every existing button changes at once; no button passes an icon yet.
 - **T-7:** header and language menu show codes instead of flags, with drawn icons for back, arrow and check mark. The "?" and language buttons are at least 44 points high and wide. At very large text sizes the app name stays on one line and shrinks (see below). Checked in a browser at normal text size; **not run on iOS or Android**.
 - **T-8:** each guide step shows a drawn picture in a circle; "Read the forecast" shows check, triangle and octagon side by side, and its text names them. The round feedback button is white (dark: card color) with a drawn speech bubble that does not grow with the text. The feedback window has the theme look and now scrolls when large text does not fit. Checked in a browser; **not run on iOS or Android**.
+- **T-9:** the Plan screen follows the design: form card with bordered fields, results in their own card with two lines and the "Bölge" mark, red error box, cards for recent trips, link and time planner. One search (`usePlaceSearch`) follows the field typed in last. Checked in a browser; **not run on iOS or Android**.
+- **T-10:** the lamp is a round button. Its label and help line show while the card is open. Card and button scroll together when they do not fit. `check`, `apply` and the saved arrival target are unchanged. Checked in a browser; **not run on iOS or Android**.
 
 ## Changed files
 No file belongs to two tasks. Commit in the order T-1 to T-4 (T-4's test imports `colors.ts` from T-2).
@@ -56,7 +58,16 @@ No file belongs to two tasks. Commit in the order T-1 to T-4 (T-4's test imports
 | `src/components/feedback-button.tsx` | drawn icon, theme colors, bordered field, scrolling, wrapping rows | T-8 |
 | `src/lib/strings.ts`, `src/lib/locales/es.ts` | `icon` removed from the guide steps; lamp, forecast and feedback steps reworded | T-8 |
 | `tests/features.test.ts`, `tests/pre-release.test.ts` | the two places AC-25 names | T-8 |
+| `src/hooks/use-place-search.ts` | new: the search, moved out of `place-input.tsx` | T-9 |
+| `src/components/place-results.tsx` | new: results card, also "searching", "no results" and search errors | T-9 |
+| `src/components/place-input.tsx` | field only: start and destination mark, label, border | T-9 |
+| `src/app/index.tsx` | cards, one search, `ErrorBox`, link button with icon | T-9 |
+| `src/components/trip-planner.tsx` | theme look, 44-point options, wrapping at large text | T-9 |
+| `src/app/handle-share.tsx` | spinner in the main color | T-9 |
+| `tests/use-place-search.test.ts` | new | T-9 |
+| `src/components/suggest-button.tsx` | round lamp, label and help line, scrolling | T-10 |
 
+T-9 and T-10 share no file; T-9 also passes all checks without T-10.
 T-6 and T-7 share no file. T-8 depends on T-7 (`strings.ts`, `features.test.ts`).
 
 ## Header at very large text (T-7)
@@ -75,6 +86,12 @@ T-6 and T-7 share no file. T-8 depends on T-7 (`strings.ts`, `features.test.ts`)
 At normal text size the name also shrinks on a 320-point wide Result header, to 16.
 
 **Not chosen:** putting the name on its own line at large sizes. It would show the name larger, but take about 80 points from the map, and the layout would depend on a text size value that can be out of date (D-012).
+
+## Floating buttons and hidden content (T-10)
+- **Closed:** both buttons keep 56 points at every text size. The bottom padding of the screen already fits that, so the end of the form ("Linkteki rotayı al") can be scrolled above them. Before scrolling, the buttons still lie over the form, as in the design pictures.
+- **Open:** the lamp's label wraps and is never shortened. If card and button are taller than the screen, they scroll together below the header, starting at the card. The form behind an open card is reached by closing it (✕), as today.
+- The shadow sits on the outer box while closed, because a ScrollView cuts off shadows. While open, padding inside leaves room for it.
+- The button is never rebuilt when the card opens, so a screen reader should keep its focus. The scroll position returns to the top when the state changes; otherwise the closed lamp could be scrolled out of view on iPhone.
 
 ## How the fixture was made (T-1)
 The trips are stored in the fixture's `trips`; `expected` comes only from the old code. Time zone: Europe/Istanbul. Trips: all good; good, caution, danger and missing points; one of each; mixed with incomplete points; only incomplete; arrival on the next day; planned by arrival, on time and too late; every weather code. To repeat it, save the script below outside the repository and run:
@@ -182,8 +199,14 @@ T-1 to T-5 changed no existing test. **T-6 and T-7 add none:** they change no lo
 - `features.test.ts`, guide test: the step-icon line is replaced by two checks: every language has as many steps as `GUIDE_PICTURES`, and no title or body contains 💡 or 💬 (AC-18).
 - `pre-release.test.ts`: the forecast step is found by the position of `severity`. The safety-sentence checks are unchanged.
 
+**T-9 adds 7 tests** in `use-place-search.test.ts` (136 to 143): one request after typing stops, with the region mark; no search for short text or a picked place; an old request is cancelled and its late answer ignored; picking clears the results; switching fields never shows the other field's results; no results, error and recovery; a language change searches again. **T-10 adds none:** it changes only the display.
+
 ## Deviations from the plan
 - None in files.
+- **T-9, large text (AC-24), not in the design:** day options and the recent trips wrap instead of running off the screen or being cut with "…". The time shrinks to fit between − and +, and − and + grow at most 1.5 times, because their round buttons have a fixed size.
+- **T-9, text fields:** the three fields get the text size key, as `ThemedText` has (D-012). Changing the text size while typing closes the keyboard; the text stays.
+- **T-9, small choices:** start and destination marks sit beside the labels, because the fields now have borders. "Bölge" is a small mark beside the first line. "Kaldır" is a text button, as in the picture.
+- **Not built:** "Geçmişi temizle" and "Gizlilik politikası" in the pictures belong to the privacy task.
 - **T-8, addition in the feedback window:** its content is now in a `ScrollView`, and "Kapat" and "Hata" move to the next line when they do not fit. The design does not mention this. Without it, "Gönder" would be below the edge at the largest text size (AC-24). Side effect: a tap beside the field now closes the keyboard; buttons still react to the first tap.
 - **T-8, small choice:** the circle stays at 120 points and becomes a wider pill for the three severity symbols, so that they keep the 48 points of the design.
 - **T-7, small choices where the plan is silent:** the line under the header is gone, as in the design pictures; menu rows are 50 points high instead of 44.
@@ -210,23 +233,32 @@ After the T-1 run the fixture was made smaller (fewer widget entries, less inden
 | T-7 | PASS | 136 pass, 0 fail (flag test removed) |
 
 | T-8 | PASS | 136 pass, 0 fail |
+| T-9 alone | PASS | 143 pass, 0 fail (lint, typecheck and tests in a temporary copy of `9a30a2d` with only the T-9 files) |
+| T-10 | PASS | 143 pass, 0 fail |
 
-T-1 to T-7 were committed after these runs. Report after T-8:
+T-1 to T-8 were committed after these runs. Report after T-10 (includes T-9):
 
 ## Automated checks
 
-- Commit: `4173ae6` on `feature/sunset-theme`
-- Uncommitted changes: 7 uncommitted file(s) included: src/components/feedback-button.tsx, src/components/tutorial.tsx, src/lib/locales/es.ts, src/lib/strings.ts, tests/features.test.ts, tests/pre-release.test.ts, src/lib/guide-pictures.ts
-- Run at: 2026-12-31T06:59:20.436Z · node v26.14.0 on darwin
+- Commit: `9a30a2d` on `feature/sunset-theme`
+- Uncommitted changes: 8 uncommitted file(s) included: src/app/handle-share.tsx, src/app/index.tsx, src/components/place-input.tsx, src/components/suggest-button.tsx, src/components/trip-planner.tsx, src/components/place-results.tsx, src/hooks/use-place-search.ts, tests/use-place-search.test.ts
+- Run at: 2026-12-31T07:38:05.974Z · node v26.14.0 on darwin
 - Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
 
 | Check | Command | Result | Exit | Time | Summary |
 | --- | --- | --- | --- | --- | --- |
-| lint | `npm run lint` | PASS | 0 | 1.9s | no problems |
-| typecheck | `npm run typecheck` | PASS | 0 | 1.3s | no errors |
-| test | `npm test` | PASS | 0 | 0.7s | 136 tests: 136 pass, 0 fail |
+| lint | `npm run lint` | PASS | 0 | 0.8s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.2s | no errors |
+| test | `npm test` | PASS | 0 | 0.7s | 143 tests: 143 pass, 0 fail |
 
 **Overall: PASS**
+
+Also run for T-9 and T-10, output in a temporary folder:
+- `npx expo export` for web, iOS and Android: all three finished without an error. This proves the bundles build, not that they work on a phone.
+- The web version in headless Chrome, 402 × 780, with invented places, route and weather. Light: empty form, error box, searching, results, picked places, lamp card (no places, searching, better time found, applied), planner. Dark: planner, no better time by arrival, no results, search error. The lamp is 56 × 56 closed and returns to that after ✕, "Bu saati kullan" and a change in the form. Every button found on the filled-in form was at least 44 × 44.
+- All text enlarged 3.571 times by a script, at 402, 375 and 320 points wide, tr, en and es: the whole lamp label can be reached by scrolling, and the lamp is back in place after closing. At 320, some English words are too long for the button in the browser. The browser cannot show the shrinking time. This is not a phone check.
+- This found two mistakes, both fixed: the planner's time was cut off, and recent trips were not centered in their rows.
+- Not checked: suggestion "expired" and "error" states, sharing a link, English and Spanish at normal size.
 
 Also run for T-8, output in a temporary folder:
 - `npx expo export --platform web` finished without an error.
@@ -249,7 +281,6 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 **Unfinished until later tasks, not defects to fix now:**
 - Dark mode: list borders use the light severity colors, because of the temporary alias. They have only 2.9 to 3.4:1, on a selected row 2.1 to 2.4:1 (T-11).
 - Result screen: the list still has emoji and does not overlap the map yet, so the provider's text sits 22 points above the edge of the map (T-11).
-- Plan screen: the border of an empty field is very faint in light mode, because it still uses `backgroundSelected` (T-9).
 - Widgets keep the old colors (T-12).
 
 **Buttons and header (T-6, T-7), iPhone and Android**
@@ -262,10 +293,24 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 
 **Guide and feedback (T-8), iPhone and Android**
 - Guide in tr, en and es, light and dark: 7 drawn pictures; step 6 shows three symbols and its text names the triangle and octagon and keeps the safety sentences (AC-19).
-- Largest text size on Plan: the round feedback button is complete and its icon has the normal size. The lamp button beside it is still cut off (T-10).
+- Largest text size on Plan: the round feedback button is complete and its icon has the normal size. 
 - Feedback window at the largest size, also changed while it is open: scroll to "Gönder", with and without the keyboard. On iPhone the keyboard may cover the last 60 points or so of the scroll area (read from the library source); a tap beside the field closes it.
 - At normal size: type a long message, send it, and close the window by swiping down (iPhone) or with the back button (Android).
 - Android 12 to 14, light theme: status bar icons are dark in both windows (AC-31).
+
+**Plan screen (T-9), iPhone and Android**
+- Search a place in both fields, also with the keyboard open: results can be reached by scrolling and picked with one tap. Type a start without picking it, then pick a destination: the start's results come back.
+- VoiceOver and TalkBack: a province row is read with "Bölge"; the error is announced after "Hemen yola çık".
+- Largest text size, also changed while the app is open: text in the fields, options on several lines, the whole time visible between − and +.
+- Android: the dotted line between the two marks (drawn as in the preview, which ran only on iPhone).
+- Share a link from Maps: the form fills in.
+
+**Lamp (T-10), iPhone and Android**
+- Scroll to the end of the form at normal and largest size: nothing stays behind the buttons. The form beside the closed lamp reacts to touch.
+- Go through the FR-9 table (AC-39). While the card is open, the feedback button still works.
+- Largest size: scroll from the card to the end of the help line, then close with ✕; the lamp is at its normal place. Repeat after "Bu saati kullan".
+- Shadow: round and not cut off, closed and open, light and dark. This is the most likely difference on Android.
+- VoiceOver and TalkBack: the closed lamp says its full label, and the focus stays on it after a tap.
 
 **Map (T-5), iPhone**
 - Icons, temperature and signs in light and dark; switch the mode while the map is open. No native change since T-4.
@@ -290,6 +335,7 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 
 ## Risks and open questions
 - **App name at the largest text size, non-blocking:** it gets smaller, not larger, than the text around it. AC-24 says "all text takes the new size", so the stakeholders should accept this when they check it. On a 320-point wide phone with the largest iPhone text size, the name on Result is too small to read. If that matters, hiding the logo there would give it about 46 points more.
+- **Whose results the card shows, non-blocking:** after a destination is picked, the card can show results for the start again. It has no heading saying so; the design does not ask for one.
 - **VoiceOver on map labels, non-blocking:** variant 1 will probably fail (see above). The fallback A2 is already accepted.
 - **Android map icons, non-blocking for T-6:** the redraw follows the library source and was never run.
 - **Splash color jump (AC-23), non-blocking:** the values in `app.json` and `SplashColors` are equal and tested; what the phone shows is not measured.
@@ -299,6 +345,8 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 ## Knowledge updates proposed
 - README "Logo": it still names `assets/logo/pin.svg`, which is deleted. Use the commands above.
 - `known-issues.md`, after the device checks: remove the app name and the "?" button from KI-13, and note the 320-point case.
+- `architecture.md`: `use-place-search`, `place-results`.
+- `known-issues.md`: remove the lamp label from KI-13 after the device check.
 - `testing.md`: contrast test, expected-texts fixture and its rule.
 
 ## Handoff notes
@@ -306,5 +354,7 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 - The only stale reference to the old art outside the task records is README.md:158.
 - T-5 has no native change: a development build with the T-4 icon is enough, a Release build must be built again.
 - T-6 to T-8 have no native change.
-- T-9: use `Card` and `<ErrorBox message={…} />`; pass `icon="link"` to the link button. T-11: `icon="share"`.
+- T-9 and T-10 have no native change.
+- T-11: pass `icon="share"` to the share button.
+- The text field in the feedback window (T-8) has no text size key. If it keeps its old size when the text size changes, give it the same `key` as the Plan fields.
 - T-11: use `SeverityIcon` and `WeatherIcon` in the list, and `spokenPoint` as the row label. `SeverityColors` is now used only by `result.tsx`.
