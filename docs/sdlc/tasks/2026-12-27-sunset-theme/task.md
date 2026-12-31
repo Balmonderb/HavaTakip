@@ -47,7 +47,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done 2026-12-28 (four revisions) | requirements.md |
 | 3–4 Design and plan | mobile-architect | done, approved 2026-12-29 | design.md |
-| 5 Implementation | software-developer | T-1 to T-4 done and accepted by balmonderb; T-5 done and accepted; T-6 and T-7 done and accepted; T-8 in progress | implementation.md |
+| 5 Implementation | software-developer | T-1 to T-4 done and accepted by balmonderb; T-5 done and accepted; T-6 and T-7 done and accepted; T-8 done, waiting for the simulator check before T-9 | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
 | 8 Documentation | docs-release-engineer | – | release.md |
@@ -140,6 +140,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 - 2026-12-30 manager: T-1 to T-4 committed; lint, typecheck and 134 tests pass at `35e9983`. Release build installed on an iOS 27.2 simulator: home screen icon, splash, opening screen and the first guide page checked in light and dark. Splash colors measured (see the splash note above). In light mode the iPhone status bar icons are black on the purple opening screen (optional point in requirements.md; balmonderb: leave it). Not checked: Plan, Result and the menus on the simulator, a real iPhone, Android.
 - 2026-12-30 manager: T-5 committed (`3313d5c`); lint, typecheck and 137 tests pass. Release build on the iOS 27.2 simulator with a live Ankara - Erzurum trip: drawn icons, warning triangles on top, light and dark, switching while the map is open, largest text size and back: labels keep their size and place. **For T-7:** at the largest text size the header breaks "HavaTakip" into one letter per line and pushes the map off the screen. `app-header.tsx` is unchanged on this branch. Not checked: tapping and selecting labels, danger and incomplete points on the phone, VoiceOver, Android.
 - 2026-12-30 manager: T-6 (`04845eb`) and T-7 (`b87b903`) committed; lint, typecheck and 136 tests pass (the flag test is removed, AC-25). Release build on the iOS 27.2 simulator, Plan and Result: header without flags, new buttons, light and dark. At the largest text size the app name stays on one line, "?" and TR are not cut off and the map is visible; normal size returns correctly. The name shrinks to fit instead of growing fully, which differs from the wording of AC-24; told to balmonderb. At the largest size the lamp label and the feedback button are still cut off (T-10, T-8). Not checked: the open language menu on the phone, small phones, VoiceOver, Android.
+- 2026-12-31 manager: T-8 committed (`059cf4a`); lint, typecheck and 136 tests pass. Release build on the iOS 27.2 simulator: guide step 1 in light, dark and at the largest text size, and the round feedback button at normal and largest size (complete, no longer cut off). Not checked on the phone: guide steps 2 to 7, the open feedback window, the keyboard, sending, VoiceOver, Android. No native speaker has read the new Spanish texts (Q8).
 
 ## Remaining manual steps
 - [ ] iOS device checks (test-report.md)
