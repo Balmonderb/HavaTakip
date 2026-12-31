@@ -12,13 +12,31 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { Icon, SeverityIcon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
+import { WeatherIcon } from '@/components/weather-icon';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useModalStatusBar } from '@/hooks/use-modal-status-bar';
 import { useTheme } from '@/hooks/use-theme';
+import { GUIDE_PICTURES, type GuidePicture } from '@/lib/guide-pictures';
 
 type Props = { visible: boolean; onClose: () => void };
+
+/** Bir adimin resmi. Anlami adimin yazisinda da vardir; ekran okuyucu resmi okumaz. */
+function StepPicture({ name }: { name: GuidePicture }) {
+  if (name === 'weather') return <WeatherIcon name="partlyCloudy" size={72} />;
+  if (name === 'severity') {
+    return (
+      <>
+        <SeverityIcon severity="good" size={48} />
+        <SeverityIcon severity="caution" size={48} />
+        <SeverityIcon severity="danger" size={48} />
+      </>
+    );
+  }
+  return <Icon name={name} color="accent" size={48} />;
+}
 
 /** Uygulamanin nasil kullanildigini adim adim anlatan tam ekran rehber. */
 export function Tutorial({ visible, onClose }: Props) {
@@ -30,7 +48,8 @@ export function Tutorial({ visible, onClose }: Props) {
   const [step, setStep] = useState(0);
   const scroll = useRef<ScrollViewInstance>(null);
   const steps = t.tutorial.steps;
-  const current = steps.at(Math.min(step, steps.length - 1))!;
+  const shown = Math.min(step, steps.length - 1);
+  const current = steps.at(shown)!;
   const last = step >= steps.length - 1;
 
   function finish() {
@@ -84,8 +103,8 @@ export function Tutorial({ visible, onClose }: Props) {
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}>
           <View style={styles.body} accessibilityLiveRegion="polite">
-            <View style={[styles.iconCircle, { backgroundColor: theme.backgroundElement }]}>
-              <ThemedText style={styles.icon}>{current.icon}</ThemedText>
+            <View style={[styles.picture, { backgroundColor: theme.backgroundSelected }]}>
+              <StepPicture name={GUIDE_PICTURES[shown]} />
             </View>
             <ThemedText accessibilityRole="header" style={styles.title}>
               {current.title}
@@ -97,10 +116,14 @@ export function Tutorial({ visible, onClose }: Props) {
         </ScrollView>
 
         <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {steps.map((item, index) => (
+          {GUIDE_PICTURES.map((name, index) => (
             <View
-              key={item.icon}
-              style={[styles.dot, { backgroundColor: index === step ? theme.accent : theme.backgroundSelected }]}
+              key={name}
+              style={[
+                styles.dot,
+                index === step && styles.activeDot,
+                { backgroundColor: index === step ? theme.accent : theme.field },
+              ]}
             />
           ))}
         </View>
@@ -138,12 +161,22 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1, paddingHorizontal: Spacing.four },
   // `flex: 1` degil: icerik uzunsa yuksekligi kadar buyumeli ki kaydirilabilsin.
   body: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.three },
-  iconCircle: { width: 120, height: 120, borderRadius: 60, alignItems: 'center', justifyContent: 'center' },
-  icon: { fontSize: 56, lineHeight: 68 },
-  title: { fontSize: 24, lineHeight: 30, fontWeight: 700, textAlign: 'center' },
+  // Tek resimde daire; uc uyari simgesi yan yana gelince yana dogru uzar.
+  picture: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+    minWidth: 120,
+    height: 120,
+    borderRadius: 60,
+    paddingHorizontal: Spacing.four,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { fontSize: 26, lineHeight: 34, fontWeight: 700, textAlign: 'center' },
   text: { fontSize: 17, lineHeight: 25, textAlign: 'center', maxWidth: 420 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginBottom: Spacing.four },
   dot: { width: 8, height: 8, borderRadius: 4 },
+  activeDot: { width: 22 },
   actions: { flexDirection: 'row', gap: Spacing.two },
   action: { flex: 1 },
 });

@@ -14,6 +14,7 @@ import {
   tripTimeRequest,
 } from '../src/lib/departure.ts';
 import { parseFeedbackForm, sendFeedback } from '../src/lib/feedback.ts';
+import { GUIDE_PICTURES } from '../src/lib/guide-pictures.ts';
 import { formatDay, whenLabel } from '../src/lib/format.ts';
 import { UserError } from '../src/lib/http.ts';
 import { FALLBACK_TTL_MS, MAX_ENTRIES, RouteCache, TRAFFIC_TTL_MS } from '../src/lib/route-cache.ts';
@@ -180,7 +181,8 @@ test('rehber: her dilde ayni adimlar, bos metin yok', () => {
   for (const { code } of LANGUAGES) {
     const tutorial = STRINGS[code].tutorial;
     assert.equal(tutorial.steps.length, count, code);
-    assert.deepEqual(tutorial.steps.map((s) => s.icon), STRINGS.tr.tutorial.steps.map((s) => s.icon), code);
+    assert.equal(tutorial.steps.length, GUIDE_PICTURES.length, code);
+    for (const step of tutorial.steps) assert.doesNotMatch(step.title + step.body, /💡|💬/u, code);
     for (const step of tutorial.steps) assert.ok(step.title && step.body, code);
     assert.match(tutorial.stepOf(2, count), /2/, code);
   }
