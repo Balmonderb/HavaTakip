@@ -1,7 +1,7 @@
 # Implementation — 2026-12-27-sunset-theme
-- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 to T-7 of 13; T-8 to T-13 not started). T-1 to T-5 are committed and accepted
+- Agent: software-developer · Stage: 5 Implementation · Status: partial (T-1 to T-8 of 13; T-9 to T-13 not started). T-1 to T-7 are committed and accepted
 - Inputs read: task.md, design.md, requirements.md, `reference/`, AGENTS.md, docs/knowledge/testing.md, installed source of react-native-maps 1.29.11, react-native 0.88.2, react-native-web and leaflet, preview commit `8c097bd` (read only), Expo SDK 58 docs for [map view](https://docs.expo.dev/versions/v58.0.0/sdk/map-view/), [app config](https://docs.expo.dev/versions/v58.0.0/config/app/) and [splash screen](https://docs.expo.dev/versions/v58.0.0/sdk/splash-screen/)
-- Date: 2026-12-30
+- Date: 2026-12-30, updated 2026-12-31 (T-8)
 
 ## Summary
 - **T-1:** the shared text, summary and widget data of `67e5089` are saved for 9 trips in tr, en and es. The test runs today's code against them.
@@ -11,6 +11,7 @@
 - **T-5:** the map labels show a drawn weather icon, the temperature and a sign (triangle, octagon, or `?` for an incomplete forecast), the same on phone and web. Warnings lie above other labels, the selected label above all. Checked in a browser with prepared data; **not run on iOS or Android**, and VoiceOver is not tried.
 - **T-6:** new `Card` and `ErrorBox` (first used in T-9), and `Button` in the theme look: `onAccent` text on the filled button, outlined secondary button, optional `icon`. Every existing button changes at once; no button passes an icon yet.
 - **T-7:** header and language menu show codes instead of flags, with drawn icons for back, arrow and check mark. The "?" and language buttons are at least 44 points high and wide. At very large text sizes the app name stays on one line and shrinks (see below). Checked in a browser at normal text size; **not run on iOS or Android**.
+- **T-8:** each guide step shows a drawn picture in a circle; "Read the forecast" shows check, triangle and octagon side by side, and its text names them. The round feedback button is white (dark: card color) with a drawn speech bubble that does not grow with the text. The feedback window has the theme look and now scrolls when large text does not fit. Checked in a browser; **not run on iOS or Android**.
 
 ## Changed files
 No file belongs to two tasks. Commit in the order T-1 to T-4 (T-4's test imports `colors.ts` from T-2).
@@ -50,8 +51,13 @@ No file belongs to two tasks. Commit in the order T-1 to T-4 (T-4's test imports
 | `src/components/app-header.tsx` | codes, drawn icons, 44-point buttons, name on one line, menu colors | T-7 |
 | `src/lib/strings.ts` | `flag` removed from `LANGUAGES` | T-7 |
 | `tests/features.test.ts` | flag test removed (AC-25 allows it) | T-7 |
+| `src/lib/guide-pictures.ts` | new: `GUIDE_PICTURES`, one name per step | T-8 |
+| `src/components/tutorial.tsx` | drawn pictures, long active dot, title 26 | T-8 |
+| `src/components/feedback-button.tsx` | drawn icon, theme colors, bordered field, scrolling, wrapping rows | T-8 |
+| `src/lib/strings.ts`, `src/lib/locales/es.ts` | `icon` removed from the guide steps; lamp, forecast and feedback steps reworded | T-8 |
+| `tests/features.test.ts`, `tests/pre-release.test.ts` | the two places AC-25 names | T-8 |
 
-T-6 and T-7 share no file.
+T-6 and T-7 share no file. T-8 depends on T-7 (`strings.ts`, `features.test.ts`).
 
 ## Header at very large text (T-7)
 **Cause:** the name takes only the room the buttons leave, and it could wrap, so it broke after every letter and made the header as tall as the screen.
@@ -172,8 +178,14 @@ Repeat steps 3 and 4. Then, without VoiceOver, tap labels in the middle and at t
 
 T-1 to T-5 changed no existing test. **T-6 and T-7 add none:** they change no logic in `src/lib/`, and there is no component test setup (testing.md). T-7 removes the flag test "dil listesinde her dilin bayragi var", so the count goes from 137 to 136.
 
+**T-8 adds no test and removes none** (still 136):
+- `features.test.ts`, guide test: the step-icon line is replaced by two checks: every language has as many steps as `GUIDE_PICTURES`, and no title or body contains 💡 or 💬 (AC-18).
+- `pre-release.test.ts`: the forecast step is found by the position of `severity`. The safety-sentence checks are unchanged.
+
 ## Deviations from the plan
-- None in behavior or files.
+- None in files.
+- **T-8, addition in the feedback window:** its content is now in a `ScrollView`, and "Kapat" and "Hata" move to the next line when they do not fit. The design does not mention this. Without it, "Gönder" would be below the edge at the largest text size (AC-24). Side effect: a tap beside the field now closes the keyboard; buttons still react to the first tap.
+- **T-8, small choice:** the circle stays at 120 points and becomes a wider pill for the three severity symbols, so that they keep the 48 points of the design.
 - **T-7, small choices where the plan is silent:** the line under the header is gone, as in the design pictures; menu rows are 50 points high instead of 44.
 - **T-5, small addition:** on Android `redraw()` also runs after each render of a marker, not only when an icon loads. A selected label keeps its outer size, as the design wants, so the library gets no size change and would not redraw the thicker border.
 - **T-5, web:** a theme change repaints the route line without moving the map. The preview reset the view.
@@ -197,22 +209,29 @@ After the T-1 run the fixture was made smaller (fewer widget entries, less inden
 | T-6 | PASS | 137 pass, 0 fail |
 | T-7 | PASS | 136 pass, 0 fail (flag test removed) |
 
-T-1 to T-5 were committed after these runs. Report after T-7 (T-6 included):
+| T-8 | PASS | 136 pass, 0 fail |
+
+T-1 to T-7 were committed after these runs. Report after T-8:
 
 ## Automated checks
 
-- Commit: `5a6e275` on `feature/sunset-theme`
-- Uncommitted changes: 6 uncommitted file(s) included: src/components/app-header.tsx, src/components/button.tsx, src/lib/strings.ts, tests/features.test.ts, src/components/card.tsx, src/components/error-box.tsx
-- Run at: 2026-12-30T14:25:51.744Z · node v26.14.0 on darwin
+- Commit: `4173ae6` on `feature/sunset-theme`
+- Uncommitted changes: 7 uncommitted file(s) included: src/components/feedback-button.tsx, src/components/tutorial.tsx, src/lib/locales/es.ts, src/lib/strings.ts, tests/features.test.ts, tests/pre-release.test.ts, src/lib/guide-pictures.ts
+- Run at: 2026-12-31T06:59:20.436Z · node v26.14.0 on darwin
 - Produced by: `.claude/skills/quality-gates/scripts/run-gates.ts` (exit codes are real, not reported by an agent)
 
 | Check | Command | Result | Exit | Time | Summary |
 | --- | --- | --- | --- | --- | --- |
-| lint | `npm run lint` | PASS | 0 | 1.2s | no problems |
-| typecheck | `npm run typecheck` | PASS | 0 | 1.2s | no errors |
-| test | `npm test` | PASS | 0 | 0.6s | 136 tests: 136 pass, 0 fail |
+| lint | `npm run lint` | PASS | 0 | 1.9s | no problems |
+| typecheck | `npm run typecheck` | PASS | 0 | 1.3s | no errors |
+| test | `npm test` | PASS | 0 | 0.7s | 136 tests: 136 pass, 0 fail |
 
 **Overall: PASS**
+
+Also run for T-8, output in a temporary folder:
+- `npx expo export --platform web` finished without an error.
+- That web version in headless Chrome, 402 × 800, Turkish, light and dark: guide, feedback button and window; in light also the "empty message" error. I looked at all 7 guide steps in light, and at steps 1, 6 and 7 in dark.
+- Feedback window with all text enlarged 3.571 times by a script: title and "Kapat" complete, "Gönder" reachable by scrolling. This imitates the largest iPhone size; it is not a phone check. Not checked: the guide with large text, English and Spanish on screen, sending a message.
 
 Also run for T-6 and T-7, output in a temporary folder:
 - `npx expo export --platform web` finished without an error.
@@ -241,6 +260,13 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 - Light and dark: filled and outlined buttons, also in the guide and the feedback window.
 - Airplane mode: header icons, error message and retry button still show (AC-26).
 
+**Guide and feedback (T-8), iPhone and Android**
+- Guide in tr, en and es, light and dark: 7 drawn pictures; step 6 shows three symbols and its text names the triangle and octagon and keeps the safety sentences (AC-19).
+- Largest text size on Plan: the round feedback button is complete and its icon has the normal size. The lamp button beside it is still cut off (T-10).
+- Feedback window at the largest size, also changed while it is open: scroll to "Gönder", with and without the keyboard. On iPhone the keyboard may cover the last 60 points or so of the scroll area (read from the library source); a tap beside the field closes it.
+- At normal size: type a long message, send it, and close the window by swiping down (iPhone) or with the back button (Android).
+- Android 12 to 14, light theme: status bar icons are dark in both windows (AC-31).
+
 **Map (T-5), iPhone**
 - Icons, temperature and signs in light and dark; switch the mode while the map is open. No native change since T-4.
 - Tap a label, then select another in the list: the selected label must come to the front. If one selected in the list stays behind, add the selected state to the marker's `key` (design, section 3).
@@ -267,6 +293,8 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 - **VoiceOver on map labels, non-blocking:** variant 1 will probably fail (see above). The fallback A2 is already accepted.
 - **Android map icons, non-blocking for T-6:** the redraw follows the library source and was never run.
 - **Splash color jump (AC-23), non-blocking:** the values in `app.json` and `SplashColors` are equal and tested; what the phone shows is not measured.
+- **New Spanish guide texts (T-8), non-blocking:** not checked by a native speaker (Q8).
+- **Guide step 6 names symbols the list does not show yet, non-blocking:** the list gets them in T-11.
 
 ## Knowledge updates proposed
 - README "Logo": it still names `assets/logo/pin.svg`, which is deleted. Use the commands above.
@@ -277,6 +305,6 @@ Not run: native build, simulator, device, VoiceOver, TalkBack, web with real map
 - `app.json` changed, so `ios/` must be generated again before the build.
 - The only stale reference to the old art outside the task records is README.md:158.
 - T-5 has no native change: a development build with the T-4 icon is enough, a Release build must be built again.
-- T-6 and T-7 have no native change.
+- T-6 to T-8 have no native change.
 - T-9: use `Card` and `<ErrorBox message={…} />`; pass `icon="link"` to the link button. T-11: `icon="share"`.
 - T-11: use `SeverityIcon` and `WeatherIcon` in the list, and `spokenPoint` as the row label. `SeverityColors` is now used only by `result.tsx`.
