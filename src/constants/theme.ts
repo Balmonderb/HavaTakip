@@ -2,8 +2,6 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
-import { Colors } from '@/lib/colors';
-
 export { Colors, SplashColors, type ThemeColor } from '@/lib/colors';
 
 export const Fonts = Platform.select({
@@ -65,12 +63,4 @@ export const Shadow = {
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
-} as const;
-
-/** Gecici: harita ve liste `theme[severity]` kullanmaya baslayinca kaldirilacak. */
-export const SeverityColors = {
-  good: Colors.light.good,
-  caution: Colors.light.caution,
-  danger: Colors.light.danger,
-  unknown: Colors.light.unknown,
 } as const;
