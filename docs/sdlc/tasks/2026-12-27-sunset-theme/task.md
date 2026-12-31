@@ -47,7 +47,7 @@ Automated checks on the base before any change: lint PASS, typecheck PASS, test 
 | 1 Intake | manager | done | task.md |
 | 2 Requirements | requirements-analyst | done 2026-12-28 (four revisions) | requirements.md |
 | 3–4 Design and plan | mobile-architect | done, approved 2026-12-29 | design.md |
-| 5 Implementation | software-developer | T-1 to T-4 done and accepted by balmonderb; T-5 done and accepted; T-6 and T-7 done, waiting for the simulator check before T-8 | implementation.md |
+| 5 Implementation | software-developer | T-1 to T-4 done and accepted by balmonderb; T-5 done and accepted; T-6 and T-7 done and accepted; T-8 in progress | implementation.md |
 | 6 Testing | qa-engineer | – | test-report.md, checks.md |
 | 7 Review | code-reviewer | – | review.md |
 | 8 Documentation | docs-release-engineer | – | release.md |
@@ -120,6 +120,7 @@ Q4 and Q7 to Q11 are in requirements.md; without an answer, the recommendation t
 | 2026-12-30 | balmonderb | "merge main into feature/sunset-theme, update its documents and the PR #12 text, push, then build steps T-1 to T-4 on the same branch. I'll do my checks in the iOS simulator (except VoiceOver, which needs my real iPhone). [...] After my OK and Baran's Android checks, Baran will tell us when to merge. Don't merge yourself." | implementation starts | stage 5 |
 | 2026-12-30 | balmonderb | "1-ok 2-no" (1: are T-1 to T-4 OK, so T-5 can start; 2: make the clock and battery icons white on the iPhone opening screen) | T-1 to T-4 accepted in the simulator. The status bar on the iPhone opening screen stays as it is | T-5; requirements.md risk closed |
 | 2026-12-30 | balmonderb | "yes you can go next step" (is T-5 OK, so T-6 and T-7 can start) | T-5 accepted in the simulator; VoiceOver on a real iPhone is still open. The header at the largest text size is fixed in T-7 | T-6, T-7 |
+| 2026-12-31 | balmonderb | "1- ok 2- I dont know" (1: are T-6 and T-7 OK, so T-8 can start; 2: may the app name shrink to fit at very large text sizes, against the wording of AC-24) | T-6 and T-7 accepted in the simulator. 2 is not decided: the built version stays for now and Baran is asked in the PR text. Not blocking; must be answered before G5 | T-8; AC-24 open for Baran |
 
 ## Activity log
 - 2026-12-27 manager: task created on branch `feature/sunset-theme` (track L); a preview of the theme was shown in the iPhone simulator before the requirements.
