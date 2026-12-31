@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { Image, Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
 import { Tutorial } from '@/components/tutorial';
-import { Spacing } from '@/constants/theme';
+import { Shadow, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useModalStatusBar } from '@/hooks/use-modal-status-bar';
 import { useTheme } from '@/hooks/use-theme';
@@ -31,7 +32,6 @@ export function AppHeader() {
         {
           paddingTop: insets.top,
           backgroundColor: theme.background,
-          borderBottomColor: theme.backgroundSelected,
         },
       ]}>
       {pathname === '/result' && (
@@ -40,9 +40,7 @@ export function AppHeader() {
           accessibilityRole="button"
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           style={styles.back}>
-          <ThemedText themeColor="accent" style={styles.backIcon}>
-            ‹
-          </ThemedText>
+          <Icon name="back" color="accent" size={28} />
         </Pressable>
       )}
       <Image
@@ -50,7 +48,8 @@ export function AppHeader() {
         source={require('@/assets/images/logo.png')}
         style={styles.logo}
       />
-      <ThemedText accessibilityRole="header" style={styles.name}>
+      {/* Buyuk yazida dugmelerden kalan yere sigacak kadar kuculur; bolunurse baslik ekrani kaplar. */}
+      <ThemedText accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={styles.name}>
         HavaTakip
       </ThemedText>
       <Pressable
@@ -59,7 +58,7 @@ export function AppHeader() {
         onPress={tutorial.show}
         style={({ pressed }) => [
           styles.helpButton,
-          { backgroundColor: theme.backgroundElement },
+          { backgroundColor: theme.backgroundSelected },
           pressed && { opacity: 0.7 },
         ]}>
         <ThemedText type="smallBold">?</ThemedText>
@@ -71,14 +70,11 @@ export function AppHeader() {
         onPress={() => setMenuOpen(true)}
         style={({ pressed }) => [
           styles.languageButton,
-          { backgroundColor: theme.backgroundElement },
+          { backgroundColor: theme.backgroundSelected },
           pressed && { opacity: 0.7 },
         ]}>
-        <ThemedText>{LANGUAGES.find((item) => item.code === language)?.flag}</ThemedText>
         <ThemedText type="smallBold">{language.toUpperCase()}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          ▾
-        </ThemedText>
+        <Icon name="down" color="textSecondary" size={16} />
       </Pressable>
 
       <Modal
@@ -106,11 +102,11 @@ export function AppHeader() {
             {
               top: insets.top + 52,
               maxWidth: width - 2 * Spacing.three,
-              backgroundColor: theme.background,
-              borderColor: theme.backgroundSelected,
+              backgroundColor: theme.backgroundElement,
+              borderColor: theme.line,
             },
           ]}>
-          {LANGUAGES.map(({ code, flag, name }) => (
+          {LANGUAGES.map(({ code, name }, index) => (
             <Pressable
               key={code}
               accessibilityRole="menuitem"
@@ -121,14 +117,18 @@ export function AppHeader() {
               }}
               style={({ pressed }) => [
                 styles.menuItem,
+                index === 0 && styles.firstItem,
+                index === LANGUAGES.length - 1 && styles.lastItem,
                 (pressed || code === language) && { backgroundColor: theme.backgroundSelected },
               ]}>
-              <ThemedText style={styles.flag}>{flag}</ThemedText>
+              <ThemedText type="smallBold" themeColor="textSecondary" style={styles.code}>
+                {code.toUpperCase()}
+              </ThemedText>
               {/* En buyuk yazi boyutunda ad ekrana sigmazsa bolunmez, sigacak kadar kucultulur. */}
               <ThemedText numberOfLines={1} adjustsFontSizeToFit style={styles.menuName}>
                 {name}
               </ThemedText>
-              {code === language && <ThemedText themeColor="accent">✓</ThemedText>}
+              {code === language && <Icon name="check" color="accent" size={20} />}
             </Pressable>
           ))}
         </View>
@@ -144,37 +144,41 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: Spacing.three,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   back: { width: 44, height: 52, marginLeft: -Spacing.three, alignItems: 'center', justifyContent: 'center' },
-  backIcon: { fontSize: 38, lineHeight: 42 },
   logo: { width: 36, height: 36, marginVertical: Spacing.two },
-  name: { flex: 1, fontSize: 20, fontWeight: 700 },
-  helpButton: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  // Sabit satir yuksekligi yaziyla birlikte kuculmez: iOS'ta kuculen ad satirin altina kayardi.
+  name: { flex: 1, fontSize: 20, lineHeight: undefined, fontWeight: 700 },
+  helpButton: {
+    minWidth: 44,
+    minHeight: 44,
+    paddingHorizontal: Spacing.two,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   languageButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    minHeight: 36,
+    gap: 4,
+    minHeight: 44,
     paddingHorizontal: 12,
-    borderRadius: 18,
+    borderRadius: 22,
   },
   backdrop: { flex: 1 },
   menu: {
     position: 'absolute',
     right: Spacing.three,
-    minWidth: 180,
-    borderRadius: 12,
+    minWidth: 220,
+    borderRadius: 18,
     borderWidth: StyleSheet.hairlineWidth,
-    paddingVertical: Spacing.one,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 8,
+    ...Shadow.floating,
   },
-  menuItem: { flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingHorizontal: Spacing.three },
-  flag: { fontSize: 22, lineHeight: 28, marginRight: 12 },
+  menuItem: { flexDirection: 'row', alignItems: 'center', minHeight: 50, paddingHorizontal: Spacing.three },
+  // Secili satirin zemini menunun yuvarlak koselerinden tasmasin.
+  firstItem: { borderTopLeftRadius: 18, borderTopRightRadius: 18 },
+  lastItem: { borderBottomLeftRadius: 18, borderBottomRightRadius: 18 },
+  code: { minWidth: 26, marginRight: 12 },
   // flex: 1 olmaz: menunun genisligi olculurken adi 0 genislikte sayar, buyuk yazida ad kaybolur.
   menuName: { flexGrow: 1, flexShrink: 1 },
 });

@@ -4,14 +4,19 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
+import { ErrorBox } from '@/components/error-box';
 import { FeedbackButton } from '@/components/feedback-button';
-import { PlaceInput, type PlaceField } from '@/components/place-input';
+import { PlaceInput, PlaceInputGap } from '@/components/place-input';
+import { PlaceResults } from '@/components/place-results';
 import { SuggestButton } from '@/components/suggest-button';
 import { ThemedText } from '@/components/themed-text';
 import { TripPlanner } from '@/components/trip-planner';
 import { FloatingButtonSize, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
+import { usePlaceSearch } from '@/hooks/use-place-search';
 import { useRecentTrips } from '@/hooks/use-recent-trips';
+import { useTextSizeKey } from '@/hooks/use-text-size';
 import { useTheme } from '@/hooks/use-theme';
 import { effectivePlan, nextQuarter, tripTimeRequest, type Plan, type TripTime } from '@/lib/departure';
 import type { LatLon } from '@/lib/geo';
@@ -19,7 +24,7 @@ import type { RecentTrip } from '@/lib/history';
 import { errorMessage, UserError } from '@/lib/http';
 import { readSharedRoute, type LinkStop } from '@/lib/maps-link';
 import { supportedAvoid, type Avoid } from '@/lib/routing';
-import { searchPlaces, type Place } from '@/lib/places';
+import { searchPlaces, searchTarget, type End, type Place, type PlaceField } from '@/lib/places';
 import { takeShared } from '@/lib/shared-inbox';
 import type { Language } from '@/lib/strings';
 import type { TripRequest } from '@/lib/trip';
@@ -40,12 +45,17 @@ async function locate(stop: LinkStop, language: Language): Promise<Place> {
 export default function TripForm() {
   const router = useRouter();
   const theme = useTheme();
+  const textSizeKey = useTextSizeKey();
   const insets = useSafeAreaInsets();
   const { language, t } = useLanguage();
   const { sharedAt } = useLocalSearchParams<{ sharedAt?: string }>();
 
   const [origin, setOrigin] = useState(EMPTY);
   const [destination, setDestination] = useState(EMPTY);
+  const [lastTyped, setLastTyped] = useState<End>('origin');
+  // Tek arama ve tek sonuc karti: son yazilan alani izler.
+  const target = searchTarget(lastTyped, origin, destination);
+  const search = usePlaceSearch(target === 'origin' ? origin : destination, language);
   const [via, setVia] = useState<(LatLon & { query?: string })[]>([]);
   const [avoid, setAvoid] = useState<Avoid[]>([]);
   const [planOpen, setPlanOpen] = useState(false);
@@ -97,15 +107,19 @@ export default function TripForm() {
   }, [sharedAt]);
 
   /** Secili bir uc degisince linkten gelen ara noktalar anlamini yitirir. */
-  function edit(setPlace: (value: PlaceField) => void, replacing: boolean) {
-    return (value: PlaceField) => {
-      setPlace(value);
-      if (replacing) {
-        setVia([]);
-        setAvoid([]);
-      }
-      setError(null);
-    };
+  function edit(end: End, value: PlaceField) {
+    const [current, setPlace] = end === 'origin' ? [origin, setOrigin] : [destination, setDestination];
+    setPlace(value);
+    if (current.place) {
+      setVia([]);
+      setAvoid([]);
+    }
+    setError(null);
+  }
+
+  function type(end: End, text: string) {
+    setLastTyped(end);
+    edit(end, { text, place: null });
   }
 
   /** Plan bolumunu acar / kapatir; gecmiste kalan secim `effectivePlan` ile one alinir. */
@@ -156,24 +170,36 @@ export default function TripForm() {
           { paddingBottom: insets.bottom + Spacing.three + FloatingButtonSize + Spacing.four },
         ]}
         keyboardShouldPersistTaps="handled">
-        <PlaceInput
-          label={t.form.origin}
-          placeholder={t.form.originPlaceholder}
-          value={origin}
-          onChange={edit(setOrigin, origin.place !== null)}
-        />
-        <PlaceInput
-          label={t.form.destination}
-          placeholder={t.form.destinationPlaceholder}
-          value={destination}
-          onChange={edit(setDestination, destination.place !== null)}
-        />
+        <Card style={styles.form}>
+          <PlaceInput
+            end="origin"
+            label={t.form.origin}
+            placeholder={t.form.originPlaceholder}
+            value={origin}
+            onChangeText={(text) => type('origin', text)}
+          />
+          <PlaceInput
+            end="destination"
+            label={t.form.destination}
+            placeholder={t.form.destinationPlaceholder}
+            value={destination}
+            onChangeText={(text) => type('destination', text)}
+          />
+        </Card>
+        <PlaceResults search={search} onPick={(place) => edit(target, { text: place.name, place })} />
         {via.length > 0 && (
           <View style={styles.via}>
-            <ThemedText type="small" style={styles.grow}>
+            <ThemedText type="small" themeColor="textSecondary" style={styles.viaText}>
               {t.form.via(via.length)}
             </ThemedText>
-            <Button secondary title={t.form.removeVia} onPress={() => setVia([])} />
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setVia([])}
+              style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}>
+              <ThemedText type="smallBold" themeColor="accent">
+                {t.form.removeVia}
+              </ThemedText>
+            </Pressable>
           </View>
         )}
 
@@ -189,19 +215,15 @@ export default function TripForm() {
             {avoid.some((name) => !supportedAvoid().includes(name)) && ` ${t.form.avoidUnsupported}`}
           </ThemedText>
         )}
-        {error !== null && (
-          <ThemedText accessibilityRole="alert" type="small" themeColor="error">
-            {errorMessage(error, t)}
-          </ThemedText>
-        )}
+        {error !== null && <ErrorBox message={errorMessage(error, t)} />}
         <Button large title={t.planner.leaveNow} onPress={() => submit({ timing: 'now' })} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={planOpen ? t.planner.closePlan : t.planner.planLater}
           accessibilityState={{ expanded: planOpen }}
           onPress={togglePlan}
-          style={({ pressed }) => [styles.planLink, pressed && { opacity: 0.6 }]}>
-          <ThemedText type="small" themeColor="accent" style={styles.planLinkText}>
+          style={({ pressed }) => [styles.planLink, pressed && styles.pressed]}>
+          <ThemedText themeColor="accent" style={styles.planLinkText}>
             {planOpen ? t.planner.closePlan : `${t.planner.planLater} ›`}
           </ThemedText>
         </Pressable>
@@ -211,46 +233,50 @@ export default function TripForm() {
 
         {recent.length > 0 && (
           <View style={styles.recent}>
-            <ThemedText type="smallBold">{t.form.recent}</ThemedText>
-            {recent.map((trip, i) => (
-              <Pressable
-                key={i}
-                accessibilityRole="button"
-                onPress={() => pickRecent(trip)}
-                style={({ pressed }) => [
-                  styles.recentRow,
-                  { backgroundColor: pressed ? theme.backgroundSelected : theme.backgroundElement },
-                ]}>
-                <ThemedText type="small" numberOfLines={1}>
-                  {trip.origin.name.split(',')[0]} → {trip.destination.name.split(',')[0]}
-                </ThemedText>
-                {trip.via.length > 0 && (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    {t.form.recentVia(trip.via.length)}
+            <ThemedText style={styles.heading}>{t.form.recent}</ThemedText>
+            <Card style={styles.recentCard}>
+              {recent.map((trip, i) => (
+                <Pressable
+                  key={i}
+                  accessibilityRole="button"
+                  onPress={() => pickRecent(trip)}
+                  style={({ pressed }) => [
+                    styles.recentRow,
+                    i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: theme.line },
+                    pressed && styles.pressed,
+                  ]}>
+                  <ThemedText style={styles.recentName}>
+                    {trip.origin.name.split(',')[0]} → {trip.destination.name.split(',')[0]}
                   </ThemedText>
-                )}
-              </Pressable>
-            ))}
+                  {trip.via.length > 0 && (
+                    <ThemedText type="small" themeColor="textSecondary">
+                      {t.form.recentVia(trip.via.length)}
+                    </ThemedText>
+                  )}
+                </Pressable>
+              ))}
+            </Card>
           </View>
         )}
 
-        <View style={[styles.link, { borderColor: theme.backgroundSelected }]}>
-          <ThemedText type="smallBold">{t.form.linkTitle}</ThemedText>
+        <Card style={styles.link}>
+          <ThemedText style={styles.heading}>{t.form.linkTitle}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary">
             {t.form.linkHelp}
           </ThemedText>
           <TextInput
+            key={textSizeKey}
             accessibilityLabel={t.form.linkLabel}
             autoCapitalize="none"
             autoCorrect={false}
             onChangeText={setLink}
             placeholder="https://maps.app.goo.gl/…"
             placeholderTextColor={theme.textSecondary}
-            style={[styles.input, { color: theme.text, backgroundColor: theme.backgroundElement }]}
+            style={[styles.input, { color: theme.text, backgroundColor: theme.background, borderColor: theme.field }]}
             value={link}
           />
-          <Button secondary busy={importing} title={t.form.linkSubmit} onPress={() => importLink(link)} />
-        </View>
+          <Button secondary icon="link" busy={importing} title={t.form.linkSubmit} onPress={() => importLink(link)} />
+        </Card>
       </ScrollView>
       <SuggestButton
         build={() => buildRequest()}
@@ -276,12 +302,27 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
-  via: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
-  grow: { flex: 1 },
+  form: { gap: PlaceInputGap, padding: Spacing.three },
+  // Buyuk yazida sigmayan ikinci oge alt satira gecer.
+  via: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Spacing.two, marginVertical: -Spacing.two },
+  viaText: { flexGrow: 1, flexShrink: 1 },
+  textButton: { minWidth: 44, minHeight: 44, alignItems: 'flex-end', justifyContent: 'center' },
+  pressed: { opacity: 0.6 },
   planLink: { minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: -Spacing.two },
-  planLinkText: { fontWeight: 600 },
+  planLinkText: { fontWeight: 600, textAlign: 'center' },
+  heading: { fontSize: 17, fontWeight: 700 },
   recent: { gap: Spacing.two },
-  recentRow: { minHeight: 48, justifyContent: 'center', borderRadius: 10, paddingHorizontal: 12, paddingVertical: Spacing.two },
-  link: { gap: Spacing.two, borderTopWidth: 1, paddingTop: Spacing.three, marginTop: Spacing.two },
-  input: { minHeight: 48, borderRadius: 10, paddingHorizontal: 12, fontSize: 16 },
+  recentCard: { paddingHorizontal: Spacing.three },
+  recentRow: {
+    minHeight: 52,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    alignContent: 'center',
+    columnGap: Spacing.two,
+    paddingVertical: Spacing.two,
+  },
+  recentName: { flexGrow: 1, flexShrink: 1 },
+  link: { gap: 10, padding: Spacing.three },
+  input: { minHeight: 48, borderRadius: 12, borderWidth: 1.5, paddingHorizontal: 12, fontSize: 16 },
 });

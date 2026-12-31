@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/button';
+import { Card } from '@/components/card';
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
@@ -139,7 +140,7 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
   }
 
   return (
-    <View style={[styles.section, { backgroundColor: theme.backgroundElement }]}>
+    <Card style={styles.section}>
       <View accessibilityRole="tablist" style={[styles.segments, { backgroundColor: theme.backgroundSelected }]}>
         {modes.map(({ key, label }) => {
           const active = plan.mode === key;
@@ -149,12 +150,12 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               onPress={() => setPlan((current) => ({ ...current, mode: key }))}
-              style={[styles.segment, active && { backgroundColor: theme.background }]}>
+              style={[styles.segment, active && { backgroundColor: theme.accent }]}>
               <ThemedText
                 type="small"
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                themeColor={active ? 'accent' : 'textSecondary'}
+                themeColor={active ? 'onAccent' : 'text'}
                 style={styles.bold}>
                 {label}
               </ThemedText>
@@ -204,6 +205,9 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
           accessibilityValue={{ text: announcement }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={onTimeAction}
+          // Cok buyuk yazida saat bolunmesin, + dugmesi ekrandan tasmasin.
+          numberOfLines={1}
+          adjustsFontSizeToFit
           style={styles.time}>
           {formatTime(current.date)}
         </ThemedText>
@@ -227,7 +231,7 @@ export function TripPlanner({ plan, setPlan, stops, avoid, onSubmit }: Props) {
       <DurationInfo plan={current} duration={duration} now={now} liveRegion={liveRegion} />
 
       <Button title={t.planner.showPlan} onPress={onSubmit} />
-    </View>
+    </Card>
   );
 }
 
@@ -269,8 +273,8 @@ function DurationInfo({
     const text = duration.status === 'idle' ? t.planner.durationNeedsPlaces : t.planner.durationLoading;
     return (
       <View style={styles.info}>
-        {duration.status === 'loading' && <ActivityIndicator />}
-        <ThemedText type="small" themeColor="textSecondary" style={styles.center}>
+        {duration.status === 'loading' && <ActivityIndicator color={theme.accent} />}
+        <ThemedText type="small" themeColor="textSecondary" style={[styles.center, styles.shrink]}>
           {text}
         </ThemedText>
       </View>
@@ -314,10 +318,10 @@ function Chip(props: { label: string; selected: boolean; onPress: () => void }) 
       onPress={props.onPress}
       style={({ pressed }) => [
         styles.chip,
-        { backgroundColor: props.selected ? theme.accent : theme.background },
+        { backgroundColor: props.selected ? theme.accent : theme.backgroundSelected },
         pressed && styles.pressed,
       ]}>
-      <ThemedText type="small" themeColor={props.selected ? 'background' : 'text'} style={styles.bold}>
+      <ThemedText type="small" themeColor={props.selected ? 'onAccent' : 'text'} style={[styles.bold, styles.center]}>
         {props.label}
       </ThemedText>
     </Pressable>
@@ -389,10 +393,11 @@ function StepButton(props: {
       onPressOut={stop}
       style={({ pressed }) => [
         styles.stepButton,
-        { backgroundColor: theme.background },
+        { backgroundColor: theme.backgroundSelected },
         (pressed || props.disabled) && styles.pressed,
       ]}>
-      <ThemedText style={styles.stepLabel} themeColor="accent">
+      {/* Isaret sabit boyutlu dugmeye sigsin; ekran okuyucu etiketi okur. */}
+      <ThemedText maxFontSizeMultiplier={1.5} style={styles.stepLabel} themeColor="accent">
         {props.label}
       </ThemedText>
     </Pressable>
@@ -400,21 +405,24 @@ function StepButton(props: {
 }
 
 const styles = StyleSheet.create({
-  section: { borderRadius: 12, padding: Spacing.three, gap: Spacing.three },
-  segments: { flexDirection: 'row', borderRadius: 10, padding: 3 },
-  segment: { flex: 1, minHeight: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.two },
+  section: { padding: Spacing.three, gap: Spacing.three },
+  segments: { flexDirection: 'row', borderRadius: 14, padding: 3 },
+  segment: { flex: 1, minHeight: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: Spacing.two },
   bold: { fontWeight: 600 },
-  chips: { flexDirection: 'row', gap: Spacing.two },
+  // Buyuk yazida sigmayan secenek alt satira gecer.
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   dates: { gap: Spacing.two },
-  chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 20 },
+  chip: { flexGrow: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, borderRadius: 22 },
   pressed: { opacity: 0.5 },
-  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  stepButton: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
+  stepButton: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
   stepLabel: { fontSize: 28, lineHeight: 32, fontWeight: 600 },
-  time: { fontSize: 44, lineHeight: 52, fontWeight: 700, fontVariant: ['tabular-nums'] },
+  // Telefonda satir yuksekligi verilmez: iOS'ta kuculen yaziyla birlikte kuculmez.
+  time: { flexShrink: 1, fontSize: 44, lineHeight: Platform.select({ web: 52 }), fontWeight: 700, fontVariant: ['tabular-nums'] },
   failed: { alignItems: 'center', gap: Spacing.two },
   info: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.two },
   center: { textAlign: 'center' },
-  highlight: { borderWidth: 2, borderRadius: 12, padding: Spacing.three, alignItems: 'center', gap: Spacing.one },
-  leaveTime: { fontSize: 24, lineHeight: 30, fontWeight: 700 },
+  shrink: { flexShrink: 1 },
+  highlight: { borderWidth: 1.5, borderRadius: 14, padding: Spacing.three, alignItems: 'center', gap: Spacing.one },
+  leaveTime: { fontSize: 24, lineHeight: 30, fontWeight: 700, textAlign: 'center' },
 });

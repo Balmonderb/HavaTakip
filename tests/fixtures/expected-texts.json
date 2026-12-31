@@ -1,0 +1,5348 @@
+{
+ "source": "67e5089",
+ "timeZone": "Europe/Istanbul",
+ "trips": {
+  "allGood": {
+   "now": "2026-12-12T18:40:00.000Z",
+   "origin": "Kadıköy, İstanbul, Türkiye",
+   "destination": "Çankaya, Ankara, Türkiye",
+   "distance": 91200,
+   "duration": 4500,
+   "points": [
+    {
+     "eta": "2026-12-13T06:00:00.000Z",
+     "distance": 0,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:25:00.000Z",
+     "distance": 30400,
+     "weather": {
+      "code": 1,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:50:00.000Z",
+     "distance": 60800,
+     "weather": {
+      "code": 2,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": null,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T07:15:00.000Z",
+     "distance": 91200,
+     "weather": {
+      "code": 3,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": null
+     }
+    }
+   ]
+  },
+  "mixed": {
+   "now": "2026-12-13T05:20:00.000Z",
+   "origin": "Kadıköy, İstanbul, Türkiye",
+   "destination": "Çankaya, Ankara, Türkiye",
+   "distance": 152000,
+   "duration": 7500,
+   "points": [
+    {
+     "eta": "2026-12-13T06:00:00.000Z",
+     "distance": 0,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:25:00.000Z",
+     "distance": 30400,
+     "weather": {
+      "code": 63,
+      "isDay": true,
+      "temperature": 9.6,
+      "precipitation": 2.34,
+      "precipitationProbability": 70,
+      "snowfall": 0,
+      "gusts": 41.5,
+      "visibility": 4200
+     }
+    },
+    {
+     "eta": "2026-12-13T06:50:00.000Z",
+     "distance": 60800,
+     "weather": {
+      "code": 95,
+      "isDay": true,
+      "temperature": 7.2,
+      "precipitation": 6.5,
+      "precipitationProbability": 90,
+      "snowfall": 0,
+      "gusts": 82.6,
+      "visibility": 1500
+     }
+    },
+    {
+     "eta": "2026-12-13T07:15:00.000Z",
+     "distance": 91200,
+     "weather": {
+      "code": 45,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 700
+     }
+    },
+    {
+     "eta": "2026-12-13T07:40:00.000Z",
+     "distance": 121600,
+     "weather": {
+      "code": 75,
+      "isDay": true,
+      "temperature": -3.6,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 1.27,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T08:05:00.000Z",
+     "distance": 152000,
+     "weather": null
+    }
+   ]
+  },
+  "oneOfEach": {
+   "now": "2026-12-13T05:20:00.000Z",
+   "origin": "Kadıköy, İstanbul, Türkiye",
+   "destination": "Çankaya, Ankara, Türkiye",
+   "distance": 121600,
+   "duration": 6000,
+   "points": [
+    {
+     "eta": "2026-12-13T06:00:00.000Z",
+     "distance": 0,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:25:00.000Z",
+     "distance": 30400,
+     "weather": {
+      "code": 63,
+      "isDay": true,
+      "temperature": 9.6,
+      "precipitation": 2.34,
+      "precipitationProbability": 70,
+      "snowfall": 0,
+      "gusts": 41.5,
+      "visibility": 4200
+     }
+    },
+    {
+     "eta": "2026-12-13T06:50:00.000Z",
+     "distance": 60800,
+     "weather": {
+      "code": 95,
+      "isDay": true,
+      "temperature": 7.2,
+      "precipitation": 6.5,
+      "precipitationProbability": 90,
+      "snowfall": 0,
+      "gusts": 82.6,
+      "visibility": 1500
+     }
+    },
+    {
+     "eta": "2026-12-13T07:15:00.000Z",
+     "distance": 91200,
+     "weather": null
+    },
+    {
+     "eta": "2026-12-13T07:40:00.000Z",
+     "distance": 121600,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": null,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    }
+   ]
+  },
+  "mixedWithIncomplete": {
+   "now": "2026-12-13T05:20:00.000Z",
+   "origin": "Kadıköy, İstanbul, Türkiye",
+   "destination": "Çankaya, Ankara, Türkiye",
+   "distance": 273600,
+   "duration": 13500,
+   "points": [
+    {
+     "eta": "2026-12-13T06:00:00.000Z",
+     "distance": 0,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:25:00.000Z",
+     "distance": 30400,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": null,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:50:00.000Z",
+     "distance": 60800,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": null,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T07:15:00.000Z",
+     "distance": 91200,
+     "weather": {
+      "code": 3,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": null,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T07:40:00.000Z",
+     "distance": 121600,
+     "weather": {
+      "code": 63,
+      "isDay": true,
+      "temperature": 9.6,
+      "precipitation": 2.34,
+      "precipitationProbability": 70,
+      "snowfall": 0,
+      "gusts": null,
+      "visibility": 4200
+     }
+    },
+    {
+     "eta": "2026-12-13T08:05:00.000Z",
+     "distance": 152000,
+     "weather": {
+      "code": 95,
+      "isDay": true,
+      "temperature": 7.2,
+      "precipitation": null,
+      "precipitationProbability": 90,
+      "snowfall": null,
+      "gusts": 82.6,
+      "visibility": 1500
+     }
+    },
+    {
+     "eta": "2026-12-13T08:30:00.000Z",
+     "distance": 182400,
+     "weather": {
+      "code": 63,
+      "isDay": true,
+      "temperature": 9.6,
+      "precipitation": 2.34,
+      "precipitationProbability": 70,
+      "snowfall": 0,
+      "gusts": 41.5,
+      "visibility": 4200
+     }
+    },
+    {
+     "eta": "2026-12-13T08:55:00.000Z",
+     "distance": 212800,
+     "weather": null
+    },
+    {
+     "eta": "2026-12-13T09:20:00.000Z",
+     "distance": 243200,
+     "weather": null
+    },
+    {
+     "eta": "2026-12-13T09:45:00.000Z",
+     "distance": 273600,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    }
+   ]
+  },
+  "onlyIncomplete": {
+   "now": "2026-12-13T05:20:00.000Z",
+   "origin": "Kadıköy, İstanbul, Türkiye",
+   "destination": "Çankaya, Ankara, Türkiye",
+   "distance": 30400,
+   "duration": 1500,
+   "points": [
+    {
+     "eta": "2026-12-13T06:00:00.000Z",
+     "distance": 0,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": null,
+      "precipitationProbability": 0,
+      "snowfall": null,
+      "gusts": null,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:25:00.000Z",
+     "distance": 30400,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": null,
+      "snowfall": 0,
+      "gusts": null,
+      "visibility": 24000
+     }
+    }
+   ]
+  },
+  "nextDay": {
+   "now": "2026-12-13T20:00:00.000Z",
+   "origin": "Kadıköy, İstanbul, Türkiye",
+   "destination": "Çankaya, Ankara, Türkiye",
+   "distance": 152000,
+   "duration": 13500,
+   "points": [
+    {
+     "eta": "2026-12-13T19:30:00.000Z",
+     "distance": 0,
+     "weather": {
+      "code": 0,
+      "isDay": false,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T20:15:00.000Z",
+     "distance": 30400,
+     "weather": {
+      "code": 1,
+      "isDay": false,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T21:00:00.000Z",
+     "distance": 60800,
+     "weather": {
+      "code": 63,
+      "isDay": true,
+      "temperature": 9.6,
+      "precipitation": 2.34,
+      "precipitationProbability": 70,
+      "snowfall": 0,
+      "gusts": 41.5,
+      "visibility": 4200
+     }
+    },
+    {
+     "eta": "2026-12-13T21:45:00.000Z",
+     "distance": 91200,
+     "weather": {
+      "code": 2,
+      "isDay": false,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T22:30:00.000Z",
+     "distance": 121600,
+     "weather": {
+      "code": 3,
+      "isDay": false,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T23:15:00.000Z",
+     "distance": 152000,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    }
+   ]
+  },
+  "arriveOnTime": {
+   "now": "2026-12-12T18:40:00.000Z",
+   "origin": "Kadıköy, İstanbul, Türkiye",
+   "destination": "Çankaya, Ankara, Türkiye",
+   "distance": 60800,
+   "duration": 3000,
+   "points": [
+    {
+     "eta": "2026-12-13T06:00:00.000Z",
+     "distance": 0,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:25:00.000Z",
+     "distance": 30400,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:50:00.000Z",
+     "distance": 60800,
+     "weather": {
+      "code": 95,
+      "isDay": true,
+      "temperature": 7.2,
+      "precipitation": 6.5,
+      "precipitationProbability": 90,
+      "snowfall": 0,
+      "gusts": 82.6,
+      "visibility": 1500
+     }
+    }
+   ],
+   "arriveBy": "2026-12-13T07:00:00.000Z",
+   "late": false
+  },
+  "arriveTooLate": {
+   "now": "2026-12-13T20:20:00.000Z",
+   "origin": "Kadıköy, İstanbul, Türkiye",
+   "destination": "Çankaya, Ankara, Türkiye",
+   "distance": 60800,
+   "duration": 3000,
+   "points": [
+    {
+     "eta": "2026-12-13T20:20:00.000Z",
+     "distance": 0,
+     "weather": {
+      "code": 0,
+      "isDay": false,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T20:45:00.000Z",
+     "distance": 30400,
+     "weather": {
+      "code": 63,
+      "isDay": true,
+      "temperature": 9.6,
+      "precipitation": 2.34,
+      "precipitationProbability": 70,
+      "snowfall": 0,
+      "gusts": 41.5,
+      "visibility": 4200
+     }
+    },
+    {
+     "eta": "2026-12-13T21:10:00.000Z",
+     "distance": 60800,
+     "weather": {
+      "code": 0,
+      "isDay": false,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    }
+   ],
+   "arriveBy": "2026-12-13T20:50:00.000Z",
+   "late": true
+  },
+  "everyWeatherCode": {
+   "now": "2026-12-13T13:05:00.000Z",
+   "origin": "Kadıköy, İstanbul, Türkiye",
+   "destination": "Çankaya, Ankara, Türkiye",
+   "distance": 820800,
+   "duration": 40500,
+   "points": [
+    {
+     "eta": "2026-12-13T03:00:00.000Z",
+     "distance": 0,
+     "weather": {
+      "code": 0,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T03:25:00.000Z",
+     "distance": 30400,
+     "weather": {
+      "code": 1,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T03:50:00.000Z",
+     "distance": 60800,
+     "weather": {
+      "code": 2,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T04:15:00.000Z",
+     "distance": 91200,
+     "weather": {
+      "code": 3,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T04:40:00.000Z",
+     "distance": 121600,
+     "weather": {
+      "code": 45,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T05:05:00.000Z",
+     "distance": 152000,
+     "weather": {
+      "code": 48,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T05:30:00.000Z",
+     "distance": 182400,
+     "weather": {
+      "code": 51,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T05:55:00.000Z",
+     "distance": 212800,
+     "weather": {
+      "code": 53,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:20:00.000Z",
+     "distance": 243200,
+     "weather": {
+      "code": 55,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T06:45:00.000Z",
+     "distance": 273600,
+     "weather": {
+      "code": 56,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T07:10:00.000Z",
+     "distance": 304000,
+     "weather": {
+      "code": 57,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T07:35:00.000Z",
+     "distance": 334400,
+     "weather": {
+      "code": 61,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T08:00:00.000Z",
+     "distance": 364800,
+     "weather": {
+      "code": 63,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T08:25:00.000Z",
+     "distance": 395200,
+     "weather": {
+      "code": 65,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T08:50:00.000Z",
+     "distance": 425600,
+     "weather": {
+      "code": 66,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T09:15:00.000Z",
+     "distance": 456000,
+     "weather": {
+      "code": 67,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T09:40:00.000Z",
+     "distance": 486400,
+     "weather": {
+      "code": 71,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T10:05:00.000Z",
+     "distance": 516800,
+     "weather": {
+      "code": 73,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T10:30:00.000Z",
+     "distance": 547200,
+     "weather": {
+      "code": 75,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T10:55:00.000Z",
+     "distance": 577600,
+     "weather": {
+      "code": 77,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T11:20:00.000Z",
+     "distance": 608000,
+     "weather": {
+      "code": 80,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T11:45:00.000Z",
+     "distance": 638400,
+     "weather": {
+      "code": 81,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T12:10:00.000Z",
+     "distance": 668800,
+     "weather": {
+      "code": 82,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T12:35:00.000Z",
+     "distance": 699200,
+     "weather": {
+      "code": 85,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T13:00:00.000Z",
+     "distance": 729600,
+     "weather": {
+      "code": 86,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T13:25:00.000Z",
+     "distance": 760000,
+     "weather": {
+      "code": 95,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T13:50:00.000Z",
+     "distance": 790400,
+     "weather": {
+      "code": 96,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    },
+    {
+     "eta": "2026-12-13T14:15:00.000Z",
+     "distance": 820800,
+     "weather": {
+      "code": 99,
+      "isDay": true,
+      "temperature": 18.4,
+      "precipitation": 0,
+      "precipitationProbability": 0,
+      "snowfall": 0,
+      "gusts": 12.3,
+      "visibility": 24000
+     }
+    }
+   ]
+  }
+ },
+ "expected": {
+  "tr": {
+   "allGood": {
+    "share": "Kadıköy → Çankaya\nPaz 13 Ara 09:00 – 10:15 · 91 km · 1 sa 15 dk\nYol boyunca önemli bir hava olayı beklenmiyor\n\n🟢 09:00 · 0 km · ☀️ 18° Açık\n🟢 09:25 · 30 km · 🌤️ 18° Az bulutlu\n🟢 09:50 · 61 km · ⛅ 18° Parçalı bulutlu\n🟢 10:15 · 91 km · ☁️ 18° Kapalı\n\nHava: Open-Meteo.com · HavaTakip",
+    "summary": "Yol boyunca önemli bir hava olayı beklenmiyor",
+    "widget": [
+     {
+      "date": "2026-12-12T18:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Önemli hava olayı yok",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "🌤️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛅",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Cmt 12 Ara 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Önemli hava olayı yok",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "🌤️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛅",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Cmt 12 Ara 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Önemli hava olayı yok",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛅",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Cmt 12 Ara 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Önemli hava olayı yok",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Cmt 12 Ara 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T08:15:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "mixed": {
+    "share": "Kadıköy → Çankaya\nPaz 13 Ara 09:00 – 11:05 · 152 km · 2 sa 5 dk\n2 noktada tehlikeli hava, 2 noktada dikkat gerektiren hava, 1 nokta için tahmin yok\n\n🟢 09:00 · 0 km · ☀️ 18° Açık\n🟠 09:25 · 30 km · 🌧️ 10° Yağmur\n    2,3 mm yağış · yağış olasılığı %70 · hamle 42 km/sa · görüş 4,2 km\n🔴 09:50 · 61 km · ⛈️ 7° Gök gürültülü fırtına\n    6,5 mm yağış · yağış olasılığı %90 · hamle 83 km/sa · görüş 1,5 km\n🟠 10:15 · 91 km · 🌫️ 18° Sis\n    yağış olasılığı %0 · hamle 12 km/sa · görüş 0,7 km\n🔴 10:40 · 122 km · 🌨️ -4° Yoğun kar\n    yağış olasılığı %0 · 1,3 cm kar · hamle 12 km/sa\n⚪ 11:05 · 152 km · ❔ Tahmin yok\n    Bu saat tahmin aralığının dışında\n\nHava: Open-Meteo.com · HavaTakip",
+    "summary": "2 noktada tehlikeli hava, 2 noktada dikkat gerektiren hava, 1 nokta için tahmin yok",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "2 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "2 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "2 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:05:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Tahmin eksik",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T09:05:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "oneOfEach": {
+    "share": "Kadıköy → Çankaya\nPaz 13 Ara 09:00 – 10:40 · 122 km · 1 sa 40 dk\n1 noktada tehlikeli hava, 1 noktada dikkat gerektiren hava, 1 noktada tahmin eksik, 1 nokta için tahmin yok\n\n🟢 09:00 · 0 km · ☀️ 18° Açık\n🟠 09:25 · 30 km · 🌧️ 10° Yağmur\n    2,3 mm yağış · yağış olasılığı %70 · hamle 42 km/sa · görüş 4,2 km\n🔴 09:50 · 61 km · ⛈️ 7° Gök gürültülü fırtına\n    6,5 mm yağış · yağış olasılığı %90 · hamle 83 km/sa · görüş 1,5 km\n⚪ 10:15 · 91 km · ❔ Tahmin yok\n    Bu saat tahmin aralığının dışında\n⚪ 10:40 · 122 km · ☀️ 18° Açık\n    veri eksik · yağış olasılığı %0 · hamle 12 km/sa\n\nHava: Open-Meteo.com · HavaTakip",
+    "summary": "1 noktada tehlikeli hava, 1 noktada dikkat gerektiren hava, 1 noktada tahmin eksik, 1 nokta için tahmin yok",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Tahmin eksik",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Tahmin eksik",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:40:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "mixedWithIncomplete": {
+    "share": "Kadıköy → Çankaya\nPaz 13 Ara 09:00 – 12:45 · 274 km · 3 sa 45 dk\n1 noktada tehlikeli hava, 2 noktada dikkat gerektiren hava, 3 noktada tahmin eksik, 2 nokta için tahmin yok\n\n🟢 09:00 · 0 km · ☀️ 18° Açık\n⚪ 09:25 · 30 km · ☀️ 18° Açık\n    veri eksik · yağış olasılığı %0 · hamle 12 km/sa\n⚪ 09:50 · 61 km · ☀️ 18° Açık\n    veri eksik · yağış olasılığı %0 · hamle 12 km/sa\n⚪ 10:15 · 91 km · ☁️ 18° Kapalı\n    veri eksik · yağış olasılığı %0\n🟠 10:40 · 122 km · 🌧️ 10° Yağmur\n    veri eksik · 2,3 mm yağış · yağış olasılığı %70 · görüş 4,2 km\n🔴 11:05 · 152 km · ⛈️ 7° Gök gürültülü fırtına\n    veri eksik · yağış olasılığı %90 · hamle 83 km/sa · görüş 1,5 km\n🟠 11:30 · 182 km · 🌧️ 10° Yağmur\n    2,3 mm yağış · yağış olasılığı %70 · hamle 42 km/sa · görüş 4,2 km\n⚪ 11:55 · 213 km · ❔ Tahmin yok\n    Bu saat tahmin aralığının dışında\n⚪ 12:20 · 243 km · ❔ Tahmin yok\n    Bu saat tahmin aralığının dışında\n🟢 12:45 · 274 km · ☀️ 18° Açık\n\nHava: Open-Meteo.com · HavaTakip",
+    "summary": "1 noktada tehlikeli hava, 2 noktada dikkat gerektiren hava, 3 noktada tahmin eksik, 2 nokta için tahmin yok",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "09:50",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "09:50",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:05:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:30:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 noktada dikkat",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:55:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Tahmin eksik",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T09:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Tahmin eksik",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T09:45:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Önemli hava olayı yok",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T10:45:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "onlyIncomplete": {
+    "share": "Kadıköy → Çankaya\nPaz 13 Ara 09:00 – 09:25 · 30 km · 25 dk\n2 noktada tahmin eksik\n\n⚪ 09:00 · 0 km · ☀️ 18° Açık\n    veri eksik · yağış olasılığı %0\n⚪ 09:25 · 30 km · ☀️ 18° Açık\n    veri eksik\n\nHava: Open-Meteo.com · HavaTakip",
+    "summary": "2 noktada tahmin eksik",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Tahmin eksik",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "Tahmin eksik",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:25:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "nextDay": {
+    "share": "Kadıköy → Çankaya\nPaz 13 Ara 22:30 – Pzt 14 Ara 02:15 · 152 km · 3 sa 45 dk\n1 noktada dikkat gerektiren hava\n\n🟢 22:30 · 0 km · 🌙 18° Açık\n🟢 23:15 · 30 km · 🌙 18° Az bulutlu\n🟠 00:00 · 61 km · 🌧️ 10° Yağmur\n    2,3 mm yağış · yağış olasılığı %70 · hamle 42 km/sa · görüş 4,2 km\n🟢 00:45 · 91 km · ☁️ 18° Parçalı bulutlu\n🟢 01:30 · 122 km · ☁️ 18° Kapalı\n🟢 02:15 · 152 km · ☀️ 18° Açık\n\nHava: Open-Meteo.com · HavaTakip",
+    "summary": "1 noktada dikkat gerektiren hava",
+    "widget": [
+     {
+      "date": "2026-12-13T20:00:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 22:30",
+       "status": "1 noktada dikkat",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "22:30",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "23:15",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "00:00",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T20:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 22:30",
+       "status": "1 noktada dikkat",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "23:15",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "00:00",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T21:00:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 22:30",
+       "status": "1 noktada dikkat",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "00:00",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T21:45:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 22:30",
+       "status": "Önemli hava olayı yok",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T22:30:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 22:30",
+       "status": "Önemli hava olayı yok",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T23:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 22:30",
+       "status": "Önemli hava olayı yok",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 23:00"
+      }
+     },
+     {
+      "date": "2026-12-14T00:15:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "arriveOnTime": {
+    "share": "Kadıköy → Çankaya\nPaz 13 Ara 09:00 – 09:50 · 61 km · 50 dk\nHedef varış Paz 13 Ara 10:00 · En geç çıkış Paz 13 Ara 09:00\n1 noktada tehlikeli hava\n\n🟢 09:00 · 0 km · ☀️ 18° Açık\n🟢 09:25 · 30 km · ☀️ 18° Açık\n🔴 09:50 · 61 km · ⛈️ 7° Gök gürültülü fırtına\n    6,5 mm yağış · yağış olasılığı %90 · hamle 83 km/sa · görüş 1,5 km\n\nHava: Open-Meteo.com · HavaTakip",
+    "summary": "1 noktada tehlikeli hava",
+    "widget": [
+     {
+      "date": "2026-12-12T18:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Tahmin: Cmt 12 Ara 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Tahmin: Cmt 12 Ara 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 09:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Tahmin: Cmt 12 Ara 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T07:50:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "arriveTooLate": {
+    "share": "Kadıköy → Çankaya\nPaz 13 Ara 23:20 – Pzt 14 Ara 00:10 · 61 km · 50 dk\nPaz 13 Ara 23:50 varışı için çıkış saati geçti. Şimdi çıkarsanız tahmini varış Pzt 14 Ara 00:10.\n1 noktada dikkat gerektiren hava\n\n🟢 23:20 · 0 km · 🌙 18° Açık\n🟠 23:45 · 30 km · 🌧️ 10° Yağmur\n    2,3 mm yağış · yağış olasılığı %70 · hamle 42 km/sa · görüş 4,2 km\n🟢 00:10 · 61 km · 🌙 18° Açık\n\nHava: Open-Meteo.com · HavaTakip",
+    "summary": "1 noktada dikkat gerektiren hava",
+    "widget": [
+     {
+      "date": "2026-12-13T20:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 23:20",
+       "status": "1 noktada dikkat",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "23:20",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "23:45",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:10",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 23:20"
+      }
+     },
+     {
+      "date": "2026-12-13T20:45:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 23:20",
+       "status": "1 noktada dikkat",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "23:45",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:10",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 23:20"
+      }
+     },
+     {
+      "date": "2026-12-13T21:10:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 23:20",
+       "status": "Önemli hava olayı yok",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "00:10",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 23:20"
+      }
+     },
+     {
+      "date": "2026-12-13T22:10:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "everyWeatherCode": {
+    "share": "Kadıköy → Çankaya\nPaz 13 Ara 06:00 – 17:15 · 821 km · 11 sa 15 dk\n10 noktada tehlikeli hava, 9 noktada dikkat gerektiren hava\n\n🟢 06:00 · 0 km · ☀️ 18° Açık\n🟢 06:25 · 30 km · 🌤️ 18° Az bulutlu\n🟢 06:50 · 61 km · ⛅ 18° Parçalı bulutlu\n🟢 07:15 · 91 km · ☁️ 18° Kapalı\n🟠 07:40 · 122 km · 🌫️ 18° Sis\n    yağış olasılığı %0 · hamle 12 km/sa\n🟠 08:05 · 152 km · 🌫️ 18° Sis\n    yağış olasılığı %0 · hamle 12 km/sa\n🟢 08:30 · 182 km · 🌦️ 18° Çisenti\n🟢 08:55 · 213 km · 🌦️ 18° Çisenti\n🟢 09:20 · 243 km · 🌦️ 18° Çisenti\n🔴 09:45 · 274 km · 🧊 18° Dondurucu yağmur\n    yağış olasılığı %0 · hamle 12 km/sa\n🔴 10:10 · 304 km · 🧊 18° Dondurucu yağmur\n    yağış olasılığı %0 · hamle 12 km/sa\n🟢 10:35 · 334 km · 🌧️ 18° Yağmur\n🟠 11:00 · 365 km · 🌧️ 18° Yağmur\n    yağış olasılığı %0 · hamle 12 km/sa\n🟠 11:25 · 395 km · 🌧️ 18° Kuvvetli yağmur\n    yağış olasılığı %0 · hamle 12 km/sa\n🔴 11:50 · 426 km · 🧊 18° Dondurucu yağmur\n    yağış olasılığı %0 · hamle 12 km/sa\n🔴 12:15 · 456 km · 🧊 18° Dondurucu yağmur\n    yağış olasılığı %0 · hamle 12 km/sa\n🟠 12:40 · 486 km · 🌨️ 18° Kar\n    yağış olasılığı %0 · hamle 12 km/sa\n🟠 13:05 · 517 km · 🌨️ 18° Kar\n    yağış olasılığı %0 · hamle 12 km/sa\n🔴 13:30 · 547 km · 🌨️ 18° Yoğun kar\n    yağış olasılığı %0 · hamle 12 km/sa\n🟠 13:55 · 578 km · 🌨️ 18° Kar\n    yağış olasılığı %0 · hamle 12 km/sa\n🟢 14:20 · 608 km · 🌧️ 18° Sağanak\n🟠 14:45 · 638 km · 🌧️ 18° Sağanak\n    yağış olasılığı %0 · hamle 12 km/sa\n🔴 15:10 · 669 km · 🌧️ 18° Şiddetli sağanak\n    yağış olasılığı %0 · hamle 12 km/sa\n🟠 15:35 · 699 km · 🌨️ 18° Kar sağanağı\n    yağış olasılığı %0 · hamle 12 km/sa\n🔴 16:00 · 730 km · 🌨️ 18° Kar sağanağı\n    yağış olasılığı %0 · hamle 12 km/sa\n🔴 16:25 · 760 km · ⛈️ 18° Gök gürültülü fırtına\n    yağış olasılığı %0 · hamle 12 km/sa\n🔴 16:50 · 790 km · ⛈️ 18° Gök gürültülü fırtına\n    yağış olasılığı %0 · hamle 12 km/sa\n🔴 17:15 · 821 km · ⛈️ 18° Gök gürültülü fırtına\n    yağış olasılığı %0 · hamle 12 km/sa\n\nHava: Open-Meteo.com · HavaTakip",
+    "summary": "10 noktada tehlikeli hava, 9 noktada dikkat gerektiren hava",
+    "widget": [
+     {
+      "date": "2026-12-13T13:05:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 06:00",
+       "status": "4 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "16:00",
+         "icon": "🌨️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "16:25",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "16:50",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T13:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 06:00",
+       "status": "3 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "16:25",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "16:50",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T13:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 06:00",
+       "status": "2 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "16:50",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T14:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Paz 13 Ara 06:00",
+       "status": "1 tehlikeli nokta",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Tahmin: Paz 13 Ara 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T15:15:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   }
+  },
+  "en": {
+   "allGood": {
+    "share": "Kadıköy → Çankaya\nSun 13 Dec 09:00 – 10:15 · 91 km · 1 h 15 min\nNo significant weather expected along the route\n\n🟢 09:00 · 0 km · ☀️ 18° Clear\n🟢 09:25 · 30 km · 🌤️ 18° Mostly clear\n🟢 09:50 · 61 km · ⛅ 18° Partly cloudy\n🟢 10:15 · 91 km · ☁️ 18° Overcast\n\nWeather: Open-Meteo.com · HavaTakip",
+    "summary": "No significant weather expected along the route",
+    "widget": [
+     {
+      "date": "2026-12-12T18:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "No significant weather",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "🌤️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛅",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sat 12 Dec 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "No significant weather",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "🌤️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛅",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sat 12 Dec 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "No significant weather",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛅",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sat 12 Dec 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "No significant weather",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sat 12 Dec 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T08:15:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "mixed": {
+    "share": "Kadıköy → Çankaya\nSun 13 Dec 09:00 – 11:05 · 152 km · 2 h 5 min\nDangerous weather at 2 points, Take care at 2 points, No forecast for 1 point\n\n🟢 09:00 · 0 km · ☀️ 18° Clear\n🟠 09:25 · 30 km · 🌧️ 10° Rain\n    2.3 mm precipitation · 70% chance · gusts 42 km/h · visibility 4.2 km\n🔴 09:50 · 61 km · ⛈️ 7° Thunderstorm\n    6.5 mm precipitation · 90% chance · gusts 83 km/h · visibility 1.5 km\n🟠 10:15 · 91 km · 🌫️ 18° Fog\n    0% chance · gusts 12 km/h · visibility 0.7 km\n🔴 10:40 · 122 km · 🌨️ -4° Heavy snow\n    0% chance · 1.3 cm snow · gusts 12 km/h\n⚪ 11:05 · 152 km · ❔ No forecast\n    This time is beyond the forecast range\n\nWeather: Open-Meteo.com · HavaTakip",
+    "summary": "Dangerous weather at 2 points, Take care at 2 points, No forecast for 1 point",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 2 points",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 2 points",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 2 points",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:05:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Forecast incomplete",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T09:05:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "oneOfEach": {
+    "share": "Kadıköy → Çankaya\nSun 13 Dec 09:00 – 10:40 · 122 km · 1 h 40 min\nDangerous weather at 1 point, Take care at 1 point, Incomplete forecast for 1 point, No forecast for 1 point\n\n🟢 09:00 · 0 km · ☀️ 18° Clear\n🟠 09:25 · 30 km · 🌧️ 10° Rain\n    2.3 mm precipitation · 70% chance · gusts 42 km/h · visibility 4.2 km\n🔴 09:50 · 61 km · ⛈️ 7° Thunderstorm\n    6.5 mm precipitation · 90% chance · gusts 83 km/h · visibility 1.5 km\n⚪ 10:15 · 91 km · ❔ No forecast\n    This time is beyond the forecast range\n⚪ 10:40 · 122 km · ☀️ 18° Clear\n    incomplete data · 0% chance · gusts 12 km/h\n\nWeather: Open-Meteo.com · HavaTakip",
+    "summary": "Dangerous weather at 1 point, Take care at 1 point, Incomplete forecast for 1 point, No forecast for 1 point",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Forecast incomplete",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Forecast incomplete",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:40:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "mixedWithIncomplete": {
+    "share": "Kadıköy → Çankaya\nSun 13 Dec 09:00 – 12:45 · 274 km · 3 h 45 min\nDangerous weather at 1 point, Take care at 2 points, Incomplete forecast for 3 points, No forecast for 2 points\n\n🟢 09:00 · 0 km · ☀️ 18° Clear\n⚪ 09:25 · 30 km · ☀️ 18° Clear\n    incomplete data · 0% chance · gusts 12 km/h\n⚪ 09:50 · 61 km · ☀️ 18° Clear\n    incomplete data · 0% chance · gusts 12 km/h\n⚪ 10:15 · 91 km · ☁️ 18° Overcast\n    incomplete data · 0% chance\n🟠 10:40 · 122 km · 🌧️ 10° Rain\n    incomplete data · 2.3 mm precipitation · 70% chance · visibility 4.2 km\n🔴 11:05 · 152 km · ⛈️ 7° Thunderstorm\n    incomplete data · 90% chance · gusts 83 km/h · visibility 1.5 km\n🟠 11:30 · 182 km · 🌧️ 10° Rain\n    2.3 mm precipitation · 70% chance · gusts 42 km/h · visibility 4.2 km\n⚪ 11:55 · 213 km · ❔ No forecast\n    This time is beyond the forecast range\n⚪ 12:20 · 243 km · ❔ No forecast\n    This time is beyond the forecast range\n🟢 12:45 · 274 km · ☀️ 18° Clear\n\nWeather: Open-Meteo.com · HavaTakip",
+    "summary": "Dangerous weather at 1 point, Take care at 2 points, Incomplete forecast for 3 points, No forecast for 2 points",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "09:50",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "09:50",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:05:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:30:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Take care at 1 point",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:55:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Forecast incomplete",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T09:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Forecast incomplete",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T09:45:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "No significant weather",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T10:45:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "onlyIncomplete": {
+    "share": "Kadıköy → Çankaya\nSun 13 Dec 09:00 – 09:25 · 30 km · 25 min\nIncomplete forecast for 2 points\n\n⚪ 09:00 · 0 km · ☀️ 18° Clear\n    incomplete data · 0% chance\n⚪ 09:25 · 30 km · ☀️ 18° Clear\n    incomplete data\n\nWeather: Open-Meteo.com · HavaTakip",
+    "summary": "Incomplete forecast for 2 points",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Forecast incomplete",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Forecast incomplete",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:25:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "nextDay": {
+    "share": "Kadıköy → Çankaya\nSun 13 Dec 22:30 – Mon 14 Dec 02:15 · 152 km · 3 h 45 min\nTake care at 1 point\n\n🟢 22:30 · 0 km · 🌙 18° Clear\n🟢 23:15 · 30 km · 🌙 18° Mostly clear\n🟠 00:00 · 61 km · 🌧️ 10° Rain\n    2.3 mm precipitation · 70% chance · gusts 42 km/h · visibility 4.2 km\n🟢 00:45 · 91 km · ☁️ 18° Partly cloudy\n🟢 01:30 · 122 km · ☁️ 18° Overcast\n🟢 02:15 · 152 km · ☀️ 18° Clear\n\nWeather: Open-Meteo.com · HavaTakip",
+    "summary": "Take care at 1 point",
+    "widget": [
+     {
+      "date": "2026-12-13T20:00:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 22:30",
+       "status": "Take care at 1 point",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "22:30",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "23:15",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "00:00",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T20:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 22:30",
+       "status": "Take care at 1 point",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "23:15",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "00:00",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T21:00:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 22:30",
+       "status": "Take care at 1 point",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "00:00",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T21:45:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 22:30",
+       "status": "No significant weather",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T22:30:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 22:30",
+       "status": "No significant weather",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T23:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 22:30",
+       "status": "No significant weather",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 23:00"
+      }
+     },
+     {
+      "date": "2026-12-14T00:15:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "arriveOnTime": {
+    "share": "Kadıköy → Çankaya\nSun 13 Dec 09:00 – 09:50 · 61 km · 50 min\nArrive by Sun 13 Dec 10:00 · Leave by Sun 13 Dec 09:00\nDangerous weather at 1 point\n\n🟢 09:00 · 0 km · ☀️ 18° Clear\n🟢 09:25 · 30 km · ☀️ 18° Clear\n🔴 09:50 · 61 km · ⛈️ 7° Thunderstorm\n    6.5 mm precipitation · 90% chance · gusts 83 km/h · visibility 1.5 km\n\nWeather: Open-Meteo.com · HavaTakip",
+    "summary": "Dangerous weather at 1 point",
+    "widget": [
+     {
+      "date": "2026-12-12T18:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Forecast: Sat 12 Dec 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Forecast: Sat 12 Dec 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 09:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Forecast: Sat 12 Dec 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T07:50:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "arriveTooLate": {
+    "share": "Kadıköy → Çankaya\nSun 13 Dec 23:20 – Mon 14 Dec 00:10 · 61 km · 50 min\nIt’s too late to arrive by Sun 13 Dec 23:50. Leaving now, you’d arrive Mon 14 Dec 00:10.\nTake care at 1 point\n\n🟢 23:20 · 0 km · 🌙 18° Clear\n🟠 23:45 · 30 km · 🌧️ 10° Rain\n    2.3 mm precipitation · 70% chance · gusts 42 km/h · visibility 4.2 km\n🟢 00:10 · 61 km · 🌙 18° Clear\n\nWeather: Open-Meteo.com · HavaTakip",
+    "summary": "Take care at 1 point",
+    "widget": [
+     {
+      "date": "2026-12-13T20:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 23:20",
+       "status": "Take care at 1 point",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "23:20",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "23:45",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:10",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 23:20"
+      }
+     },
+     {
+      "date": "2026-12-13T20:45:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 23:20",
+       "status": "Take care at 1 point",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "23:45",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:10",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 23:20"
+      }
+     },
+     {
+      "date": "2026-12-13T21:10:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 23:20",
+       "status": "No significant weather",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "00:10",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 23:20"
+      }
+     },
+     {
+      "date": "2026-12-13T22:10:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "everyWeatherCode": {
+    "share": "Kadıköy → Çankaya\nSun 13 Dec 06:00 – 17:15 · 821 km · 11 h 15 min\nDangerous weather at 10 points, Take care at 9 points\n\n🟢 06:00 · 0 km · ☀️ 18° Clear\n🟢 06:25 · 30 km · 🌤️ 18° Mostly clear\n🟢 06:50 · 61 km · ⛅ 18° Partly cloudy\n🟢 07:15 · 91 km · ☁️ 18° Overcast\n🟠 07:40 · 122 km · 🌫️ 18° Fog\n    0% chance · gusts 12 km/h\n🟠 08:05 · 152 km · 🌫️ 18° Fog\n    0% chance · gusts 12 km/h\n🟢 08:30 · 182 km · 🌦️ 18° Drizzle\n🟢 08:55 · 213 km · 🌦️ 18° Drizzle\n🟢 09:20 · 243 km · 🌦️ 18° Drizzle\n🔴 09:45 · 274 km · 🧊 18° Freezing rain\n    0% chance · gusts 12 km/h\n🔴 10:10 · 304 km · 🧊 18° Freezing rain\n    0% chance · gusts 12 km/h\n🟢 10:35 · 334 km · 🌧️ 18° Rain\n🟠 11:00 · 365 km · 🌧️ 18° Rain\n    0% chance · gusts 12 km/h\n🟠 11:25 · 395 km · 🌧️ 18° Heavy rain\n    0% chance · gusts 12 km/h\n🔴 11:50 · 426 km · 🧊 18° Freezing rain\n    0% chance · gusts 12 km/h\n🔴 12:15 · 456 km · 🧊 18° Freezing rain\n    0% chance · gusts 12 km/h\n🟠 12:40 · 486 km · 🌨️ 18° Snow\n    0% chance · gusts 12 km/h\n🟠 13:05 · 517 km · 🌨️ 18° Snow\n    0% chance · gusts 12 km/h\n🔴 13:30 · 547 km · 🌨️ 18° Heavy snow\n    0% chance · gusts 12 km/h\n🟠 13:55 · 578 km · 🌨️ 18° Snow\n    0% chance · gusts 12 km/h\n🟢 14:20 · 608 km · 🌧️ 18° Showers\n🟠 14:45 · 638 km · 🌧️ 18° Showers\n    0% chance · gusts 12 km/h\n🔴 15:10 · 669 km · 🌧️ 18° Violent showers\n    0% chance · gusts 12 km/h\n🟠 15:35 · 699 km · 🌨️ 18° Snow showers\n    0% chance · gusts 12 km/h\n🔴 16:00 · 730 km · 🌨️ 18° Snow showers\n    0% chance · gusts 12 km/h\n🔴 16:25 · 760 km · ⛈️ 18° Thunderstorm\n    0% chance · gusts 12 km/h\n🔴 16:50 · 790 km · ⛈️ 18° Thunderstorm\n    0% chance · gusts 12 km/h\n🔴 17:15 · 821 km · ⛈️ 18° Thunderstorm\n    0% chance · gusts 12 km/h\n\nWeather: Open-Meteo.com · HavaTakip",
+    "summary": "Dangerous weather at 10 points, Take care at 9 points",
+    "widget": [
+     {
+      "date": "2026-12-13T13:05:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 06:00",
+       "status": "Danger at 4 points",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "16:00",
+         "icon": "🌨️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "16:25",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "16:50",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T13:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 06:00",
+       "status": "Danger at 3 points",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "16:25",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "16:50",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T13:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 06:00",
+       "status": "Danger at 2 points",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "16:50",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T14:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "Sun 13 Dec 06:00",
+       "status": "Danger at 1 point",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Forecast: Sun 13 Dec 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T15:15:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   }
+  },
+  "es": {
+   "allGood": {
+    "share": "Kadıköy → Çankaya\ndom 13 dic 09:00 – 10:15 · 91 km · 1 h 15 min\nNo se espera mal tiempo importante en la ruta\n\n🟢 09:00 · 0 km · ☀️ 18° Despejado\n🟢 09:25 · 30 km · 🌤️ 18° Poco nuboso\n🟢 09:50 · 61 km · ⛅ 18° Parcialmente nublado\n🟢 10:15 · 91 km · ☁️ 18° Cubierto\n\nTiempo: Open-Meteo.com · HavaTakip",
+    "summary": "No se espera mal tiempo importante en la ruta",
+    "widget": [
+     {
+      "date": "2026-12-12T18:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Sin fenómenos destacables",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "🌤️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛅",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: sáb 12 dic 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Sin fenómenos destacables",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "🌤️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛅",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: sáb 12 dic 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Sin fenómenos destacables",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛅",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: sáb 12 dic 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Sin fenómenos destacables",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: sáb 12 dic 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T08:15:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "mixed": {
+    "share": "Kadıköy → Çankaya\ndom 13 dic 09:00 – 11:05 · 152 km · 2 h 5 min\nTiempo peligroso en 2 puntos, Precaución en 2 puntos, Sin pronóstico para 1 punto\n\n🟢 09:00 · 0 km · ☀️ 18° Despejado\n🟠 09:25 · 30 km · 🌧️ 10° Lluvia\n    2,3 mm de precipitación · 70% de probabilidad · rachas de 42 km/h · visibilidad 4,2 km\n🔴 09:50 · 61 km · ⛈️ 7° Tormenta\n    6,5 mm de precipitación · 90% de probabilidad · rachas de 83 km/h · visibilidad 1,5 km\n🟠 10:15 · 91 km · 🌫️ 18° Niebla\n    0% de probabilidad · rachas de 12 km/h · visibilidad 0,7 km\n🔴 10:40 · 122 km · 🌨️ -4° Nevada fuerte\n    0% de probabilidad · 1,3 cm de nieve · rachas de 12 km/h\n⚪ 11:05 · 152 km · ❔ Sin pronóstico\n    Esta hora está fuera del alcance del pronóstico\n\nTiempo: Open-Meteo.com · HavaTakip",
+    "summary": "Tiempo peligroso en 2 puntos, Precaución en 2 puntos, Sin pronóstico para 1 punto",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 2 puntos",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 2 puntos",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 2 puntos",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "🌫️",
+         "temperature": "18°",
+         "severity": "caution"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:40",
+         "icon": "🌨️",
+         "temperature": "-4°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:05:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Pronóstico incompleto",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "11:05",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T09:05:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "oneOfEach": {
+    "share": "Kadıköy → Çankaya\ndom 13 dic 09:00 – 10:40 · 122 km · 1 h 40 min\nTiempo peligroso en 1 punto, Precaución en 1 punto, Pronóstico incompleto para 1 punto, Sin pronóstico para 1 punto\n\n🟢 09:00 · 0 km · ☀️ 18° Despejado\n🟠 09:25 · 30 km · 🌧️ 10° Lluvia\n    2,3 mm de precipitación · 70% de probabilidad · rachas de 42 km/h · visibilidad 4,2 km\n🔴 09:50 · 61 km · ⛈️ 7° Tormenta\n    6,5 mm de precipitación · 90% de probabilidad · rachas de 83 km/h · visibilidad 1,5 km\n⚪ 10:15 · 91 km · ❔ Sin pronóstico\n    Esta hora está fuera del alcance del pronóstico\n⚪ 10:40 · 122 km · ☀️ 18° Despejado\n    datos incompletos · 0% de probabilidad · rachas de 12 km/h\n\nTiempo: Open-Meteo.com · HavaTakip",
+    "summary": "Tiempo peligroso en 1 punto, Precaución en 1 punto, Pronóstico incompleto para 1 punto, Sin pronóstico para 1 punto",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Pronóstico incompleto",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Pronóstico incompleto",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "10:40",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:40:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "mixedWithIncomplete": {
+    "share": "Kadıköy → Çankaya\ndom 13 dic 09:00 – 12:45 · 274 km · 3 h 45 min\nTiempo peligroso en 1 punto, Precaución en 2 puntos, Pronóstico incompleto para 3 puntos, Sin pronóstico para 2 puntos\n\n🟢 09:00 · 0 km · ☀️ 18° Despejado\n⚪ 09:25 · 30 km · ☀️ 18° Despejado\n    datos incompletos · 0% de probabilidad · rachas de 12 km/h\n⚪ 09:50 · 61 km · ☀️ 18° Despejado\n    datos incompletos · 0% de probabilidad · rachas de 12 km/h\n⚪ 10:15 · 91 km · ☁️ 18° Cubierto\n    datos incompletos · 0% de probabilidad\n🟠 10:40 · 122 km · 🌧️ 10° Lluvia\n    datos incompletos · 2,3 mm de precipitación · 70% de probabilidad · visibilidad 4,2 km\n🔴 11:05 · 152 km · ⛈️ 7° Tormenta\n    datos incompletos · 90% de probabilidad · rachas de 83 km/h · visibilidad 1,5 km\n🟠 11:30 · 182 km · 🌧️ 10° Lluvia\n    2,3 mm de precipitación · 70% de probabilidad · rachas de 42 km/h · visibilidad 4,2 km\n⚪ 11:55 · 213 km · ❔ Sin pronóstico\n    Esta hora está fuera del alcance del pronóstico\n⚪ 12:20 · 243 km · ❔ Sin pronóstico\n    Esta hora está fuera del alcance del pronóstico\n🟢 12:45 · 274 km · ☀️ 18° Despejado\n\nTiempo: Open-Meteo.com · HavaTakip",
+    "summary": "Tiempo peligroso en 1 punto, Precaución en 2 puntos, Pronóstico incompleto para 3 puntos, Sin pronóstico para 2 puntos",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "09:50",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "09:50",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:15",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "10:40",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:05:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "11:05",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        },
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:30:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Precaución en 1 punto",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "11:30",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T08:55:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Pronóstico incompleto",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "11:55",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T09:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Pronóstico incompleto",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "12:20",
+         "icon": "❔",
+         "temperature": "–",
+         "severity": "unknown"
+        },
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T09:45:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Sin fenómenos destacables",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "12:45",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T10:45:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "onlyIncomplete": {
+    "share": "Kadıköy → Çankaya\ndom 13 dic 09:00 – 09:25 · 30 km · 25 min\nPronóstico incompleto para 2 puntos\n\n⚪ 09:00 · 0 km · ☀️ 18° Despejado\n    datos incompletos · 0% de probabilidad\n⚪ 09:25 · 30 km · ☀️ 18° Despejado\n    datos incompletos\n\nTiempo: Open-Meteo.com · HavaTakip",
+    "summary": "Pronóstico incompleto para 2 puntos",
+    "widget": [
+     {
+      "date": "2026-12-13T05:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Pronóstico incompleto",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        },
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Pronóstico incompleto",
+       "severity": "unknown",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "unknown"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 08:20"
+      }
+     },
+     {
+      "date": "2026-12-13T07:25:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "nextDay": {
+    "share": "Kadıköy → Çankaya\ndom 13 dic 22:30 – lun 14 dic 02:15 · 152 km · 3 h 45 min\nPrecaución en 1 punto\n\n🟢 22:30 · 0 km · 🌙 18° Despejado\n🟢 23:15 · 30 km · 🌙 18° Poco nuboso\n🟠 00:00 · 61 km · 🌧️ 10° Lluvia\n    2,3 mm de precipitación · 70% de probabilidad · rachas de 42 km/h · visibilidad 4,2 km\n🟢 00:45 · 91 km · ☁️ 18° Parcialmente nublado\n🟢 01:30 · 122 km · ☁️ 18° Cubierto\n🟢 02:15 · 152 km · ☀️ 18° Despejado\n\nTiempo: Open-Meteo.com · HavaTakip",
+    "summary": "Precaución en 1 punto",
+    "widget": [
+     {
+      "date": "2026-12-13T20:00:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 22:30",
+       "status": "Precaución en 1 punto",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "22:30",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "23:15",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "00:00",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T20:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 22:30",
+       "status": "Precaución en 1 punto",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "23:15",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "00:00",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T21:00:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 22:30",
+       "status": "Precaución en 1 punto",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "00:00",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T21:45:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 22:30",
+       "status": "Sin fenómenos destacables",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "00:45",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T22:30:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 22:30",
+       "status": "Sin fenómenos destacables",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "01:30",
+         "icon": "☁️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 23:00"
+      }
+     },
+     {
+      "date": "2026-12-13T23:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 22:30",
+       "status": "Sin fenómenos destacables",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "02:15",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 23:00"
+      }
+     },
+     {
+      "date": "2026-12-14T00:15:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "arriveOnTime": {
+    "share": "Kadıköy → Çankaya\ndom 13 dic 09:00 – 09:50 · 61 km · 50 min\nLlegada a las dom 13 dic 10:00 · Salida antes de las dom 13 dic 09:00\nTiempo peligroso en 1 punto\n\n🟢 09:00 · 0 km · ☀️ 18° Despejado\n🟢 09:25 · 30 km · ☀️ 18° Despejado\n🔴 09:50 · 61 km · ⛈️ 7° Tormenta\n    6,5 mm de precipitación · 90% de probabilidad · rachas de 83 km/h · visibilidad 1,5 km\n\nTiempo: Open-Meteo.com · HavaTakip",
+    "summary": "Tiempo peligroso en 1 punto",
+    "widget": [
+     {
+      "date": "2026-12-12T18:40:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:00",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Pronóstico: sáb 12 dic 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:25",
+         "icon": "☀️",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Pronóstico: sáb 12 dic 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T06:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 09:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "09:50",
+         "icon": "⛈️",
+         "temperature": "7°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Pronóstico: sáb 12 dic 21:40"
+      }
+     },
+     {
+      "date": "2026-12-13T07:50:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "arriveTooLate": {
+    "share": "Kadıköy → Çankaya\ndom 13 dic 23:20 – lun 14 dic 00:10 · 61 km · 50 min\nYa es tarde para llegar a las dom 13 dic 23:50. Si sales ahora, llegarás a las lun 14 dic 00:10.\nPrecaución en 1 punto\n\n🟢 23:20 · 0 km · 🌙 18° Despejado\n🟠 23:45 · 30 km · 🌧️ 10° Lluvia\n    2,3 mm de precipitación · 70% de probabilidad · rachas de 42 km/h · visibilidad 4,2 km\n🟢 00:10 · 61 km · 🌙 18° Despejado\n\nTiempo: Open-Meteo.com · HavaTakip",
+    "summary": "Precaución en 1 punto",
+    "widget": [
+     {
+      "date": "2026-12-13T20:20:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 23:20",
+       "status": "Precaución en 1 punto",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "23:20",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        },
+        {
+         "time": "23:45",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:10",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 23:20"
+      }
+     },
+     {
+      "date": "2026-12-13T20:45:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 23:20",
+       "status": "Precaución en 1 punto",
+       "severity": "caution",
+       "rows": [
+        {
+         "time": "23:45",
+         "icon": "🌧️",
+         "temperature": "10°",
+         "severity": "caution"
+        },
+        {
+         "time": "00:10",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 23:20"
+      }
+     },
+     {
+      "date": "2026-12-13T21:10:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 23:20",
+       "status": "Sin fenómenos destacables",
+       "severity": "good",
+       "rows": [
+        {
+         "time": "00:10",
+         "icon": "🌙",
+         "temperature": "18°",
+         "severity": "good"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 23:20"
+      }
+     },
+     {
+      "date": "2026-12-13T22:10:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   },
+   "everyWeatherCode": {
+    "share": "Kadıköy → Çankaya\ndom 13 dic 06:00 – 17:15 · 821 km · 11 h 15 min\nTiempo peligroso en 10 puntos, Precaución en 9 puntos\n\n🟢 06:00 · 0 km · ☀️ 18° Despejado\n🟢 06:25 · 30 km · 🌤️ 18° Poco nuboso\n🟢 06:50 · 61 km · ⛅ 18° Parcialmente nublado\n🟢 07:15 · 91 km · ☁️ 18° Cubierto\n🟠 07:40 · 122 km · 🌫️ 18° Niebla\n    0% de probabilidad · rachas de 12 km/h\n🟠 08:05 · 152 km · 🌫️ 18° Niebla\n    0% de probabilidad · rachas de 12 km/h\n🟢 08:30 · 182 km · 🌦️ 18° Llovizna\n🟢 08:55 · 213 km · 🌦️ 18° Llovizna\n🟢 09:20 · 243 km · 🌦️ 18° Llovizna\n🔴 09:45 · 274 km · 🧊 18° Lluvia engelante\n    0% de probabilidad · rachas de 12 km/h\n🔴 10:10 · 304 km · 🧊 18° Lluvia engelante\n    0% de probabilidad · rachas de 12 km/h\n🟢 10:35 · 334 km · 🌧️ 18° Lluvia\n🟠 11:00 · 365 km · 🌧️ 18° Lluvia\n    0% de probabilidad · rachas de 12 km/h\n🟠 11:25 · 395 km · 🌧️ 18° Lluvia fuerte\n    0% de probabilidad · rachas de 12 km/h\n🔴 11:50 · 426 km · 🧊 18° Lluvia engelante\n    0% de probabilidad · rachas de 12 km/h\n🔴 12:15 · 456 km · 🧊 18° Lluvia engelante\n    0% de probabilidad · rachas de 12 km/h\n🟠 12:40 · 486 km · 🌨️ 18° Nieve\n    0% de probabilidad · rachas de 12 km/h\n🟠 13:05 · 517 km · 🌨️ 18° Nieve\n    0% de probabilidad · rachas de 12 km/h\n🔴 13:30 · 547 km · 🌨️ 18° Nevada fuerte\n    0% de probabilidad · rachas de 12 km/h\n🟠 13:55 · 578 km · 🌨️ 18° Nieve\n    0% de probabilidad · rachas de 12 km/h\n🟢 14:20 · 608 km · 🌧️ 18° Chubascos\n🟠 14:45 · 638 km · 🌧️ 18° Chubascos\n    0% de probabilidad · rachas de 12 km/h\n🔴 15:10 · 669 km · 🌧️ 18° Chubascos fuertes\n    0% de probabilidad · rachas de 12 km/h\n🟠 15:35 · 699 km · 🌨️ 18° Chubascos de nieve\n    0% de probabilidad · rachas de 12 km/h\n🔴 16:00 · 730 km · 🌨️ 18° Chubascos de nieve\n    0% de probabilidad · rachas de 12 km/h\n🔴 16:25 · 760 km · ⛈️ 18° Tormenta\n    0% de probabilidad · rachas de 12 km/h\n🔴 16:50 · 790 km · ⛈️ 18° Tormenta\n    0% de probabilidad · rachas de 12 km/h\n🔴 17:15 · 821 km · ⛈️ 18° Tormenta\n    0% de probabilidad · rachas de 12 km/h\n\nTiempo: Open-Meteo.com · HavaTakip",
+    "summary": "Tiempo peligroso en 10 puntos, Precaución en 9 puntos",
+    "widget": [
+     {
+      "date": "2026-12-13T13:05:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 06:00",
+       "status": "Peligro en 4 puntos",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "16:00",
+         "icon": "🌨️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "16:25",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "16:50",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T13:25:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 06:00",
+       "status": "Peligro en 3 puntos",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "16:25",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "16:50",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T13:50:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 06:00",
+       "status": "Peligro en 2 puntos",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "16:50",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        },
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T14:15:00.000Z",
+      "props": {
+       "title": "Kadıköy → Çankaya",
+       "subtitle": "dom 13 dic 06:00",
+       "status": "Peligro en 1 punto",
+       "severity": "danger",
+       "rows": [
+        {
+         "time": "17:15",
+         "icon": "⛈️",
+         "temperature": "18°",
+         "severity": "danger"
+        }
+       ],
+       "updated": "Pronóstico: dom 13 dic 16:05"
+      }
+     },
+     {
+      "date": "2026-12-13T15:15:00.000Z",
+      "props": {
+       "title": "HavaTakip",
+       "subtitle": "Bir yolculuk planlayın\nPlan a trip",
+       "status": "",
+       "severity": "unknown",
+       "rows": [],
+       "updated": ""
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<mask id="s" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1700" height="1700"><rect x="-300" y="-300" width="1700" height="1700" fill="#fff"/><g stroke="#000" stroke-width="44"><g fill="#000"><circle cx="322" cy="372" r="86"/><circle cx="463" cy="304" r="110"/><circle cx="571" cy="372" r="86"/><rect x="322" y="340" width="249" height="118"/></g></g></mask>
+<mask id="g" maskUnits="userSpaceOnUse" x="-300" y="-300" width="1700" height="1700"><rect x="-300" y="-300" width="1700" height="1700" fill="#fff"/><path d="M447 636H577L907 1280H117Z" fill="#000"/></mask>
+</defs>
+<g transform="translate(170.667 170.667) scale(.66667)">
+<circle cx="636" cy="366" r="113" fill="#fff" mask="url(#s)"/>
+<g fill="#fff"><circle cx="322" cy="372" r="86"/><circle cx="463" cy="304" r="110"/><circle cx="571" cy="372" r="86"/><rect x="322" y="340" width="249" height="118"/></g>
+<rect x="-256" y="636" width="1536" height="644" fill="#fff" mask="url(#g)"/>
+<path d="M504 680H520L528 745H496ZM494 792H530L540 882H484Z" fill="#fff"/>
+</g>
+</svg>

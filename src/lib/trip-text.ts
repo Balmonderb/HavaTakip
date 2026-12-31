@@ -17,6 +17,22 @@ export function tripTimes(trip: Trip, t: Strings): string {
   );
 }
 
+/** Sonuc ekranindaki kalkis satiri ve kutular; varis baska gune dusuyorsa gun adi da yazilir. */
+export function tripStats(
+  trip: Trip,
+  t: Strings
+): { departs: string; duration: string; distance: string; arrival: string } {
+  const start = trip.points[0].eta;
+  const end = trip.points[trip.points.length - 1].eta;
+  const endDay = formatDay(end, t) !== formatDay(start, t) ? `${t.locale.days[end.getDay()]} ` : '';
+  return {
+    departs: t.result.departs(`${formatDay(start, t)} ${formatTime(start)}`),
+    duration: formatDuration(trip.duration, t),
+    distance: formatKm(trip.distance),
+    arrival: `${endDay}${formatTime(end)}`,
+  };
+}
+
 /** Varisa gore planlandiysa: en gec cikis, ya da yetisilemiyorsa tahmini varis. */
 export function arrivalNote(trip: Trip, t: Strings): string | null {
   if (!trip.arriveBy) return null;
@@ -56,6 +72,26 @@ export function details({ weather }: TripPoint, t: Strings): string {
     .filter(Boolean)
     .join(' · ');
 }
+
+/** Onem derecesi, sicaklik ve hava. Bilinmeyende derece yerine "Tahmin yok" ya da "veri eksik" soylenir. */
+const spokenParts = ({ severity, weather }: TripPoint, t: Strings): string[] => [
+  ...(severity === 'unknown' ? [] : [t.result.severity[severity]]),
+  ...(weather ? [`${Math.round(weather.temperature)}°`] : []),
+  t.weather[describe(weather).text],
+];
+
+/** Harita etiketinin ekran okuyucu metni. */
+export const spokenWeather = (point: TripPoint, t: Strings): string =>
+  [...spokenParts(point, t), ...(point.weather && isIncomplete(point.weather) ? [t.result.partialData] : [])].join(', ');
+
+/** Liste satirinin ekran okuyucu metni; "veri eksik" ayrintilarla gelir. */
+export const spokenPoint = (point: TripPoint, t: Strings): string =>
+  [
+    formatTime(point.eta),
+    formatKm(point.distance),
+    ...spokenParts(point, t),
+    details(point, t).replaceAll(' · ', ', '),
+  ].join(', ');
 
 /** Mesajlasma uygulamalarinda renk olmadigi icin onem derecesi isaretle gosterilir. */
 const MARK: Record<Severity, string> = { good: '🟢', caution: '🟠', danger: '🔴', unknown: '⚪' };

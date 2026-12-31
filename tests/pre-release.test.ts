@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test, type TestContext } from 'node:test';
 
+import { GUIDE_PICTURES } from '../src/lib/guide-pictures.ts';
 import { searchPlaces } from '../src/lib/places.ts';
 import { fetchRoute } from '../src/lib/routing.ts';
 import { LANGUAGES, STRINGS } from '../src/lib/strings.ts';
@@ -341,7 +342,7 @@ test('tahmin uyarilari: tr ve en metinleri belirtildigi gibi, her dilde var', ()
   assert.equal(STRINGS.tr.result.notice, 'Tahminler yanılabilir. Yola çıkmadan önce resmî hava ve yol uyarılarına bakın.');
   assert.equal(STRINGS.en.widget.allGood, 'No significant weather');
   assert.equal(STRINGS.tr.widget.allGood, 'Önemli hava olayı yok');
-  const read = (code: keyof typeof STRINGS) => STRINGS[code].tutorial.steps.find((s) => s.icon === '🟢')!.body;
+  const read = (code: keyof typeof STRINGS) => STRINGS[code].tutorial.steps[GUIDE_PICTURES.indexOf('severity')].body;
   assert.match(read('en'), /ice, accidents or closed roads.*while driving/);
   assert.match(read('tr'), /buzlanmayı, kazaları ya da kapalı yolları.*Sürüş sırasında/);
   assert.match(read('es'), /hielo.*conduces/);

@@ -1,10 +1,20 @@
-import { useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
+import { Icon } from '@/components/icon';
 import { ThemedText } from '@/components/themed-text';
-import { FloatingButtonSize, Spacing } from '@/constants/theme';
+import { FloatingButtonSize, Shadow, Spacing } from '@/constants/theme';
 import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import { planLimits } from '@/lib/departure';
@@ -43,7 +53,10 @@ type Props = {
   onApply: (departure: Date) => void;
 };
 
-/** Ana ekranin sol altindaki balon: secilen saatin yakinindaki en iyi havali kalkisi bulur. */
+/**
+ * Ana ekranin sol altindaki lamba: secilen saatin yakinindaki en iyi havali kalkisi bulur. Kart
+ * acikken dugmede adi ve aciklamasi da yazar.
+ */
 export function SuggestButton({ build, formKey: key, selectedDeparture, onApply }: Props) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -87,107 +100,139 @@ export function SuggestButton({ build, formKey: key, selectedDeparture, onApply 
     setResult(null);
   }
 
+  // Kaydirilmis kart kapaninca ya da icerigi degisince basa donulur; yoksa iOS'ta lamba gorunen
+  // alanin disinda kalabilir.
+  const scroll = useRef<ScrollViewInstance>(null);
+  const kind = shown?.kind;
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [kind]);
+
   const bottom = insets.bottom + Spacing.three;
   return (
-    <>
-      {shown && (
-        <View
-          accessibilityLiveRegion="polite"
-          style={[styles.card, { bottom: bottom + FloatingButtonSize + Spacing.two, backgroundColor: theme.background, borderColor: theme.accent }]}>
-          <View style={styles.cardRow}>
-            <View style={styles.grow}>
-              {shown.kind === 'checking' && (
-                <View style={styles.cardRow}>
-                  <ActivityIndicator />
-                  <ThemedText type="small">{t.planner.checking}</ThemedText>
-                </View>
-              )}
-              {shown.kind === 'needPlaces' && <ThemedText type="small">{t.planner.needPlaces}</ThemedText>}
-              {shown.kind === 'none' && <ThemedText type="small">{t.planner[shown.text]}</ThemedText>}
-              {shown.kind === 'expired' && <ThemedText type="small">{t.planner.suggestExpired}</ThemedText>}
-              {shown.kind === 'error' && (
-                <ThemedText type="small" themeColor="error">
-                  {errorMessage(shown.error, t)}
-                </ThemedText>
-              )}
-              {shown.kind === 'found' && (
-                <>
-                  <ThemedText type="smallBold" themeColor="accent">
-                    {t.result.suggest(whenLabel(shown.suggestion.departure, t))}
+    // Kapaliyken yalnizca lamba kadardir, formun dokunuslarini almaz. Acikken ekran boyunca uzanir:
+    // cok buyuk yazida kart ve dugme sigmazsa birlikte kayar. Ayni agac kalir ki dokununca dugme
+    // yeniden kurulup ekran okuyucunun odagi kaybolmasin.
+    <View
+      collapsable={false}
+      style={[
+        styles.column,
+        shown
+          ? styles.open
+          : [styles.closed, { bottom, backgroundColor: theme.backgroundElement }],
+      ]}>
+      <ScrollView
+        ref={scroll}
+        alwaysBounceVertical={false}
+        keyboardShouldPersistTaps="handled"
+        style={styles.scroll}
+        contentContainerStyle={shown && [styles.content, { paddingBottom: bottom }]}>
+        {shown && (
+          <View
+            accessibilityLiveRegion="polite"
+            style={[styles.card, { backgroundColor: theme.backgroundElement, borderColor: theme.accent }]}>
+            <View style={styles.cardRow}>
+              <View style={styles.grow}>
+                {shown.kind === 'checking' && (
+                  <View style={styles.cardRow}>
+                    <ActivityIndicator color={theme.accent} />
+                    <ThemedText type="small" style={styles.shrink}>
+                      {t.planner.checking}
+                    </ThemedText>
+                  </View>
+                )}
+                {shown.kind === 'needPlaces' && <ThemedText type="small">{t.planner.needPlaces}</ThemedText>}
+                {shown.kind === 'none' && <ThemedText type="small">{t.planner[shown.text]}</ThemedText>}
+                {shown.kind === 'expired' && <ThemedText type="small">{t.planner.suggestExpired}</ThemedText>}
+                {shown.kind === 'error' && (
+                  <ThemedText type="small" themeColor="error">
+                    {errorMessage(shown.error, t)}
                   </ThemedText>
-                  <ThemedText type="small">{summarize(shown.suggestion.points, t)}</ThemedText>
-                </>
-              )}
+                )}
+                {shown.kind === 'found' && (
+                  <>
+                    <ThemedText type="smallBold" themeColor="accent">
+                      {t.result.suggest(whenLabel(shown.suggestion.departure, t))}
+                    </ThemedText>
+                    <ThemedText type="small">{summarize(shown.suggestion.points, t)}</ThemedText>
+                  </>
+                )}
+              </View>
+              <Pressable
+                accessibilityLabel={t.feedback.close}
+                accessibilityRole="button"
+                hitSlop={12}
+                onPress={() => setResult(null)}>
+                <Icon name="x" color="textSecondary" size={22} />
+              </Pressable>
             </View>
-            <Pressable
-              accessibilityLabel={t.feedback.close}
-              accessibilityRole="button"
-              hitSlop={12}
-              onPress={() => setResult(null)}>
-              <ThemedText themeColor="textSecondary">✕</ThemedText>
-            </Pressable>
+            {shown.kind === 'found' && <Button title={t.planner.apply} onPress={() => apply(shown)} />}
+            {shown.kind === 'expired' && <Button title={t.planner.checkAgain} onPress={check} />}
           </View>
-          {shown.kind === 'found' && (
-            <Button title={t.planner.apply} onPress={() => apply(shown)} />
-          )}
-          {shown.kind === 'expired' && <Button title={t.planner.checkAgain} onPress={check} />}
-        </View>
-      )}
+        )}
 
-      <Pressable
-        accessibilityLabel={t.planner.suggestOpen}
-        accessibilityRole="button"
-        onPress={check}
-        style={({ pressed }) => [
-          styles.balloon,
-          { bottom, backgroundColor: theme.background, borderColor: theme.accent },
-          pressed && styles.pressed,
-        ]}>
-        <ThemedText style={styles.icon}>💡</ThemedText>
-        <ThemedText type="smallBold" themeColor="accent" numberOfLines={1} style={styles.label}>
-          {t.planner.suggestOpen}
-        </ThemedText>
-      </Pressable>
-    </>
+        <Pressable
+          accessibilityLabel={t.planner.suggestOpen}
+          accessibilityRole="button"
+          onPress={check}
+          style={({ pressed }) => [
+            styles.balloon,
+            { backgroundColor: theme.backgroundElement, borderColor: theme.line },
+            shown && styles.balloonOpen,
+            pressed && styles.pressed,
+          ]}>
+          <View style={[styles.lamp, { backgroundColor: shown ? theme.highlight : theme.lamp }]}>
+            <Icon name="lamp" color={shown ? 'onHighlight' : 'lampIcon'} />
+          </View>
+          {shown && (
+            <View style={styles.label}>
+              <ThemedText type="smallBold">{t.planner.suggestOpen}</ThemedText>
+              <ThemedText type="small" themeColor="textSecondary" style={styles.help}>
+                {t.planner.suggestHelp}
+              </ThemedText>
+            </View>
+          )}
+        </Pressable>
+      </ScrollView>
+    </View>
   );
 }
 
-const shadow = {
-  shadowColor: '#000',
-  shadowOpacity: 0.2,
-  shadowRadius: 8,
-  shadowOffset: { width: 0, height: 3 },
-  elevation: 6,
-} as const;
-
 const styles = StyleSheet.create({
-  balloon: {
-    position: 'absolute',
+  column: { position: 'absolute', pointerEvents: 'box-none' },
+  // ScrollView tasan golgeyi keser: kapaliyken golge disaridaki kutudadir, acikken iceride yeri vardir.
+  closed: {
     left: Spacing.three,
-    // Sagdaki geri bildirim balonuna yer birakir.
-    maxWidth: '70%',
+    width: FloatingButtonSize,
     height: FloatingButtonSize,
+    borderRadius: FloatingButtonSize / 2,
+    ...Shadow.floating,
+  },
+  open: { top: 0, bottom: 0, left: 0, right: 0, justifyContent: 'flex-end' },
+  scroll: { flexGrow: 0 },
+  content: { gap: Spacing.two, padding: Spacing.three },
+  balloon: {
+    minWidth: FloatingButtonSize,
+    minHeight: FloatingButtonSize,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.three,
+    gap: 10,
+    padding: 5,
+    borderWidth: 1,
     borderRadius: FloatingButtonSize / 2,
-    borderWidth: 1.5,
-    ...shadow,
   },
-  label: { flexShrink: 1 },
-  icon: { fontSize: 22, lineHeight: 28 },
+  balloonOpen: {
+    alignSelf: 'flex-start',
+    // Sagdaki geri bildirim dugmesine yer birakir.
+    marginRight: FloatingButtonSize + Spacing.two,
+    ...Shadow.floating,
+  },
+  lamp: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  label: { flexShrink: 1, paddingRight: 14 },
+  help: { fontSize: 13, lineHeight: 17 },
   pressed: { opacity: 0.8 },
-  card: {
-    position: 'absolute',
-    left: Spacing.three,
-    right: Spacing.three,
-    gap: Spacing.two,
-    padding: 12,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    ...shadow,
-  },
+  card: { gap: 12, padding: Spacing.three, borderRadius: 18, borderWidth: 1.5, ...Shadow.floating },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   grow: { flex: 1, gap: 2 },
+  shrink: { flexShrink: 1 },
 });

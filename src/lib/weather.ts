@@ -135,3 +135,15 @@ export function describe(weather: Weather | null): { icon: string; text: Weather
   if (code <= 86) return { icon: '🌨️', text: 'snowShowers' };
   return { icon: '⛈️', text: 'thunderstorm' };
 }
+
+const NIGHT_ICONS = ['clear', 'mostlyClear', 'partlyCloudy'] as const;
+type NightIcon = (typeof NIGHT_ICONS)[number];
+
+export type WeatherIconName = WeatherKey | `${NightIcon}Night`;
+
+/** Ekrandaki cizim simgenin adi. `describe`dan turetilir ki simge ile yazi birbirinden ayrilmasin. */
+export function weatherIcon(weather: Weather | null): WeatherIconName {
+  const { text } = describe(weather);
+  const night = weather?.isDay === false && NIGHT_ICONS.find((name) => name === text);
+  return night ? `${night}Night` : text;
+}

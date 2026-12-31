@@ -1,11 +1,10 @@
 import es from './locales/es.ts';
 
-/** Secilebilen diller; listedeki sira menudeki siradir. Adlar kendi dillerinde yazilir, bayrak
- * dilin en bilinen ulkesini gosterir. */
+/** Secilebilen diller; listedeki sira menudeki siradir. Adlar kendi dillerinde yazilir. */
 export const LANGUAGES = [
-  { code: 'tr', flag: '🇹🇷', name: 'Türkçe' },
-  { code: 'en', flag: '🇬🇧', name: 'English' },
-  { code: 'es', flag: '🇪🇸', name: 'Español' },
+  { code: 'tr', name: 'Türkçe' },
+  { code: 'en', name: 'English' },
+  { code: 'es', name: 'Español' },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]['code'];
@@ -61,6 +60,12 @@ const tr = {
     tooLate: (arrival: string, eta: string) =>
       `${arrival} varışı için çıkış saati geçti. Şimdi çıkarsanız tahmini varış ${eta}.`,
     share: 'Paylaş',
+    departs: (when: string) => `${when} kalkış`,
+    duration: 'Süre',
+    distance: 'Mesafe',
+    arrival: 'Varış',
+    /** Renk ve simgenin ekran okuyucudaki karsiligi. */
+    severity: { good: 'İyi', caution: 'Dikkat', danger: 'Tehlike' },
     suggest: (time: string) => `Daha iyi hava: ${time} kalkış`,
     suggestHint: 'Bu kalkış saatiyle yeniden planlar',
     danger: (count: number) => `${count} noktada tehlikeli hava`,
@@ -115,6 +120,7 @@ const tr = {
     durationFailed: 'Yol süresi alınamadı; plan yine de gösterilebilir.',
     limitNote: (when: string) => `En geç ${when} seçilebilir; hava tahmini burada bitiyor.`,
     suggestOpen: 'En iyi hava saatini bul',
+    suggestHelp: 'Havası daha iyi bir kalkış önerir',
     needPlaces: 'Önce başlangıç ve varış seçin.',
     checking: 'En iyi saat aranıyor…',
     none: '3 saat içinde havası daha iyi bir kalkış bulunamadı.',
@@ -131,13 +137,13 @@ const tr = {
     start: 'Başla',
     stepOf: (i: number, n: number) => `Adım ${i} / ${n}`,
     steps: [
-      { icon: '🌦️', title: 'Yol boyunca hava', body: 'HavaTakip, yolculuğunuzun her noktasındaki havayı, oraya varacağınız saate göre gösterir.' },
-      { icon: '📍', title: 'Rotanı gir', body: 'Başlangıç ve varış yerini yazıp listeden seçin. Hemen yola çıkacaksanız “Hemen yola çık” düğmesine dokunun.' },
-      { icon: '🗺️', title: 'Ya da Haritalar’dan paylaş', body: 'Rotayı Google Haritalar ya da Apple Haritalar’da duraklarıyla planlayın, Paylaş’a dokunup HavaTakip’i seçin. Tüm duraklar gelir.' },
-      { icon: '🕒', title: 'Zamanı seç', body: '“Planla”ya dokunun: çıkış saatinizi seçin ya da varmak istediğiniz saati girin; uygulama ne zaman çıkmanız gerektiğini hesaplar.' },
-      { icon: '💡', title: 'En iyi saati bul', body: 'Sol alttaki 💡 balonu, biraz erken ya da geç çıkınca havanın daha iyi olup olmadığına bakar.' },
-      { icon: '🟢', title: 'Tahmini oku', body: 'Yeşil iyi, turuncu dikkat, kırmızı tehlike demektir. Planı arkadaşlarınıza göndermek için Paylaş’a dokunun. HavaTakip buzlanmayı, kazaları ya da kapalı yolları bilmez. Sürüş sırasında kullanmayın.' },
-      { icon: '💬', title: 'Fikrini yaz', body: 'Sağ alttaki 💬 balonuyla öneri gönderin ya da hata bildirin. Bu rehberi üstteki ? düğmesiyle yeniden açabilirsiniz.' },
+      { title: 'Yol boyunca hava', body: 'HavaTakip, yolculuğunuzun her noktasındaki havayı, oraya varacağınız saate göre gösterir.' },
+      { title: 'Rotanı gir', body: 'Başlangıç ve varış yerini yazıp listeden seçin. Hemen yola çıkacaksanız “Hemen yola çık” düğmesine dokunun.' },
+      { title: 'Ya da Haritalar’dan paylaş', body: 'Rotayı Google Haritalar ya da Apple Haritalar’da duraklarıyla planlayın, Paylaş’a dokunup HavaTakip’i seçin. Tüm duraklar gelir.' },
+      { title: 'Zamanı seç', body: '“Planla”ya dokunun: çıkış saatinizi seçin ya da varmak istediğiniz saati girin; uygulama ne zaman çıkmanız gerektiğini hesaplar.' },
+      { title: 'En iyi saati bul', body: 'Sol alttaki lamba düğmesi, biraz erken ya da geç çıkınca havanın daha iyi olup olmadığına bakar.' },
+      { title: 'Tahmini oku', body: 'Yeşil onay işareti iyi, turuncu üçgen dikkat, kırmızı sekizgen tehlike demektir. Planı arkadaşlarınıza göndermek için Paylaş’a dokunun. HavaTakip buzlanmayı, kazaları ya da kapalı yolları bilmez. Sürüş sırasında kullanmayın.' },
+      { title: 'Fikrini yaz', body: 'Sağ alttaki konuşma balonu düğmesiyle öneri gönderin ya da hata bildirin. Bu rehberi üstteki ? düğmesiyle yeniden açabilirsiniz.' },
     ],
   },
   widget: {
@@ -231,6 +237,11 @@ const en: Strings = {
     leaveBy: (arrival, departure) => `Arrive by ${arrival} · Leave by ${departure}`,
     tooLate: (arrival, eta) => `It’s too late to arrive by ${arrival}. Leaving now, you’d arrive ${eta}.`,
     share: 'Share',
+    departs: (when) => `Departs ${when}`,
+    duration: 'Duration',
+    distance: 'Distance',
+    arrival: 'Arrival',
+    severity: { good: 'Good', caution: 'Caution', danger: 'Danger' },
     suggest: (time) => `Better weather: leave at ${time}`,
     suggestHint: 'Plans again with this departure time',
     danger: (count) => `Dangerous weather at ${points(count)}`,
@@ -285,6 +296,7 @@ const en: Strings = {
     durationFailed: 'Couldn’t get the travel time. You can still see the plan.',
     limitNote: (when: string) => `Latest time: ${when}. The forecast ends here.`,
     suggestOpen: 'Find the best weather time',
+    suggestHelp: 'Suggests a departure with better weather',
     needPlaces: 'Choose a start and a destination first.',
     checking: 'Looking for the best time…',
     none: 'No departure with better weather found within 3 hours.',
@@ -301,13 +313,13 @@ const en: Strings = {
     start: 'Start',
     stepOf: (i, n) => `Step ${i} of ${n}`,
     steps: [
-      { icon: '🌦️', title: 'Weather along your route', body: 'HavaTakip shows the weather at each point of your drive, for the time you will be there.' },
-      { icon: '📍', title: 'Enter your route', body: 'Type a start and a destination and pick them from the list. Leaving right away? Tap “Leave now”.' },
-      { icon: '🗺️', title: 'Or share from Maps', body: 'Plan the route with stops in Google Maps or Apple Maps, tap Share and choose HavaTakip. All your stops come with it.' },
-      { icon: '🕒', title: 'Choose when', body: 'Tap “Plan”: choose when you leave, or enter when you want to arrive and the app works out when to leave.' },
-      { icon: '💡', title: 'Find the best time', body: 'The 💡 balloon at the bottom left checks whether leaving a little earlier or later gives better weather.' },
-      { icon: '🟢', title: 'Read the forecast', body: 'Green is good, orange means caution, red means danger. Tap Share to send the plan to friends. HavaTakip doesn’t know about ice, accidents or closed roads. Don’t use it while driving.' },
-      { icon: '💬', title: 'Tell us what you think', body: 'Use the 💬 balloon at the bottom right to send a suggestion or report a bug. Open this guide again with the ? button at the top.' },
+      { title: 'Weather along your route', body: 'HavaTakip shows the weather at each point of your drive, for the time you will be there.' },
+      { title: 'Enter your route', body: 'Type a start and a destination and pick them from the list. Leaving right away? Tap “Leave now”.' },
+      { title: 'Or share from Maps', body: 'Plan the route with stops in Google Maps or Apple Maps, tap Share and choose HavaTakip. All your stops come with it.' },
+      { title: 'Choose when', body: 'Tap “Plan”: choose when you leave, or enter when you want to arrive and the app works out when to leave.' },
+      { title: 'Find the best time', body: 'The lamp button at the bottom left checks whether leaving a little earlier or later gives better weather.' },
+      { title: 'Read the forecast', body: 'A green check mark means good, an orange triangle means caution, a red octagon means danger. Tap Share to send the plan to friends. HavaTakip doesn’t know about ice, accidents or closed roads. Don’t use it while driving.' },
+      { title: 'Tell us what you think', body: 'Use the speech bubble button at the bottom right to send a suggestion or report a bug. Open this guide again with the ? button at the top.' },
     ],
   },
   widget: {

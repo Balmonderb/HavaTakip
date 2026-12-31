@@ -9,6 +9,7 @@ import { TextSizeProvider } from '@/components/text-size-provider';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { LanguageProvider, useLanguage } from '@/hooks/use-language';
+import { useWidgetRefresh } from '@/hooks/use-widget-refresh';
 import { setUserAgent, userAgentFor } from '@/lib/http';
 import { setAppleRouter } from '@/lib/routing';
 import { AppleRouting } from '../../modules/apple-routing';
@@ -28,6 +29,7 @@ export default function RootLayout() {
 
 function AppShell() {
   const { t, ready } = useLanguage();
+  useWidgetRefresh();
   const dark = useColorScheme() === 'dark';
   const base = dark ? DarkTheme : DefaultTheme;
   const { background } = Colors[dark ? 'dark' : 'light'];
