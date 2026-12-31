@@ -20,20 +20,38 @@ function TripWidget(received: TripWidgetProps, environment: WidgetEnvironment) {
         rows: [],
         updated: '',
       };
-  const colors = { good: '#2E8B57', caution: '#E08A00', danger: '#D32F2F', unknown: '#7A7F87' };
-  const dark = environment.colorScheme === 'dark';
-  const text = dark ? '#FFFFFF' : '#000000';
-  const secondary = dark ? '#B0B4BA' : '#60646C';
+  // colors.ts ile ayni degerler (testte karsilastirilir).
+  const light = {
+    text: '#33204F',
+    textSecondary: '#6B5A78',
+    backgroundElement: '#FFFFFF',
+    good: '#1F7A4A',
+    caution: '#A34A06',
+    danger: '#C62828',
+    unknown: '#6B5A78',
+  };
+  const dark = {
+    text: '#FFFFFF',
+    textSecondary: '#B9AFC4',
+    backgroundElement: '#2B1D38',
+    good: '#6FCF97',
+    caution: '#FF9F5A',
+    danger: '#FF8A80',
+    unknown: '#B9AFC4',
+  };
+  const theme = environment.colorScheme === 'dark' ? dark : light;
+  // Isaret derece bilgisinden secilir: eski surumun kaydettigi yolculukta ayri bir alan olmaz.
+  const signs = { good: '', caution: '⚠️ ', danger: '🛑 ', unknown: '' };
   return (
-    <Column modifiers={[fillMaxSize(), background(dark ? '#1C1D20' : '#FFFFFF'), paddingAll(14)]}>
-      <Text color={text} maxLines={1} style={{ fontSize: 16, fontWeight: 'bold' }}>
+    <Column modifiers={[fillMaxSize(), background(theme.backgroundElement), paddingAll(14)]}>
+      <Text color={theme.text} maxLines={1} style={{ fontSize: 16, fontWeight: 'bold' }}>
         {props.title}
       </Text>
-      <Text color={secondary} style={{ fontSize: 12 }}>
+      <Text color={theme.textSecondary} style={{ fontSize: 12 }}>
         {props.subtitle}
       </Text>
       {props.status ? (
-        <Text color={colors[props.severity]} maxLines={1} style={{ fontSize: 14, fontWeight: 'bold' }}>
+        <Text color={theme[props.severity]} maxLines={1} style={{ fontSize: 14, fontWeight: 'bold' }}>
           {props.status}
         </Text>
       ) : null}
@@ -41,17 +59,17 @@ function TripWidget(received: TripWidgetProps, environment: WidgetEnvironment) {
       <Row>
         {props.rows.slice(0, 4).map((row, i) => (
           <Column key={i} modifiers={[width(60)]}>
-            <Text color={secondary} style={{ fontSize: 12 }}>
-              {row.time}
+            <Text color={theme.textSecondary} style={{ fontSize: 12 }}>
+              {`${signs[row.severity]}${row.time}`}
             </Text>
-            <Text color={colors[row.severity]} style={{ fontSize: 15, fontWeight: 'bold' }}>
+            <Text color={theme[row.severity]} style={{ fontSize: 15, fontWeight: 'bold' }}>
               {`${row.icon} ${row.temperature}`}
             </Text>
           </Column>
         ))}
       </Row>
       {props.updated ? (
-        <Text color={secondary} maxLines={1} style={{ fontSize: 11 }}>
+        <Text color={theme.textSecondary} maxLines={1} style={{ fontSize: 11 }}>
           {props.updated}
         </Text>
       ) : null}
